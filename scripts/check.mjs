@@ -1,0 +1,41 @@
+// Checks the built site (dist/): SEO tags, sitemap, internal links, Cloudflare limits.
+// Run: npm run build && node scripts/check.mjs   (also runs in GitHub Actions on every push)
+import { readdir, readFile, stat } from "node:fs/promises";
+import { join, relative as rel0, sep } from "node:path";
+const relative = (a, b) => rel0(a, b).split(sep).join("/");
+const OUT = "dist";
+const errors = [];
+const err = (m) => { if (errors.length < 200) errors.push(m); };
+async function walk(dir) {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) out.push(...(await walk(p))); else out.push(p);
+  }
+  return out;
+}
+const files = await walk(OUT);
+if (files.length >= 20000) err(`too many files: ${files.length} (Cloudflare allows < 20,000)`);
+for (const f of files) if ((await stat(f)).size >= 25 * 1024 * 1024) err(`file too large: ${f}`);
+const html = files.filter((f) => f.endsWith(".html") && !f.endsWith("404.html"));
+const sitemap = await readFile(join(OUT, "sitemap.xml"), "utf8");
+const paths = new Set(html.map((f) => "/" + relative(OUT, f).replace(/index\.html$/, "")));
+for (const f of html) {
+  const t = await readFile(f, "utf8"), r = relative(OUT, f), p = "/" + r.replace(/index\.html$/, "");
+  for (const [re, what] of [
+    [/<html lang="en">/, "lang=en"], [/<title>[^<]{5,}<\/title>/, "title"],
+    [/<meta name="description" content="[^"]{40,}"/, "description (40+ chars)"],
+    [/<link rel="canonical" href="https:\/\/[^"]+"/, "canonical"],
+    [/application\/ld\+json/, "schema.org JSON-LD"], [/<h1>/, "h1"],
+  ]) if (!re.test(t)) err(`${r}: missing ${what}`);
+  if (!sitemap.includes(`${p}</loc>`)) err(`${r}: not in sitemap`);
+  for (const m of t.matchAll(/href="(\/[^"?#]*)/g)) {
+    const h = m[1];
+    if (/\.(css|svg|js|xml|txt|png|ico)$/.test(h)) { if (!files.includes(join(OUT, h))) err(`${r}: missing file ${h}`); continue; }
+    if (!paths.has(h)) err(`${r}: broken link ${h}`);
+  }
+  const ld = t.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  if (ld) { try { JSON.parse(ld[1]); } catch { err(`${r}: invalid JSON-LD`); } }
+}
+if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+console.log(`ok: ${html.length} pages, ${files.length} files`);

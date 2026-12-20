@@ -1,0 +1,22 @@
+name: Build and check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Check pages (SEO, sitemap, links, Cloudflare limits)
+        run: node scripts/check.mjs
+      - name: Check Worker (syntax and imports)
+        run: npx esbuild worker/index.js --bundle --format=esm --platform=neutral --outfile=/tmp/worker.js --log-level=warning

@@ -1,0 +1,86 @@
+:root { --bg: #05070d; --ink: #e8ecf5; --quiet: #9aa4ba; --line: #26304a; --accent: #7fb2ff; --card: rgba(14, 19, 32, 0.88); color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+.top { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: rgba(5, 7, 13, 0.85); border-bottom: 1px solid var(--line); position: relative; z-index: 5; }
+.brand { white-space: nowrap; color: var(--ink); text-decoration: none; font-size: 18px; letter-spacing: 0.02em; }
+.brand b { color: var(--accent); }
+.top nav { display: flex; gap: 14px; flex-wrap: wrap; }
+.top nav a { color: var(--quiet); text-decoration: none; font-size: 15px; }
+.top nav a:hover { color: var(--ink); }
+
+/* App page */
+body.app { overflow-x: hidden; }
+#stage { position: relative; height: calc(100vh - 49px); height: calc(100dvh - 49px); overflow: hidden; }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.labels { position: absolute; inset: 0; pointer-events: none; }
+.label { position: absolute; left: 0; top: 0; pointer-events: auto; background: none; border: 0; padding: 2px 6px 2px 12px; margin: -10px 0 0 6px; color: var(--quiet); font-size: 13px; cursor: pointer; white-space: nowrap; text-shadow: 0 0 4px #000; }
+.label:hover, .label.sel { color: var(--ink); }
+.label.sel { font-weight: 600; }
+.ui { position: absolute; inset: 0; pointer-events: none; }
+.ui > * { pointer-events: auto; }
+.timebar { position: absolute; left: 12px; bottom: 34px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; max-width: calc(100% - 24px); }
+.when b { display: block; font-size: 16px; }
+.when span, .speed { color: var(--quiet); font-size: 12.5px; }
+.tbtns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 8px 0 4px; }
+.tbtns button, .scalebar button { background: #121a2c; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; min-height: 34px; }
+.tbtns button:hover, .scalebar button:hover { border-color: var(--accent); }
+.tbtns button:disabled { opacity: 0.45; cursor: default; }
+.tbtns .now { font-weight: 600; }
+.jump { color: var(--quiet); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.jump input { background: #121a2c; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; min-height: 34px; }
+.scalebar { position: absolute; right: 12px; top: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.note { position: absolute; left: 12px; bottom: 6px; margin: 0; font-size: 12px; color: var(--quiet); }
+.panel { position: absolute; right: 12px; top: 60px; width: 320px; max-width: calc(100% - 24px); max-height: calc(100% - 200px); overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.panel h2 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+.panel .kind { margin: 0 0 8px; color: var(--quiet); text-transform: capitalize; font-size: 13px; }
+.panel p { margin: 0 0 10px; font-size: 14.5px; }
+.panel dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 12px; font-size: 14px; }
+.panel dt { color: var(--quiet); }
+.panel dd { margin: 0; }
+.panel .x { position: absolute; right: 8px; top: 6px; background: none; border: 0; font-size: 22px; cursor: pointer; color: var(--quiet); }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; }
+dialog.modes { background: #0e1424; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; max-width: 640px; width: calc(100% - 24px); padding: 20px; }
+dialog.modes::backdrop { background: rgba(0, 0, 0, 0.6); }
+dialog.modes h2 { margin: 0 0 4px; }
+dialog.modes p { margin: 0 0 14px; color: var(--quiet); }
+.mode-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mode-list button { display: flex; flex-direction: column; gap: 6px; text-align: left; background: #121a2c; border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer; }
+.mode-list button:hover, .mode-list button:focus-visible { border-color: var(--accent); }
+.mode-list .mi { font-size: 22px; color: var(--accent); }
+.mode-list span:last-child { color: var(--quiet); font-size: 14px; }
+.seo { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+
+/* Text pages */
+.doc-main { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px; }
+.doc-main h1 { font-size: 34px; margin: 8px 0; }
+.lead { font-size: 18px; color: #cfd6e6; }
+.crumbs { color: var(--quiet); font-size: 14px; }
+.btn { display: inline-block; background: var(--accent); color: #05070d; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+.facts { border-collapse: collapse; width: 100%; }
+.facts th, .facts td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.facts th { color: var(--quiet); font-weight: 500; width: 45%; }
+.sources th { width: auto; }
+.src { color: var(--quiet); font-size: 14px; }
+.cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.cards a { display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); height: 100%; }
+.cards a span:last-child { color: var(--quiet); font-size: 14px; }
+.cards a:hover { border-color: var(--accent); }
+.foot { max-width: 760px; margin: 0 auto; padding: 16px; color: var(--quiet); font-size: 13px; border-top: 1px solid var(--line); }
+
+@media (max-width: 640px) {
+  .top { gap: 10px; padding: 8px 12px; }
+  .top nav { gap: 10px; }
+  .top nav a { font-size: 14px; }
+  #stage { height: calc(100vh - 72px); height: calc(100dvh - 72px); }
+  .mode-list { grid-template-columns: 1fr; }
+  .panel { left: 8px; right: 8px; width: auto; top: 52px; max-height: calc(100% - 250px); padding: 12px 14px; }
+  .panel p { font-size: 14px; }
+  .when b { font-size: 15px; }
+  .tbtns { margin: 6px 0 2px; }
+  .timebar { left: 8px; right: 8px; bottom: 26px; padding: 8px 10px; }
+  .scalebar { right: 8px; top: 8px; }
+  .scalebar button { font-size: 13px; padding: 4px 8px; }
+  .note { left: 8px; font-size: 11px; }
+}

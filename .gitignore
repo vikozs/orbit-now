@@ -1,0 +1,8 @@
+node_modules/
+dist/
+/data/
+.wrangler/
+*.pbf
+*.laz
+__pycache__/
+.dev.vars
