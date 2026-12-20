@@ -1,0 +1,46 @@
+{
+  "tours": [
+    { "id": "planets", "title": "Grand tour of the planets", "minutes": 4,
+      "intro": "Visit every planet from the Sun outwards.",
+      "steps": [
+        { "focus": "sun", "curious": "Everything starts with the Sun. It holds 99.8% of all the mass in the Solar System.", "learn": "The Sun is a star: a giant ball of hot gas. Its gravity keeps all the planets going around it.", "fan": "Mass 1.989 × 10³⁰ kg, about 333,000 Earths. Core temperature about 15 million K." },
+        { "focus": "mercury", "curious": "Mercury, the smallest planet, races around the Sun in just 88 days.", "learn": "Mercury has almost no air, so its days are hotter than an oven and its nights colder than Antarctica.", "fan": "Orbital eccentricity 0.206, the highest of the planets; 3:2 spin-orbit resonance." },
+        { "focus": "venus", "curious": "Venus is the hottest planet, hidden under thick clouds.", "learn": "Venus is about as big as Earth, but its thick air traps heat so well that it is hotter than Mercury, even though it is farther from the Sun.", "fan": "Surface pressure about 92 bar, surface temperature about 737 K, retrograde rotation of 243 days." },
+        { "focus": "earth", "curious": "Home. The only place we know of where life exists.", "learn": "Earth is just the right distance from the Sun for liquid water, and its tilted axis gives us seasons.", "fan": "Mean distance 1 AU = 149,597,870.7 km by definition; axial tilt 23.44°." },
+        { "focus": "mars", "curious": "Mars, the red planet, is a cold desert with the tallest volcano in the Solar System.", "learn": "Mars is red because of rust in its dust. Rivers once flowed there, and robots are searching for signs of ancient life.", "fan": "Olympus Mons rises about 22 km above the datum; Valles Marineris is about 4,000 km long." },
+        { "focus": "jupiter", "curious": "Jupiter is so big that all the other planets would fit inside it.", "learn": "Jupiter is a gas giant with no solid ground. Its Great Red Spot is a storm wider than Earth that has been blowing for centuries.", "fan": "Mass 318 Earths; rotation period 9 h 56 min; 95+ known moons." },
+        { "focus": "saturn", "curious": "Saturn and its famous rings, made of billions of pieces of ice.", "learn": "Saturn is so light for its size that it would float in a giant bathtub. Its rings are wide but very thin.", "fan": "Mean density 0.69 g/cm³, the only planet less dense than water." },
+        { "focus": "uranus", "curious": "Uranus rolls around the Sun on its side.", "learn": "Something huge probably knocked Uranus over long ago. Each of its poles gets 42 years of sunlight and then 42 years of darkness.", "fan": "Obliquity 97.8°; discovered by William Herschel in 1781, the first planet found with a telescope." },
+        { "focus": "neptune", "curious": "Neptune, the farthest planet, has the fastest winds in the Solar System.", "learn": "Neptune was found with maths before anyone saw it: astronomers worked out where it had to be from the way Uranus moved.", "fan": "Winds up to about 2,100 km/h; located in 1846 by Galle from Le Verrier's prediction." },
+        { "focus": "pluto", "curious": "And Pluto, a dwarf planet with a heart-shaped glacier.", "learn": "Pluto was called a planet until 2006. Now it is a dwarf planet, one of many small icy worlds beyond Neptune.", "fan": "Sputnik Planitia is a nitrogen-ice basin about 1,000 km across, imaged by New Horizons in 2015." }
+      ] },
+    { "id": "jupiter-moons", "title": "The dance of Jupiter's moons", "minutes": 2,
+      "intro": "Watch Io, Europa, Ganymede and Callisto race around Jupiter.",
+      "steps": [
+        { "focus": "jupiter", "speed": 3600, "curious": "Time now runs one hour per second. Watch the four big moons move.", "learn": "Galileo saw these four moons in 1610. They proved that not everything goes around Earth.", "fan": "Laplace resonance: for every orbit of Ganymede, Europa makes 2 and Io makes 4." },
+        { "focus": "moon:io", "speed": 3600, "curious": "Io, the closest, goes around in less than two days.", "learn": "Io is squeezed by Jupiter so much that it is covered in volcanoes.", "fan": "Io's orbital period is 1.769 days." },
+        { "focus": "moon:europa", "speed": 3600, "curious": "Europa hides an ocean under its ice.", "learn": "There may be more water on Europa than in all of Earth's oceans.", "fan": "Europa Clipper arrives in 2030 to fly past it dozens of times." },
+        { "focus": "moon:ganymede", "speed": 3600, "curious": "Ganymede is the biggest moon of all.", "learn": "Ganymede is bigger than Mercury and has its own magnetic field.", "fan": "JUICE enters orbit around Ganymede in 2034." }
+      ] },
+    { "id": "earth-year", "title": "A year in 30 seconds", "minutes": 1,
+      "intro": "See Earth and the inner planets travel around the Sun.",
+      "steps": [
+        { "focus": "earth", "speed": 604800, "curious": "One week now passes every second. Watch Earth go around the Sun.", "learn": "One trip around the Sun is one year. The Moon goes around Earth about 12 times in that time.", "fan": "Sidereal year 365.256 days; the Moon's synodic month is 29.53 days." },
+        { "focus": "sun", "speed": 604800, "curious": "From here you can see Mercury and Venus overtake Earth on the inside track.", "learn": "Planets closer to the Sun move faster. Mercury makes four laps while Earth makes one.", "fan": "Kepler's third law: the square of the period is proportional to the cube of the orbit's size." }
+      ] },
+    { "id": "spacecraft", "title": "Our robots in space", "minutes": 2,
+      "intro": "From the Sun's atmosphere to interstellar space.",
+      "steps": [
+        { "focus": "craft:-96", "curious": "Parker Solar Probe flies through the Sun's outer atmosphere.", "learn": "Its heat shield faces temperatures of over 1,300 °C, while the instruments behind it stay at room temperature.", "fan": "Closest perihelia about 6.2 million km from the Sun's surface." },
+        { "focus": "craft:-159", "curious": "Europa Clipper is on its way to Jupiter.", "learn": "It will look for the ingredients of life in Europa's hidden ocean.", "fan": "Launched October 2024, arrival April 2030." },
+        { "focus": "craft:-98", "curious": "New Horizons, the probe that showed us Pluto's face.", "learn": "It is now exploring the Kuiper belt, a ring of icy worlds beyond Neptune.", "fan": "Pluto flyby 14 July 2015; Arrokoth flyby 1 January 2019." },
+        { "focus": "craft:-31", "curious": "Voyager 1, the farthest object humans have ever made.", "learn": "It carries a golden record with sounds and pictures of Earth, a message for anyone who might find it.", "fan": "Crossed the heliopause on 25 August 2012 at about 121 AU." }
+      ] },
+    { "id": "eclipse-2027", "title": "The great eclipse of 2 August 2027", "minutes": 1,
+      "intro": "Jump to the longest total solar eclipse on land this century.",
+      "steps": [
+        { "focus": "earth", "t": "2027-08-02T09:30:00Z", "speed": 3600, "curious": "On 2 August 2027 the Moon will slide exactly between the Sun and Earth.", "learn": "The Moon's shadow will race across Spain, North Africa and the Middle East. In Luxor, Egypt, the day will turn dark for over six minutes.", "fan": "Greatest eclipse near Luxor, totality about 6 min 23 s." },
+        { "focus": "moon", "t": "2027-08-02T10:06:00Z", "speed": 0, "curious": "Here it is: the Moon lined up with the Sun.", "learn": "A total eclipse happens only when the Moon is close enough to Earth to cover the whole Sun.", "fan": "The Moon is near perigee, which makes totality unusually long." }
+      ] }
+  ]
+}

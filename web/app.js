@@ -9,6 +9,7 @@ import { createSpaceWeather } from "./spaceweather.js";
 import { createToday } from "./today.js";
 import { createSky } from "./sky.js";
 import { createBeyond } from "./beyond.js";
+import { createTours, TOUR_TEXT } from "./tours.js";
 import { worldTexture, moonTexture, SPIN_H, LOCAL_TO_ECEF } from "./worlds.js";
 import { earthFrame } from "./sats.js";
 
@@ -177,6 +178,7 @@ ui.innerHTML = `
   <button type="button" id="sw-btn">Space weather</button>
   <button type="button" id="today-btn">Space today</button>
   <button type="button" id="sky-btn">Sky tonight</button>
+  <button type="button" id="tour-btn">Tours</button>
   <button type="button" id="craft-btn" aria-pressed="true" title="Spacecraft and comets">Spacecraft</button>
   <button type="button" id="scale">Distances: compressed</button>
   <button type="button" id="share-btn">Share</button>
@@ -483,8 +485,28 @@ today.load().then(() => { if (params.get("today")) whenMode(openToday); });
 const sky = createSky();
 const toSceneEcl = (e) => { const r = Math.hypot(e.x, e.y, e.z); if (!r) return new THREE.Vector3(); const k = distScale(r) / r; return new THREE.Vector3(e.x * k, e.z * k, -e.y * k); };
 const beyond = createBeyond({ scene, addLabel, extras, toSceneEcl, meshes, sizeOf, bySlug, moonTexture });
-beyond.load().then(() => { const f = params.get("focus"); if (f && extras[f]) whenMode(() => select(f)); });
+const beyondReady = beyond.load();
+beyondReady.then(() => { const f = params.get("focus"); if (f && extras[f]) whenMode(() => select(f)); });
 sky.load().then((d) => beyond.setStars(d, dust)).catch(() => {});
+// ---- Guided tours ----
+const tours = createTours({
+  select: (k) => { if (bySlug[k] || extras[k] || satOf(k)) select(k); },
+  setTime: (d) => { simTime = d; live = false; buildOrbits(simTime); updateTimeUi(); },
+  setSpeed: (sec) => { const k = SPEEDS.indexOf(sec); if (k >= 0) { speedIdx = k; live = false; updateTimeUi(); } },
+  mode: () => mode,
+});
+const tourDlg = document.createElement("dialog");
+tourDlg.className = "modes";
+document.body.appendChild(tourDlg);
+function openTours() {
+  tourDlg.innerHTML = `<form method="dialog"><h2 tabindex="-1" autofocus>Guided tours</h2><p class="pt"></p>${tours.listHtml()}<p><button value="x">Close</button></p></form>`;
+  tourDlg.querySelector(".pt").textContent = TOUR_TEXT[mode || "curious"];
+  tourDlg.querySelectorAll("[data-tour]").forEach((b) => b.addEventListener("click", () => { tourDlg.close(); tours.start(b.dataset.tour); }));
+  tourDlg.showModal();
+}
+$("tour-btn").addEventListener("click", openTours);
+if (params.get("tour")) whenMode(() => beyondReady.then(() => tours.start(params.get("tour"))));
+
 // ---- Share this view: the link keeps what is selected and, when time is not live, the moment shown ----
 const shareDlg = document.createElement("dialog");
 shareDlg.className = "modes";

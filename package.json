@@ -1,6 +1,6 @@
 {
   "name": "orbit-now",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "Orbit Now: a live 3D model of the Solar System, computed for this moment",

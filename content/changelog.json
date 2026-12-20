@@ -1,6 +1,11 @@
 {
   "entries": [
     {
+      "version": "0.7.0",
+      "date": "2026-12-20",
+      "text": "Guided tours in the live model (the planets, Jupiter's moons, a year in 30 seconds, our spacecraft, the 2027 eclipse), a space quiz in three levels, the Solar System to scale with a Sun of your chosen size, and a page for teachers with lesson ideas for ages 7 to 18. The toolbar is now one row that scrolls on small screens."
+    },
+    {
       "version": "0.6.1",
       "date": "2026-12-20",
       "text": "The status page now also shows sources that have never answered, with their error code."

@@ -82,7 +82,7 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6,
 </header>
 ${body}
 ${!app && share ? `<div class="doc-share">${shareRow(url, title.split(" | ")[0])}</div><script>${SHARE_JS}</script>` : ""}
-${app ? `<script type="module" src="/app.js?v=${V}"></script>` : `<footer class="foot">Orbit Now ${V} · <a href="/changelog/">Changelog</a> · <a href="/sources/">Data sources</a> · Positions are computed for the moment you open the page.</footer>`}
+${app ? `<script type="module" src="/app.js?v=${V}"></script>` : `<footer class="foot">Orbit Now ${V} · <a href="/tours/">Tours</a> · <a href="/quiz/">Quiz</a> · <a href="/scale/">Solar System to scale</a> · <a href="/teachers/">For teachers</a> · <a href="/events/">Sky events</a> · <a href="/changelog/">Changelog</a> · <a href="/sources/">Data sources</a> · Positions are computed for the moment you open the page.</footer>`}
 </body>
 </html>
 `;
@@ -495,6 +495,105 @@ ${stars.map((s) => `<tr><td><a href="/stars/${slug(s.name)}/">${esc(s.name)}</a>
 <p><a class="btn" href="/?sky=1">Find it on tonight's sky map</a></p></main>`,
     }));
   }
+}
+
+// ---- 0.7: tours, quiz, scale model, teachers ----
+{
+  const { tours } = JSON.parse(await readFile("content/tours.json", "utf8"));
+  const quiz = JSON.parse(await readFile("content/quiz.json", "utf8"));
+  await emit("/tours/", page({
+    path: "/tours/", priority: 0.7,
+    title: "Guided tours of the Solar System | Orbit Now",
+    description: "Short guided tours in the live 3D model: the planets one by one, the dance of Jupiter's moons, a year in 30 seconds, our spacecraft and the great eclipse of 2027.",
+    ld: [{ "@context": "https://schema.org", "@type": "ItemList", name: "Guided tours", url: `${SITE}/tours/`, itemListElement: tours.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.title, url: `${SITE}/?tour=${t.id}` })) }],
+    body: `<main class="doc-main"><h1>Guided tours</h1>
+<p class="lead">Let the model show you around. Each tour is a few short stops; the text matches the level you chose (quick look, learning or astronomy fan).</p>
+${tours.map((t) => `<section id="${t.id}"><h2>${esc(t.title)}</h2><p>${esc(t.intro)} About ${t.minutes} minutes, ${t.steps.length} stops.</p>
+<ol>${t.steps.map((st) => `<li>${esc(st.learn)}</li>`).join("")}</ol>
+<p><a class="btn" href="/?tour=${t.id}">Start this tour</a></p></section>`).join("\n")}</main>`,
+  }));
+
+  await emit("/quiz/", page({
+    path: "/quiz/", priority: 0.7,
+    title: "Space quiz: how well do you know the Solar System? | Orbit Now",
+    description: "A free space quiz in three levels: easy for everyone, medium for school and hard for astronomy fans. Ten questions about planets, moons, stars, eclipses and spacecraft.",
+    ld: [{ "@context": "https://schema.org", "@type": "Quiz", name: "Space quiz", url: `${SITE}/quiz/`, educationalLevel: Object.values(quiz.levels), about: { "@type": "Thing", name: "Solar System" }, publisher: ORG }],
+    body: `<main class="doc-main"><h1>Space quiz</h1>
+<p class="lead">Ten questions about planets, moons, stars and spacecraft. Pick a level and see how far you get. Every answer comes with a short explanation.</p>
+<div class="seg quizlv">${Object.entries(quiz.levels).map(([k, v], i) => `<button type="button" data-l="${k}" aria-pressed="${i === 0}">${esc(v)}</button>`).join("")}</div>
+<div id="quiz"><noscript><p>The quiz needs JavaScript. Here is the first question of each level:</p></noscript></div>
+${Object.keys(quiz.levels).map((l) => { const q = quiz.questions.find((x) => x.l === l); return `<noscript><p><b>${esc(q.q)}</b> ${esc(q.e)}</p></noscript>`; }).join("")}
+<script>
+var Q=${JSON.stringify(quiz.questions).replace(/</g, "\\u003c")};
+var box=document.getElementById("quiz"),lv="easy",set=[],n=0,score=0;
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(){set=shuf(Q.filter(function(q){return q.l===lv})).slice(0,10);n=0;score=0;show()}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function show(){box.textContent="";if(n>=set.length){var p=el("p","big","You scored "+score+" out of "+set.length+"!");box.appendChild(p);box.appendChild(el("p",null,score>=8?"Brilliant, you know your way around space.":score>=5?"Well done. Try the guided tours to learn even more.":"Every astronaut starts somewhere. Explore the live model and try again."));var b=el("button","btn","Play again");b.type="button";b.onclick=start;box.appendChild(b);return}
+var q=set[n];box.appendChild(el("p","muted","Question "+(n+1)+" of "+set.length));box.appendChild(el("h2",null,q.q));var ul=el("div","qopts");
+q.o.forEach(function(o,i){var b=el("button",null,o);b.type="button";b.onclick=function(){if(ul.dataset.done)return;ul.dataset.done=1;if(i===q.a){score++;b.className="ok"}else{b.className="no";ul.children[q.a].className="ok"}box.appendChild(el("p",null,(i===q.a?"Correct! ":"Not quite. ")+q.e));var nx=el("button","btn",n===set.length-1?"See my score":"Next question");nx.type="button";nx.onclick=function(){n++;show()};box.appendChild(nx);nx.focus()};ul.appendChild(b)});box.appendChild(ul)}
+document.querySelectorAll(".quizlv button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".quizlv button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});lv=b.dataset.l;start()}});
+start();
+</script></main>`,
+  }));
+
+  // true-scale model: diameters and distances of the planets if the Sun were a ball of a given size
+  const SUN_D = 1392700, AU = 149597870.7;
+  const planets = bodies.filter((b) => b.slug !== "sun" && b.slug !== "moon");
+  const mm = (x) => (x < 10 ? `${(Math.round(x * 10) / 10).toLocaleString("en-US")} mm` : x < 1000 ? `${(Math.round(x / 10 * 10) / 10).toLocaleString("en-US")} cm` : `${(Math.round(x / 1000 * 100) / 100).toLocaleString("en-US")} m`);
+  const mtr = (x) => (x < 1000 ? `${Math.round(x).toLocaleString("en-US")} m` : `${(Math.round(x / 100) / 10).toLocaleString("en-US")} km`);
+  const scaleRows = (sunMm) => planets.map((b) => { const k = sunMm / SUN_D; return [b.name, mm(b.radius_km * 2 * k), mtr((b.a_au * AU * k) / 1000)]; });
+  await emit("/scale/", page({
+    path: "/scale/", priority: 0.7,
+    title: "The Solar System to scale: if the Sun were a football | Orbit Now",
+    description: "How big and how far apart the planets really are: if the Sun were a 22 cm football, Earth would be a 2 mm peppercorn 24 metres away and Neptune would be 700 metres away.",
+    ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "The Solar System to scale", url: `${SITE}/scale/`, publisher: ORG, educationalUse: "demonstration" }],
+    body: `<main class="doc-main"><h1>The Solar System to scale</h1>
+<p class="lead">Pictures of the Solar System, including our live model, squeeze the distances so that everything fits on a screen. In reality space is mostly empty. Choose how big the Sun should be and see where everything else would go.</p>
+<p><label>Make the Sun as big as <select id="sun"><option value="220">a football (22 cm)</option><option value="120">a grapefruit (12 cm)</option><option value="600">a beach ball (60 cm)</option><option value="1750">a grown-up (1.75 m tall)</option></select></label></p>
+<table class="facts"><thead><tr><th>Planet</th><th>Size</th><th>Distance from the Sun</th></tr></thead><tbody id="rows">
+${scaleRows(220).map(([n, d, a]) => `<tr><td>${n}</td><td>${d}</td><td>${a}</td></tr>`).join("")}
+</tbody></table>
+<p id="star">On this scale the nearest star, Proxima Centauri, would be about ${mtr(4.24 * 9.4607e12 * (220 / SUN_D) / 1000)} away.</p>
+<h2>Try it outside</h2>
+<p>Take a football and a few grains of rice and pepper to a long street or a park. Put the ball down, walk out the distances in the table and drop the 'planets'. By Earth, the ball already looks small; by Neptune you will need to be told which way to look.</p>
+<p>In the <a href="/">live model</a>, switch <b>Distances</b> to <i>true ratios</i> to see the orbits with real proportions (the worlds themselves stay enlarged).</p>
+<script>
+var P=${JSON.stringify(planets.map((b) => [b.name, b.radius_km * 2, b.a_au]))},S=${SUN_D},A=${AU};
+function mm(x){return x<10?(Math.round(x*10)/10).toLocaleString("en-US")+" mm":x<1000?(Math.round(x)/10).toLocaleString("en-US")+" cm":(Math.round(x/10)/100).toLocaleString("en-US")+" m"}
+function mt(x){return x<1000?Math.round(x).toLocaleString("en-US")+" m":(Math.round(x/100)/10).toLocaleString("en-US")+" km"}
+document.getElementById("sun").onchange=function(){var s=Number(this.value),k=s/S,tb=document.getElementById("rows");tb.textContent="";P.forEach(function(p){var tr=document.createElement("tr");[p[0],mm(p[1]*k),mt(p[2]*A*k/1000)].forEach(function(t){var td=document.createElement("td");td.textContent=t;tr.appendChild(td)});tb.appendChild(tr)});document.getElementById("star").textContent="On this scale the nearest star, Proxima Centauri, would be about "+mt(4.24*9.4607e12*k/1000)+" away."};
+</script></main>`,
+  }));
+
+  await emit("/teachers/", page({
+    path: "/teachers/", priority: 0.7,
+    title: "Orbit Now for teachers: free live Solar System for the classroom | Orbit Now",
+    description: "How to use Orbit Now in class: lesson ideas for ages 7 to 18 with direct links into the live 3D model, sky map, quiz and scale model. Free, no sign-up, no ads.",
+    ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Orbit Now for teachers", url: `${SITE}/teachers/`, audience: { "@type": "EducationalAudience", educationalRole: "teacher" }, publisher: ORG }],
+    body: `<main class="doc-main"><h1>Orbit Now for teachers</h1>
+<p class="lead">Orbit Now is free, has no ads and needs no accounts, so it works on a classroom projector, on school tablets and at home. Choose <b>Learning</b> when the model asks what brings you here: every explanation is then written for pupils.</p>
+<h2>Lesson ideas</h2>
+<h3>Ages 7 to 11: our place in space</h3>
+<ul><li>Take the <a href="/?tour=planets">grand tour of the planets</a> together and let pupils guess each planet's size before you get there.</li>
+<li>Build the <a href="/scale/">Solar System to scale</a> in the playground with a football and some peppercorns.</li>
+<li>Try the <a href="/quiz/">easy quiz</a> in teams.</li></ul>
+<h3>Ages 11 to 14: day, year and seasons</h3>
+<ul><li>Run <a href="/?tour=earth-year">a year in 30 seconds</a> and ask why Mercury laps Earth.</li>
+<li>Open <a href="/?focus=earth">Earth</a>, set the speed to one hour per second and watch day and night move across the continents.</li>
+<li>Use the <a href="/events/">sky events calendar</a> to explain the phases of the Moon and the seasons.</li></ul>
+<h3>Ages 14 to 18: gravity, orbits and real data</h3>
+<ul><li>Compare orbital periods and distances on the <a href="/solar-system/">planet pages</a> and test Kepler's third law.</li>
+<li>Follow <a href="/spacecraft/">spacecraft</a> and work out radio delay times from their distance.</li>
+<li>Read the live <a href="/space-weather/">Kp index</a> and predict where aurora could be seen tonight.</li>
+<li>Watch <a href="/?tour=jupiter-moons">Jupiter's moons</a> and discover the 1:2:4 resonance.</li></ul>
+<h2>Homework that looks up</h2>
+<p>Send pupils to the <a href="/sky-tonight/">sky tonight</a> page: it shows what is above their own home this evening, whether it will be cloudy and where to find the planets. Ask them to find one planet and one named star.</p>
+<h2>Good to know</h2>
+<ul><li>Every view can be shared: use the Share button to send pupils a link that opens the model at the same object and time.</li>
+<li>All data sources and licences are listed on the <a href="/sources/">sources page</a>; positions are computed, never made up.</li>
+<li>The model shows sizes and distances enlarged so everything is visible. Talk about this with the <a href="/scale/">scale model</a>.</li></ul></main>`,
+  }));
 }
 
 await mkdir(join(OUT, "data"), { recursive: true });
