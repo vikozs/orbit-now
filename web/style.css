@@ -127,3 +127,15 @@ dialog.modes h2:focus { outline: none; }
 .people { font-size: 14px; }
 .news { padding-left: 18px; font-size: 14px; }
 .news small, .people small { color: var(--quiet); }
+
+/* About: author (0.4.1) */
+.author { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.author-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.author-head p { margin: 0; }
+.avatar { width: 52px; height: 52px; flex: none; border-radius: 50%; background: var(--accent); color: var(--bg); display: grid; place-items: center; font-weight: 800; letter-spacing: .5px; }
+.author-name { font-weight: 800; font-size: 1.2rem; }
+.author .muted { color: var(--quiet); }
+.author-links { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.author-links a { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); text-decoration: none; }
+.author-links a:hover, .author-links a:focus-visible { border-color: var(--accent); }
+.author-links span { color: var(--quiet); font-size: .85rem; }

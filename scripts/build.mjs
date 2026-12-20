@@ -65,6 +65,9 @@ async function emit(path, html) {
 }
 
 const ORG = { "@type": "Organization", name: "Orbit Now", url: SITE + "/" };
+// the author is named on the About page and in schema.org only, not in the footer (same as Mariborček)
+const AUTHOR = { "@type": "Person", name: "Vid Košir", url: "https://kosir.pro", jobTitle: "Senior OpenShift and Kubernetes Platform Engineer",
+  knowsAbout: ["OpenShift", "Kubernetes", "GitOps", "Argo CD", "Linux"], sameAs: ["https://www.linkedin.com/in/vidkosir/", "https://kosir.info", "https://github.com/vikozs"] };
 const crumbs = (items) => ({ "@type": "BreadcrumbList", itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + path })) });
 
 await rm(OUT, { recursive: true, force: true });
@@ -82,7 +85,7 @@ await emit("/", page({
   path: "/", priority: 1.0, app: true,
   title: "Orbit Now: the Solar System right now, in live 3D",
   description: "See where the Sun, the planets, Pluto and the Moon are at this moment, in an interactive 3D model. Speed up time, jump to any date and learn about each world.",
-  ld: [{ "@context": "https://schema.org", "@type": "WebApplication", name: "Orbit Now", url: SITE + "/", applicationCategory: "EducationalApplication", operatingSystem: "Any (web browser)", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, description: "A live 3D model of the Solar System computed for the current moment.", softwareVersion: V, publisher: ORG }],
+  ld: [{ "@context": "https://schema.org", "@type": "WebApplication", name: "Orbit Now", url: SITE + "/", applicationCategory: "EducationalApplication", operatingSystem: "Any (web browser)", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, description: "A live 3D model of the Solar System computed for the current moment.", softwareVersion: V, publisher: ORG, author: AUTHOR, creator: AUTHOR }],
   body: `<main id="stage" aria-label="3D model of the Solar System"></main>
 <section class="seo" id="about-model">
   <h1>The Solar System, right now</h1>
@@ -174,8 +177,8 @@ ${SOURCES.map(([l, s, u, lic, how]) => `<tr><td>${esc(l)}</td><td><a href="${u}"
 await emit("/about/", page({
   path: "/about/", priority: 0.4,
   title: "About Orbit Now",
-  description: "Orbit Now is an independent, free and ad-free live 3D model of the Solar System, made for curious people, classrooms and amateur astronomers.",
-  ld: [{ "@context": "https://schema.org", "@type": "AboutPage", name: "About Orbit Now", url: `${SITE}/about/`, publisher: ORG }],
+  description: "Orbit Now is an independent, free and ad-free live 3D model of the Solar System for curious people, classrooms and amateur astronomers, made by Vid Košir.",
+  ld: [{ "@context": "https://schema.org", "@type": "AboutPage", name: "About Orbit Now", url: `${SITE}/about/`, publisher: ORG, author: AUTHOR, mainEntity: AUTHOR }],
   body: `<main class="doc-main"><h1>About Orbit Now</h1>
 <p class="lead">Orbit Now is a live 3D model of the Solar System. It shows the sky as it is at this moment, computed from open data and open-source code.</p>
 <h2>For whom</h2>
@@ -183,7 +186,19 @@ await emit("/about/", page({
 <h2>How it works</h2>
 <p>Positions are not downloaded: your browser calculates them with Astronomy Engine, so the model works for any date and keeps running offline once loaded. Distances and sizes are not to scale, or the planets would be invisible dots; the model uses a compressed scale and says so.</p>
 <h2>Independent and free</h2>
-<p>Orbit Now has no ads, no subscriptions and no tracking cookies. It is not affiliated with NASA, ESA or any data provider. See <a href="/sources/">Data sources</a> for credits and licences.</p></main>`,
+<p>Orbit Now has no ads, no subscriptions and no tracking cookies. It is not affiliated with NASA, ESA or any data provider. See <a href="/sources/">Data sources</a> for credits and licences.</p>
+<h2>Who made it</h2>
+<section class="author">
+<div class="author-head"><span class="avatar" aria-hidden="true">VK</span><div><p class="author-name">Vid Košir</p><p class="muted">Senior OpenShift and Kubernetes platform engineer, Slovenia</p></div></div>
+<p>Vid Košir builds and runs OpenShift and Kubernetes platforms in regulated EU financial services: cluster architecture, GitOps with Argo CD, identity and access, storage and secrets, capacity planning and Linux fleet security.</p>
+<p>Outside work, Vid writes open-source tools for Kubernetes and Linux and builds live models from open data: Mariborček and Ptujček for two Slovenian towns, and now Orbit Now for the sky above all of us.</p>
+<ul class="author-links">
+<li><a href="https://kosir.pro" target="_blank" rel="me noopener"><strong>kosir.pro</strong><span>Professional profile, projects and writing</span></a></li>
+<li><a href="https://www.linkedin.com/in/vidkosir/" target="_blank" rel="me noopener"><strong>LinkedIn</strong><span>Career and contact</span></a></li>
+</ul>
+</section>
+<h2>Suggestions and corrections</h2>
+<p>Spotted a mistake or know a good open data source? Get in touch via <a href="https://www.linkedin.com/in/vidkosir/" target="_blank" rel="me noopener">LinkedIn</a> or <a href="https://kosir.pro" target="_blank" rel="me noopener">kosir.pro</a>.</p></main>`,
 }));
 
 await emit("/changelog/", page({

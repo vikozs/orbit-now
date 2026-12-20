@@ -1,6 +1,11 @@
 {
   "entries": [
     {
+      "version": "0.4.1",
+      "date": "2026-12-20",
+      "text": "The About page now says who made Orbit Now, with links to kosir.pro and LinkedIn."
+    },
+    {
       "version": "0.4.0",
       "date": "2026-12-20",
       "text": "Space today: a live countdown to the next rocket launch and the list of upcoming launches, who is in space right now, asteroids passing close to Earth with their size and distance, recent fireballs, and the latest space news. Launch sites and fireballs are marked on the globe."
