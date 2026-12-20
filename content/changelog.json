@@ -1,6 +1,11 @@
 {
   "entries": [
     {
+      "version": "0.9.0",
+      "date": "2026-12-20",
+      "text": "Lessons with voice: guided tours can read every stop aloud and play by themselves, and every page has a Listen button that reads it aloud. The voice comes from your own device."
+    },
+    {
       "version": "0.8.1",
       "date": "2026-12-20",
       "text": "Launches and people in space now have a backup source, because Launch Library 2 often turns away requests from shared cloud servers."

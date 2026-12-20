@@ -21,6 +21,9 @@ const fmt = (n) => Number(n).toLocaleString("en-US");
 const pages = []; // { path, priority }
 const the = (b) => (b.slug === "sun" || b.slug === "moon" ? `the ${b.name}` : b.name);
 
+// "Listen": reads the page's headings and paragraphs aloud with the browser's own voice (nothing is sent anywhere)
+const LISTEN_JS = `(function(){if(!("speechSynthesis"in window))return;var m=document.querySelector("main"),h=m&&m.querySelector("h1");if(!h)return;var b=document.createElement("button");b.type="button";b.className="listen";b.textContent="🔊 Listen to this page";h.after(b);var on=false;function v(){var vs=speechSynthesis.getVoices();return vs.find(function(x){return/^en(-|_)(GB|US)/i.test(x.lang)&&/natural|neural|google|premium|enhanced/i.test(x.name)})||vs.find(function(x){return/^en/i.test(x.lang)})}function stop(){speechSynthesis.cancel();on=false;b.textContent="🔊 Listen to this page"}b.onclick=function(){if(on){stop();return}var parts=[].slice.call(m.querySelectorAll("h1,h2,h3,p,li,td")).filter(function(e){return!e.closest(".share,.crumbs,noscript,script")&&e!==b&&e.offsetParent!==null}).map(function(e){return e.textContent.trim()}).filter(Boolean);var vo=v();on=true;b.textContent="■ Stop reading";parts.forEach(function(t,i){var u=new SpeechSynthesisUtterance(t);u.lang=vo?vo.lang:"en-GB";if(vo)u.voice=vo;u.rate=.95;if(i===parts.length-1)u.onend=stop;speechSynthesis.speak(u)})};addEventListener("pagehide",function(){speechSynthesis.cancel()})})()`;
+
 // Share buttons: plain links to each network's own share page (no scripts or trackers from them),
 // plus the phone's own share sheet and Copy link where the browser supports them.
 const SHARE_JS = `document.querySelectorAll(".share").forEach(function(b){var u=b.dataset.url,t=b.dataset.title,n=b.querySelector(".sh-native"),c=b.querySelector(".sh-copy");if(navigator.share){n.hidden=false;n.addEventListener("click",function(){navigator.share({title:t,url:u}).catch(function(){})})}if(navigator.clipboard){c.hidden=false;c.addEventListener("click",function(){navigator.clipboard.writeText(u).then(function(){c.textContent="Link copied"})})}})`;
@@ -83,7 +86,7 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6,
   </nav>
 </header>
 ${body}
-${!app && share ? `<div class="doc-share">${shareRow(url, title.split(" | ")[0])}</div><script>${SHARE_JS}</script>` : ""}
+${!app && share ? `<div class="doc-share">${shareRow(url, title.split(" | ")[0])}</div><script>${SHARE_JS}</script><script>${LISTEN_JS}</script>` : ""}
 ${app ? `<script type="module" src="/app.js?v=${V}"></script>` : `<footer class="foot">Orbit Now ${V} · <a href="/tours/">Tours</a> · <a href="/quiz/">Quiz</a> · <a href="/scale/">Solar System to scale</a> · <a href="/teachers/">For teachers</a> · <a href="/events/">Sky events</a> · <a href="/changelog/">Changelog</a> · <a href="/sources/">Data sources</a> · Positions are computed for the moment you open the page.</footer>`}
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})</script>
 </body>
@@ -512,10 +515,10 @@ ${stars.map((s) => `<tr><td><a href="/stars/${slug(s.name)}/">${esc(s.name)}</a>
     description: "Short guided tours in the live 3D model: the planets one by one, the dance of Jupiter's moons, a year in 30 seconds, our spacecraft and the great eclipse of 2027.",
     ld: [{ "@context": "https://schema.org", "@type": "ItemList", name: "Guided tours", url: `${SITE}/tours/`, itemListElement: tours.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.title, url: `${SITE}/?tour=${t.id}` })) }],
     body: `<main class="doc-main"><h1>Guided tours</h1>
-<p class="lead">Let the model show you around. Each tour is a few short stops; the text matches the level you chose (quick look, learning or astronomy fan).</p>
+<p class="lead">Let the model show you around. Each tour is a few short stops; the text matches the level you chose (quick look, learning or astronomy fan). With voice, your device reads every stop aloud and the tour plays by itself, like a short lesson.</p>
 ${tours.map((t) => `<section id="${t.id}"><h2>${esc(t.title)}</h2><p>${esc(t.intro)} About ${t.minutes} minutes, ${t.steps.length} stops.</p>
 <ol>${t.steps.map((st) => `<li>${esc(st.learn)}</li>`).join("")}</ol>
-<p><a class="btn" href="/?tour=${t.id}">Start this tour</a></p></section>`).join("\n")}</main>`,
+<p><a class="btn" href="/?tour=${t.id}&amp;voice=1">Start with voice</a> <a class="btn ghost" href="/?tour=${t.id}">Start without voice</a></p></section>`).join("\n")}</main>`,
   }));
 
   await emit("/quiz/", page({
@@ -580,18 +583,20 @@ document.getElementById("sun").onchange=function(){var s=Number(this.value),k=s/
 <p class="lead">Orbit Now is free, has no ads and needs no accounts, so it works on a classroom projector, on school tablets and at home. Choose <b>Learning</b> when the model asks what brings you here: every explanation is then written for pupils.</p>
 <h2>Lesson ideas</h2>
 <h3>Ages 7 to 11: our place in space</h3>
-<ul><li>Take the <a href="/?tour=planets">grand tour of the planets</a> together and let pupils guess each planet's size before you get there.</li>
+<ul><li>Take the <a href="/?tour=planets&amp;voice=1">grand tour of the planets</a> together and let pupils guess each planet's size before you get there.</li>
 <li>Build the <a href="/scale/">Solar System to scale</a> in the playground with a football and some peppercorns.</li>
 <li>Try the <a href="/quiz/">easy quiz</a> in teams.</li></ul>
 <h3>Ages 11 to 14: day, year and seasons</h3>
-<ul><li>Run <a href="/?tour=earth-year">a year in 30 seconds</a> and ask why Mercury laps Earth.</li>
+<ul><li>Run <a href="/?tour=earth-year&amp;voice=1">a year in 30 seconds</a> and ask why Mercury laps Earth.</li>
 <li>Open <a href="/?focus=earth">Earth</a>, set the speed to one hour per second and watch day and night move across the continents.</li>
 <li>Use the <a href="/events/">sky events calendar</a> to explain the phases of the Moon and the seasons.</li></ul>
 <h3>Ages 14 to 18: gravity, orbits and real data</h3>
 <ul><li>Compare orbital periods and distances on the <a href="/solar-system/">planet pages</a> and test Kepler's third law.</li>
 <li>Follow <a href="/spacecraft/">spacecraft</a> and work out radio delay times from their distance.</li>
 <li>Read the live <a href="/space-weather/">Kp index</a> and predict where aurora could be seen tonight.</li>
-<li>Watch <a href="/?tour=jupiter-moons">Jupiter's moons</a> and discover the 1:2:4 resonance.</li></ul>
+<li>Watch <a href="/?tour=jupiter-moons&amp;voice=1">Jupiter's moons</a> and discover the 1:2:4 resonance.</li></ul>
+<h2>Lessons with voice</h2>
+<p>Every guided tour can read itself aloud and move on by itself, so it works as a short narrated lesson on the projector: open <a href="/tours/">Tours</a> and choose <b>Start with voice</b>. Every page on this site also has a <b>Listen</b> button that reads it aloud, which helps younger pupils and anyone who prefers listening. The voice comes from the pupil's own device, so nothing is recorded or sent anywhere.</p>
 <h2>Homework that looks up</h2>
 <p>Send pupils to the <a href="/sky-tonight/">sky tonight</a> page: it shows what is above their own home this evening, whether it will be cloudy and where to find the planets. Ask them to find one planet and one named star.</p>
 <h2>Good to know</h2>

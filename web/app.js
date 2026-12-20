@@ -501,11 +501,16 @@ document.body.appendChild(tourDlg);
 function openTours() {
   tourDlg.innerHTML = `<form method="dialog"><h2 tabindex="-1" autofocus>Guided tours</h2><p class="pt"></p>${tours.listHtml()}<p><button value="x">Close</button></p></form>`;
   tourDlg.querySelector(".pt").textContent = TOUR_TEXT[mode || "curious"];
-  tourDlg.querySelectorAll("[data-tour]").forEach((b) => b.addEventListener("click", () => { tourDlg.close(); tours.start(b.dataset.tour); }));
+  tourDlg.querySelectorAll("[data-tour]").forEach((b) => b.addEventListener("click", () => {
+    const v = tourDlg.querySelector(".tvoice")?.checked ?? false;
+    tourDlg.close(); tours.start(b.dataset.tour, { voice: v, auto: v });
+  }));
   tourDlg.showModal();
 }
 $("tour-btn").addEventListener("click", openTours);
-if (params.get("tour")) whenMode(() => beyondReady.then(() => tours.start(params.get("tour"))));
+// ?tour=id starts a tour; &voice=1 reads it aloud and plays it by itself (browsers allow speech only after a tap,
+// which the mode choice or the tap on a lesson link provides)
+if (params.get("tour")) whenMode(() => beyondReady.then(() => tours.start(params.get("tour"), params.get("voice") ? { voice: true, auto: true } : {})));
 
 // ---- A picture of this moment: the 3D view, the visible labels and the date, as a PNG ----
 function snapshot(title) {
