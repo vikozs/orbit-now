@@ -16,7 +16,7 @@ GitHub Actions (`.github/workflows/ci.yml`) builds and checks on every push.
 
 ## Deploy
 Cloudflare Workers Builds (connect this repository; build command `npm run build`, deploy `npx wrangler deploy`).
-The default address is `orbit-now.<account>.workers.dev`; set `SITE_URL` for the build once a domain is chosen.
+Domain: https://orbitnow.space (custom domain in `wrangler.jsonc`); www and workers.dev redirect there.
 Version in `package.json`, changes in `content/changelog.json` (newest first); bump both on every release.
 
 ## Layout

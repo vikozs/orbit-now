@@ -11,6 +11,8 @@
   },
   // Snapshots of live sources. One cron every 15 minutes decides what is due (worker/index.js, JOBS);
   // that is about 200 KV writes a day, well under the free 1,000. Created 20. 12. 2026.
+  // Domain orbitnow.space (Vid registered it on Cloudflare 20. 12. 2026)
+  "routes": [{ "pattern": "orbitnow.space", "custom_domain": true }, { "pattern": "www.orbitnow.space", "custom_domain": true }],
   "kv_namespaces": [{ "binding": "SNAP", "id": "c82c1121c6dc42a6b9e211242fdad42c" }],
   "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true }

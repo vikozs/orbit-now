@@ -1,10 +1,10 @@
 // Builds the static site in dist/: SEO pages, sitemap, robots, llms.txt and the 3D app bundle.
-// Run: npm run build   (SITE_URL may be set; default https://orbit-now.vid-b52.workers.dev)
+// Run: npm run build   (SITE_URL may be set; default https://orbitnow.space)
 import { mkdir, writeFile, readFile, rm, cp } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { build as esbuild } from "esbuild";
 
-const SITE = (process.env.SITE_URL || "https://orbit-now.vid-b52.workers.dev").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL || "https://orbitnow.space").replace(/\/$/, "");
 const OUT = "dist";
 const TODAY = new Date().toISOString().slice(0, 10);
 const PKG = JSON.parse(await readFile("package.json", "utf8"));

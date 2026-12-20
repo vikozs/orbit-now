@@ -4,7 +4,7 @@ import PKG from "../package.json";
 // due and stores the raw response in KV, streamed without parsing (the free plan allows 10 ms of CPU).
 // Visitors read the snapshot through the edge cache. Planets and the Moon are computed in the browser.
 
-const UA = { "user-agent": `OrbitNow/${PKG.version} (+https://orbit-now.vid-b52.workers.dev/about/)` };
+const UA = { "user-agent": `OrbitNow/${PKG.version} (+https://orbitnow.space/about/)` };
 const MIN = 60 * 1000;
 
 // key: KV key and /api/<key>; every: minimum age before refetching; type: content type served
@@ -80,6 +80,10 @@ async function health(env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // one address for search engines: www and workers.dev redirect to orbitnow.space
+    if (url.hostname === "www.orbitnow.space" || url.hostname.endsWith(".workers.dev")) {
+      if (!url.pathname.startsWith("/api/")) return Response.redirect(`https://orbitnow.space${url.pathname}${url.search}`, 301);
+    }
     const p = url.pathname;
     if (p === "/api/health") {
       return Response.json({ ok: true, version: PKG.version, at: new Date().toISOString(), sources: await health(env) },
