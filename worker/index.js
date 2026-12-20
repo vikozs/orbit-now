@@ -150,8 +150,9 @@ async function runJob(env, key, job, force = false) {
   const r = job.build ? await job.build(env) : await fetch(typeof job.url === "function" ? job.url(env) : job.url, { headers: UA });
   if (!r.ok || !r.body) {
     // keep the old snapshot; remember the failure in its metadata (one write) so we do not retry early
-    const old = await env.SNAP.get(key, { type: "stream" });
-    if (old) await env.SNAP.put(key, old, { metadata: { ...meta, failAt: new Date().toISOString(), failStatus: r.status } });
+    // (with no snapshot yet we store an empty value that only carries the failure, so /status/ can show it)
+    const old = meta?.at ? await env.SNAP.get(key, { type: "stream" }) : null;
+    await env.SNAP.put(key, old || "", { metadata: { ...(meta || {}), failAt: new Date().toISOString(), failStatus: r.status } });
     return { key, status: r.status };
   }
   await env.SNAP.put(key, r.body, { metadata: { at: new Date().toISOString(), status: r.status } });
@@ -165,11 +166,15 @@ async function serveSnapshot(env, ctx, request, key) {
   const hit = await cache.match(cacheKey);
   if (hit) return hit;
   let snap = await env.SNAP.getWithMetadata(key, { type: "stream" });
-  if (!snap?.value) {
-    // first run after deploy: fetch once now instead of waiting for the cron
-    await runJob(env, key, job, true);
+  if (!snap?.metadata?.at) {
+    snap?.value?.cancel().catch(() => {});
+    // first run after deploy: fetch once now instead of waiting for the cron (not again after a recent failure)
+    if (!snap?.metadata?.failAt) await runJob(env, key, job, true);
     snap = await env.SNAP.getWithMetadata(key, { type: "stream" });
-    if (!snap?.value) return Response.json({ error: "not available yet" }, { status: 503, headers: { "retry-after": "300" } });
+    if (!snap?.metadata?.at) {
+      snap?.value?.cancel().catch(() => {});
+      return Response.json({ error: "not available yet" }, { status: 503, headers: { "retry-after": "300", "cache-control": "public, max-age=120" } });
+    }
   }
   const res = new Response(snap.value, {
     headers: {
@@ -250,6 +255,8 @@ export default {
     return env.ASSETS.fetch(request);
   },
   async scheduled(event, env, ctx) {
-    for (const [key, job] of Object.entries(JOBS)) ctx.waitUntil(runJob(env, key, job).catch((e) => console.log(key, String(e))));
+    for (const [key, job] of Object.entries(JOBS)) {
+      ctx.waitUntil(runJob(env, key, job).then((r) => { if (!r.skipped) console.log("job", key, r.status); }).catch((e) => console.log("job", key, String(e))));
+    }
   },
 };

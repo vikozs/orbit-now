@@ -1,6 +1,11 @@
 {
   "entries": [
     {
+      "version": "0.6.1",
+      "date": "2026-12-20",
+      "text": "The status page now also shows sources that have never answered, with their error code."
+    },
+    {
       "version": "0.6.0",
       "date": "2026-12-20",
       "text": "The worlds now have surfaces: Jupiter's bands and Great Red Spot, Saturn's stripes, red Mars with ice caps, and an Earth with real continents that turns at the right time of day. Ten moons circle their planets (Io, Europa, Ganymede and Callisto in their true places), 13 spacecraft from Parker Solar Probe to Voyager 1 and eight comets including the interstellar 3I/ATLAS fly through the model, and the background stars are now the real sky. New pages about the moons, spacecraft and comets, the brightest stars and our nearest stars with the live number of known exoplanets. Tap a bright star on the sky map to learn how far away it is and when its light left it. Every page and every view in the model can now be shared."
