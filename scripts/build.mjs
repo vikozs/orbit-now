@@ -62,6 +62,8 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6,
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#05070d">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css?v=${V}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>
@@ -83,6 +85,7 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6,
 ${body}
 ${!app && share ? `<div class="doc-share">${shareRow(url, title.split(" | ")[0])}</div><script>${SHARE_JS}</script>` : ""}
 ${app ? `<script type="module" src="/app.js?v=${V}"></script>` : `<footer class="foot">Orbit Now ${V} · <a href="/tours/">Tours</a> · <a href="/quiz/">Quiz</a> · <a href="/scale/">Solar System to scale</a> · <a href="/teachers/">For teachers</a> · <a href="/events/">Sky events</a> · <a href="/changelog/">Changelog</a> · <a href="/sources/">Data sources</a> · Positions are computed for the moment you open the page.</footer>`}
+<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})</script>
 </body>
 </html>
 `;
@@ -630,6 +633,38 @@ await emit("/sky-tonight/", page({
   }
   const when = (e) => e.at.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) + (e.kind === "meteors" ? "" : " " + e.at.toISOString().slice(11, 16) + " UTC");
   const big = ev.filter((e) => e.kind === "eclipse" || e.kind === "meteors" || (e.kind === "planet" && /opposition/.test(e.title)));
+  const evSlug = (e) => `${e.at.toISOString().slice(0, 10)}-${e.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+  const evPath = (e) => `/events/${evSlug(e)}/`;
+  // one page per highlight: searchable ("Perseids 2027", "solar eclipse August 2027") with a live countdown;
+  // pages stay for a year after the event so shared links keep working
+  const isBig = (e) => e.kind === "eclipse" || e.kind === "meteors" || (e.kind === "planet" && /opposition/.test(e.title));
+  const pageEv = skyEvents(new Date(+from - 365 * 864e5), 365).filter(isBig).concat(big);
+  for (const e of pageEv) {
+    const y = e.at.getUTCFullYear();
+    const dateTxt = e.at.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    const focus = e.kind === "eclipse" ? (/lunar/.test(e.title) ? "moon" : "earth") : e.kind === "planet" ? e.title.split(" ")[0].toLowerCase() : "earth";
+    const tips = e.kind === "meteors"
+      ? "<p>Go somewhere dark after midnight, let your eyes adjust for 20 minutes and look about halfway up the sky in any direction. No telescope needed; a reclining chair helps. A bright Moon will hide the fainter meteors.</p>"
+      : /solar eclipse/i.test(e.title) ? "<p><b>Never look at the Sun without certified eclipse glasses</b> (ISO 12312-2), not even when most of it is covered. Ordinary sunglasses are not safe. Only during the few minutes of totality, if you are on the path, is it safe to look without them.</p>"
+      : /lunar eclipse/i.test(e.title) ? "<p>A lunar eclipse is completely safe to watch with your eyes, binoculars or a telescope. You can see it from anywhere the Moon is above the horizon at the time.</p>"
+      : "<p>Look towards the east at sunset and follow the planet as it climbs higher during the night. Binoculars or a small telescope show more detail.</p>";
+    await emit(evPath(e), page({
+      path: evPath(e), priority: 0.6,
+      title: `${e.title} ${y}: date, time and how to see it | Orbit Now`,
+      description: `${e.title} on ${dateTxt}. ${e.text.curious}`.slice(0, 300),
+      ld: [{ "@context": "https://schema.org", "@type": "Event", name: `${e.title} ${y}`, startDate: e.at.toISOString(), eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        eventStatus: "https://schema.org/EventScheduled", location: { "@type": "Place", name: "The sky, worldwide", address: "Worldwide" }, description: e.text.learn, organizer: ORG, isAccessibleForFree: true },
+        { "@context": "https://schema.org", ...crumbs([["Orbit Now", "/"], ["Sky events", "/events/"], [e.title, evPath(e)]]) }],
+      body: `<main class="doc-main"><p class="crumbs"><a href="/events/">Sky events</a> ›</p><h1>${esc(e.title)} ${y}</h1>
+<p class="lead">${esc(dateTxt)}${e.kind === "meteors" ? " (peak, ±1 day)" : `, ${e.at.toISOString().slice(11, 16)} UTC`}. <span id="cd" data-at="${e.at.toISOString()}"></span></p>
+<p>${esc(e.text.curious)}</p>
+<h2>What is happening</h2><p>${esc(e.text.learn)}</p>
+<h2>How to watch</h2>${tips}
+<p class="muted">${esc(e.text.fan)}</p>
+<p><a class="btn" href="/?t=${e.at.toISOString().slice(0, 16)}Z&amp;focus=${focus}">See it in the live model</a> <a class="btn ghost" href="/?sky=1">My sky tonight</a></p>
+<script>(function(){var el=document.getElementById("cd"),t=Date.parse(el.dataset.at);function f(){var d=t-Date.now();if(d<-864e5){el.textContent="This has already happened.";return}if(d<0){el.textContent="Happening now!";return}var dd=Math.floor(d/864e5),h=Math.floor(d/36e5)%24,m=Math.floor(d/6e4)%60;el.textContent="In "+dd+" days, "+h+" hours and "+m+" minutes. Your local time: "+new Date(t).toLocaleString()+"."}f();setInterval(f,30000)})()</script></main>`,
+    }));
+  }
   await emit("/events/", page({
     path: "/events/", priority: 0.8,
     title: `Sky events ${from.getUTCFullYear()}–${from.getUTCFullYear() + 1}: eclipses, meteor showers, Moon phases | Orbit Now`,
@@ -640,7 +675,7 @@ await emit("/sky-tonight/", page({
 <p class="lead">Everything worth looking up for in the next 12 months, computed from the laws of planetary motion. Times are in UTC; the <a href="/?sky=1">sky map</a> shows them in your own time zone.</p>
 <p class="muted">Calculated on ${TODAY}. Meteor shower peaks are approximate (±1 day). Whether you can see an eclipse depends on where you are.</p>
 ${[...byMonth].map(([m, list]) => `<h2>${esc(m)}</h2>
-<table class="facts"><tbody>${list.map((e) => `<tr><td><time datetime="${e.at.toISOString()}">${esc(when(e))}</time></td><td><b>${esc(e.title)}</b><br>${esc(e.text.learn)}</td></tr>`).join("")}</tbody></table>`).join("\n")}
+<table class="facts"><tbody>${list.map((e) => `<tr><td><time datetime="${e.at.toISOString()}">${esc(when(e))}</time></td><td><b>${big.includes(e) ? `<a href="${evPath(e)}">${esc(e.title)}</a>` : esc(e.title)}</b><br>${esc(e.text.learn)}</td></tr>`).join("")}</tbody></table>`).join("\n")}
 </main>`,
   }));
 }
@@ -656,6 +691,31 @@ await writeFile(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map((p) => `<url><loc>${SITE}${p.path}</loc><lastmod>${TODAY}</lastmod><priority>${p.priority.toFixed(1)}</priority></url>`).join("\n")}
 </urlset>
+`);
+// Home-screen icon and offline copy. display "browser" like Mariborček and Ptujček (a nice icon, not a separate app).
+await writeFile(join(OUT, "manifest.webmanifest"), JSON.stringify({
+  name: "Orbit Now", short_name: "Orbit Now", description: "The Solar System right now, live in 3D.",
+  start_url: "/", scope: "/", display: "browser", background_color: "#05070d", theme_color: "#05070d",
+  icons: [
+    { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+  ],
+}, null, 1));
+await writeFile(join(OUT, "sw.js"), `// Orbit Now ${V}: pages network-first, files stale-while-revalidate, live data network-first with the last copy offline.
+const C = "on-${V}";
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(["/", "/style.css?v=${V}", "/app.js?v=${V}", "/data/sky.json", "/data/land.json"])).then(() => self.skipWaiting())); });
+self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("fetch", (e) => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== location.origin || u.pathname === "/api/where") return;
+  const net = () => fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put(r, cp)); } return res; });
+  if (r.mode === "navigate" || u.pathname.startsWith("/api/")) {
+    e.respondWith(net().catch(() => caches.match(r).then((m) => m || (r.mode === "navigate" ? caches.match("/") : Response.error()))));
+    return;
+  }
+  e.respondWith(caches.match(r).then((m) => { const f = net().catch(() => m); return m || f; }));
+});
 `);
 await writeFile(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 await writeFile(join(OUT, "llms.txt"), `# Orbit Now\n\n> A free live 3D model of the Solar System. Positions of the Sun, planets, Pluto and the Moon are computed in the browser for the current moment.\n\n## Pages\n${pages.map((p) => `- ${SITE}${p.path}`).join("\n")}\n`);

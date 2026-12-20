@@ -198,3 +198,4 @@ section[id] { scroll-margin-top: 70px; }
 .seg button:hover { border-color: var(--accent); }
 .scalebar { justify-content: flex-start; }
 .legend[hidden], .tourcard[hidden] { display: none; }
+.sh-png { font: inherit; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--ink); cursor: pointer; }

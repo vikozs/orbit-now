@@ -10,7 +10,7 @@ import { createToday } from "./today.js";
 import { createSky } from "./sky.js";
 import { createBeyond } from "./beyond.js";
 import { createTours, TOUR_TEXT } from "./tours.js";
-import { worldTexture, moonTexture, SPIN_H, LOCAL_TO_ECEF } from "./worlds.js";
+import { worldTexture, moonTexture, ringTexture, SPIN_H, LOCAL_TO_ECEF } from "./worlds.js";
 import { earthFrame } from "./sats.js";
 
 const AU_KM = 149597870.7;
@@ -85,7 +85,7 @@ for (const b of bodies) {
   m.userData.slug = b.slug;
   if (b.rings) {
     const r0 = sizeOf(b) * 1.25, r1 = sizeOf(b) * 2.3;
-    const ring = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 96), new THREE.MeshBasicMaterial({ color: 0xcdbb8a, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 128), new THREE.MeshBasicMaterial({ map: ringTexture(r0, r1), side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2 + 0.47; // Saturn's tilt to its orbit, about 27°
     m.add(ring);
   }
@@ -507,6 +507,42 @@ function openTours() {
 $("tour-btn").addEventListener("click", openTours);
 if (params.get("tour")) whenMode(() => beyondReady.then(() => tours.start(params.get("tour"))));
 
+// ---- A picture of this moment: the 3D view, the visible labels and the date, as a PNG ----
+function snapshot(title) {
+  renderer.render(scene, camera);
+  const src = renderer.domElement, w = src.width, h = src.height, k = w / stage.clientWidth;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.drawImage(src, 0, 0);
+  g.font = `${12 * k}px system-ui, sans-serif`; g.textBaseline = "middle";
+  for (const L of labelList) {
+    if (L.el.style.display === "none") continue;
+    const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(L.el.style.transform);
+    if (!m) continue;
+    g.fillStyle = getComputedStyle(L.el).color;
+    g.fillText(L.el.textContent, Number(m[1]) * k + 4 * k, Number(m[2]) * k);
+  }
+  g.fillStyle = "rgba(5,7,13,0.75)"; g.fillRect(0, h - 64 * k, w, 64 * k);
+  g.fillStyle = "#e8ecf5"; g.font = `bold ${20 * k}px system-ui, sans-serif`;
+  g.fillText(title, 16 * k, h - 42 * k);
+  g.fillStyle = "#9aa4ba"; g.font = `${13 * k}px system-ui, sans-serif`;
+  g.fillText(`${fmtLocal(simTime)} · ${fmtUtc(simTime)} · orbitnow.space`, 16 * k, h - 18 * k);
+  c.toBlob((blob) => {
+    if (!blob) return;
+    const name = `orbit-now-${simTime.toISOString().slice(0, 16).replace(":", "")}.png`;
+    const file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] }) && matchMedia("(pointer: coarse)").matches) {
+      navigator.share({ files: [file], title }).catch(() => {});
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }, "image/png");
+}
+
 // ---- Share this view: the link keeps what is selected and, when time is not live, the moment shown ----
 const shareDlg = document.createElement("dialog");
 shareDlg.className = "modes";
@@ -536,6 +572,7 @@ $("share-btn").addEventListener("click", () => {
   shareDlg.innerHTML = `<form method="dialog"><h2 tabindex="-1" autofocus>Share this view</h2><p class="pt"></p>
 <p><input class="shurl" readonly aria-label="Link to this view"></p>
 <div class="share">${links.map(([n, h]) => `<a href="${h}">${n}</a>`).join("")}<button type="button" class="sh-copy">Copy link</button>${navigator.share ? '<button type="button" class="sh-native">More…</button>' : ""}</div>
+<p><button type="button" class="sh-png">Save a picture of this moment</button></p>
 <p><button value="x">Close</button></p></form>`;
   shareDlg.querySelector(".pt").textContent = selected || !live ? "The link opens the model at this object" + (live ? "." : " and at the moment shown.") : "The link opens the live model.";
   shareDlg.querySelector(".shurl").value = url;
@@ -543,6 +580,7 @@ $("share-btn").addEventListener("click", () => {
     navigator.clipboard?.writeText(url).then(() => { ev.target.textContent = "Link copied"; }).catch(() => { shareDlg.querySelector(".shurl").select(); });
   });
   shareDlg.querySelector(".sh-native")?.addEventListener("click", () => navigator.share({ title, url }).catch(() => {}));
+  shareDlg.querySelector(".sh-png").addEventListener("click", () => snapshot(title));
   shareDlg.showModal();
 });
 

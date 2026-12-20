@@ -159,3 +159,24 @@ export function moonTexture(color, seed) {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+
+// Saturn's rings as concentric bands (RingGeometry maps its UVs flat, so a square picture of rings fits);
+// r0/r1 are the inner and outer radii of the ring mesh, the Cassini division sits at about 85% out
+export function ringTexture(r0, r1) {
+  const S = 512, c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d"), N = noise2(23);
+  for (let i = 0; i < 400; i++) {
+    const f = i / 399, r = (r0 + (r1 - r0) * f) / r1 * (S / 2);
+    let a = 0.35 + 0.5 * N(i * 2, 3, 3, 40);
+    if (f > 0.25 && f < 0.6) a += 0.25;            // bright B ring
+    if (f > 0.6 && f < 0.66) a *= 0.12;            // Cassini division
+    if (f < 0.12) a *= 0.4;                        // faint C ring
+    g.strokeStyle = `rgba(${Math.round(205 + 30 * f)},${Math.round(185 + 20 * f)},${Math.round(140 + 25 * f)},${Math.min(1, a)})`;
+    g.lineWidth = 1.4;
+    g.beginPath(); g.arc(S / 2, S / 2, r, 0, 2 * Math.PI); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
