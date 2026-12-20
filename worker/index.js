@@ -46,14 +46,12 @@ export const JOBS = {
   },
   launches: {
     // Launch Library 2 allows 15 requests an hour without a key: 3 an hour here plus 1 every 6 h for astronauts
-    url: "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=12",
-    every: 20 * MIN, type: "application/json", ttl: 600,
-    name: "Upcoming launches", source: "The Space Devs, Launch Library 2", sourceUrl: "https://thespacedevs.com/llapi",
+    build: launches, every: 20 * MIN, type: "application/json", ttl: 600,
+    name: "Upcoming launches", source: "The Space Devs, Launch Library 2 (RocketLaunch.Live when it is busy)", sourceUrl: "https://thespacedevs.com/llapi",
   },
   astronauts: {
-    url: "https://ll.thespacedevs.com/2.3.0/astronauts/?in_space=true&limit=40",
-    every: 360 * MIN, type: "application/json", ttl: 3600,
-    name: "People in space", source: "The Space Devs, Launch Library 2", sourceUrl: "https://thespacedevs.com/llapi",
+    build: astronauts, every: 360 * MIN, type: "application/json", ttl: 3600,
+    name: "People in space", source: "The Space Devs, Launch Library 2 (Open Notify when it is busy)", sourceUrl: "https://thespacedevs.com/llapi",
   },
   news: {
     url: "https://api.spaceflightnewsapi.net/v4/articles/?limit=12",
@@ -74,6 +72,33 @@ export const JOBS = {
     name: "Number of known exoplanets", source: "NASA Exoplanet Archive", sourceUrl: "https://exoplanetarchive.ipac.caltech.edu/",
   },
 };
+
+// Launch Library 2 limits anonymous use per IP address, and Workers share their addresses with many other sites,
+// so it often answers 429. Then we use a second free source and turn its answer into the same shape.
+async function launches() {
+  const r = await fetch("https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=12", { headers: UA });
+  if (r.ok) return r;
+  const f = await fetch("https://fdo.rocketlaunch.live/json/launches/next/5", { headers: UA });
+  if (!f.ok) return new Response(`launches ${r.status}/${f.status}`, { status: r.status });
+  const j = await f.json();
+  const results = (j.result || []).map((l) => ({
+    name: [l.vehicle?.name, l.name].filter(Boolean).join(" | "),
+    net: l.t0 || l.win_open || (l.sort_date ? new Date(Number(l.sort_date) * 1000).toISOString() : null),
+    status: { name: l.t0 || l.win_open ? "Scheduled" : "Date approximate" },
+    launch_service_provider: { name: l.provider?.name || "" },
+    pad: { name: l.pad?.name || "", location: { name: [l.pad?.location?.name, l.pad?.location?.statename || l.pad?.location?.country].filter(Boolean).join(", ") } },
+  })).filter((l) => l.net);
+  return new Response(JSON.stringify({ source: "RocketLaunch.Live", results }));
+}
+async function astronauts() {
+  const r = await fetch("https://ll.thespacedevs.com/2.3.0/astronauts/?in_space=true&limit=40", { headers: UA });
+  if (r.ok) return r;
+  const f = await fetch("http://api.open-notify.org/astros.json", { headers: UA });
+  if (!f.ok) return new Response(`astronauts ${r.status}/${f.status}`, { status: r.status });
+  const j = await f.json();
+  const results = (j.people || []).map((p) => ({ name: p.name, agency: { abbrev: p.craft } }));
+  return new Response(JSON.stringify({ source: "Open Notify", results }));
+}
 
 // Spacecraft: heliocentric ecliptic J2000 positions every 2 days from 60 days ago to 60 days ahead (AU).
 // One small Horizons request per craft, once a day; a craft whose request fails is left out.

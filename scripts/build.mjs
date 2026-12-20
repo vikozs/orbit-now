@@ -202,6 +202,8 @@ const SOURCES = [
   ["Space weather notices", "NASA DONKI", "https://kauai.ccmc.gsfc.nasa.gov/DONKI/", "Public domain (NASA)", "Live: read every 3 hours"],
   ["Latest image of the Sun", "NASA Solar Dynamics Observatory (AIA 193 Å)", "https://sdo.gsfc.nasa.gov/", "Public domain (NASA)", "Live: refreshed every 30 minutes"],
   ["Upcoming launches and people in space", "The Space Devs, Launch Library 2", "https://thespacedevs.com/llapi", "Free API; credit The Space Devs", "Live: launches every 20 minutes, people in space every 6 hours"],
+  ["Upcoming launches (backup)", "RocketLaunch.Live free API, next 5 launches", "https://www.rocketlaunch.live/", "Free API; credit RocketLaunch.Live", "Live: used when Launch Library 2 is busy"],
+  ["People in space (backup)", "Open Notify", "http://open-notify.org/", "Free API", "Live: used when Launch Library 2 is busy; updated by hand, may lag"],
   ["Close approaches of asteroids and comets", "NASA JPL Small-Body Database", "https://ssd-api.jpl.nasa.gov/doc/cad.html", "Public domain (NASA/JPL)", "Live: read every 6 hours"],
   ["Fireballs", "NASA JPL CNEOS, data from U.S. Government sensors", "https://cneos.jpl.nasa.gov/fireballs/", "Public domain (NASA/JPL)", "Live: read every 6 hours"],
   ["Space news headlines", "Spaceflight News API", "https://www.spaceflightnewsapi.net/", "Free API; links to the original articles", "Live: read every hour"],

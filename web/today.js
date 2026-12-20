@@ -133,7 +133,7 @@ export function createToday({ scene, earth, earthSize }) {
     if (news.length) {
       h += `<h3>Latest space news</h3><ul class="news">${news.slice(0, 6).map((a) => { const u = safeUrl(a.url); return `<li>${u ? `<a href="${u}" target="_blank" rel="nofollow noopener">${esc(a.title)}</a>` : esc(a.title)} <small>${esc(a.news_site)}</small></li>`; }).join("")}</ul>`;
     }
-    h += `<p class="src">Data: The Space Devs (Launch Library 2), NASA JPL, Spaceflight News API. <a href="/launches/">Launches</a> · <a href="/asteroids/">Asteroids</a></p>`;
+    h += `<p class="src">Data: ${[t.launches?.source || "The Space Devs (Launch Library 2)", t.astronauts?.source && t.astronauts.source !== t.launches?.source ? t.astronauts.source : ""].filter(Boolean).map(esc).join(", ")}, NASA JPL, Spaceflight News API. <a href="/launches/">Launches</a> · <a href="/asteroids/">Asteroids</a></p>`;
     return h;
   };
   t.tick = (root) => {

@@ -1,6 +1,11 @@
 {
   "entries": [
     {
+      "version": "0.8.1",
+      "date": "2026-12-20",
+      "text": "Launches and people in space now have a backup source, because Launch Library 2 often turns away requests from shared cloud servers."
+    },
+    {
       "version": "0.8.0",
       "date": "2026-12-20",
       "text": "Save a picture of any moment in the model from the Share window. Every eclipse, meteor shower and planet at opposition now has its own page with a live countdown and viewing tips. Orbit Now can be added to your home screen with its own icon and keeps working offline with the last data it saw. Saturn's rings now show their bands and the Cassini division."
