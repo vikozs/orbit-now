@@ -8,6 +8,9 @@ import { createSatellites, CATS, passes } from "./sats.js";
 import { createSpaceWeather } from "./spaceweather.js";
 import { createToday } from "./today.js";
 import { createSky } from "./sky.js";
+import { createBeyond } from "./beyond.js";
+import { worldTexture, moonTexture, SPIN_H, LOCAL_TO_ECEF } from "./worlds.js";
+import { earthFrame } from "./sats.js";
 
 const AU_KM = 149597870.7;
 const BODY = { sun: A.Body.Sun, mercury: A.Body.Mercury, venus: A.Body.Venus, earth: A.Body.Earth, moon: A.Body.Moon, mars: A.Body.Mars, jupiter: A.Body.Jupiter, saturn: A.Body.Saturn, uranus: A.Body.Uranus, neptune: A.Body.Neptune, pluto: A.Body.Pluto };
@@ -55,7 +58,8 @@ scene.add(new THREE.AmbientLight(0xffffff, 0.12));
 const sunLight = new THREE.PointLight(0xffffff, 3, 0, 0);
 scene.add(sunLight);
 
-// Faint background dust (decorative; real stars arrive with the night-sky layer)
+// Faint background dust until the real stars have loaded
+let dust;
 {
   const g = new THREE.BufferGeometry(), n = 1500, p = new Float32Array(n * 3);
   let s = 7;
@@ -65,10 +69,12 @@ scene.add(sunLight);
     p.set([r * Math.sqrt(1 - u * u) * Math.cos(t), r * u, r * Math.sqrt(1 - u * u) * Math.sin(t)], i * 3);
   }
   g.setAttribute("position", new THREE.BufferAttribute(p, 3));
-  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8890a8, size: 1.2, sizeAttenuation: false })));
+  dust = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8890a8, size: 1.2, sizeAttenuation: false }));
+  scene.add(dust);
 }
 
 const meshes = {};
+const extras = {}; // moons, spacecraft, comets: key -> { pos(), near, html(mode, date) }
 for (const b of bodies) {
   const geo = new THREE.SphereGeometry(sizeOf(b), 48, 24);
   const mat = b.slug === "sun"
@@ -88,6 +94,23 @@ for (const b of bodies) {
   }
   scene.add(m);
   meshes[b.slug] = m;
+}
+
+// Surfaces: painted in the browser when it is idle, one world at a time; Earth waits for its coastlines
+{
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 30));
+  const apply = (slug, land) => {
+    const t = worldTexture(slug, land);
+    if (!t) return;
+    t.wrapS = THREE.RepeatWrapping;
+    const m = meshes[slug].material;
+    m.map = t; m.color.set(0xffffff); m.needsUpdate = true;
+  };
+  const queue = ["sun", "jupiter", "saturn", "mars", "moon", "venus", "mercury", "uranus", "neptune", "pluto"].filter((s) => meshes[s]);
+  const next = () => { const s = queue.shift(); if (s) { apply(s); idle(next); } };
+  idle(next);
+  fetch("/data/land.json").then((r) => r.json()).then((land) => idle(() => apply("earth", land))).catch(() => idle(() => apply("earth", null)));
+  meshes.earth.matrixAutoUpdate = false;
 }
 
 // Orbits: sampled once per scale over one full period
@@ -113,14 +136,14 @@ labelLayer.className = "labels";
 stage.appendChild(labelLayer);
 // every label: key (selection id), element, current position and on-screen size
 const labelList = [];
-function addLabel(key, text, pos, size, cls = "", maxDist = Infinity) {
+function addLabel(key, text, pos, size, cls = "", maxDist = Infinity, vis = null) {
   const el = document.createElement("button");
   el.className = "label " + cls;
   el.type = "button";
   el.textContent = text;
   el.addEventListener("click", () => select(key));
   labelLayer.appendChild(el);
-  labelList.push({ key, el, pos, size, maxDist });
+  labelList.push({ key, el, pos, size, maxDist, vis });
 }
 // the Moon's label only shows near Earth; in the overview it sits on top of Earth's
 for (const b of bodies) addLabel(b.slug, b.name, () => meshes[b.slug].position, () => sizeOf(b), "", b.slug === "moon" ? 30 : Infinity);
@@ -154,7 +177,9 @@ ui.innerHTML = `
   <button type="button" id="sw-btn">Space weather</button>
   <button type="button" id="today-btn">Space today</button>
   <button type="button" id="sky-btn">Sky tonight</button>
+  <button type="button" id="craft-btn" aria-pressed="true" title="Spacecraft and comets">Spacecraft</button>
   <button type="button" id="scale">Distances: compressed</button>
+  <button type="button" id="share-btn">Share</button>
   <button type="button" id="mode-btn"></button>
 </div>
 <aside class="panel" id="panel" hidden aria-live="polite"></aside>
@@ -196,6 +221,7 @@ $("scale").addEventListener("click", () => {
   linear = !linear;
   $("scale").textContent = linear ? "Distances: true ratios" : "Distances: compressed";
   buildOrbits(simTime);
+  beyond.rebuildOrbits();
 });
 
 // ---- Mode chooser ----
@@ -221,7 +247,7 @@ $("mode-btn").textContent = mode ? `${MODES[mode].icon} ${MODES[mode].label}` : 
 let selected = null;
 let follow = false;
 function select(slug) {
-  if (!bySlug[slug] && !satOf(slug)) return;
+  if (!bySlug[slug] && !satOf(slug) && !extras[slug]) return;
   selected = slug;
   follow = true;
   const url = new URL(location.href);
@@ -283,6 +309,12 @@ function liveFacts(b) {
 }
 function renderPanel() {
   if (satOf(selected)) return renderSatPanel(satOf(selected));
+  if (extras[selected]) {
+    const p = $("panel");
+    p.innerHTML = `<button type="button" class="x" aria-label="Close">×</button>${extras[selected].html(mode || "curious", simTime)}`;
+    p.querySelector(".x").addEventListener("click", closePanel);
+    return;
+  }
   const b = bySlug[selected];
   if (!b) return;
   const text = mode === "learn" ? b.school : mode === "fan" ? b.fan : b.short;
@@ -449,6 +481,54 @@ today.load().then(() => { if (params.get("today")) whenMode(openToday); });
 
 // ---- Sky tonight: star map for the visitor's place, clouds, planets, events ----
 const sky = createSky();
+const toSceneEcl = (e) => { const r = Math.hypot(e.x, e.y, e.z); if (!r) return new THREE.Vector3(); const k = distScale(r) / r; return new THREE.Vector3(e.x * k, e.z * k, -e.y * k); };
+const beyond = createBeyond({ scene, addLabel, extras, toSceneEcl, meshes, sizeOf, bySlug, moonTexture });
+beyond.load().then(() => { const f = params.get("focus"); if (f && extras[f]) whenMode(() => select(f)); });
+sky.load().then((d) => beyond.setStars(d, dust)).catch(() => {});
+// ---- Share this view: the link keeps what is selected and, when time is not live, the moment shown ----
+const shareDlg = document.createElement("dialog");
+shareDlg.className = "modes";
+document.body.appendChild(shareDlg);
+function shareUrl() {
+  const u = new URL(location.origin + "/");
+  if (selected) u.searchParams.set("focus", selected);
+  if (!live) u.searchParams.set("t", simTime.toISOString().slice(0, 16) + "Z");
+  return u.toString();
+}
+function shareTitle() {
+  const what = selected ? (bySlug[selected]?.name || labelList.find((l) => l.key === selected)?.el.textContent || "") : "";
+  return what ? `${what} right now in Orbit Now` : "The Solar System right now, live in 3D";
+}
+$("share-btn").addEventListener("click", () => {
+  const url = shareUrl(), title = shareTitle();
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) { navigator.share({ title, url }).catch(() => {}); return; }
+  const e = encodeURIComponent, links = [
+    ["X", `https://x.com/intent/post?url=${e(url)}&text=${e(title)}`],
+    ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`],
+    ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${e(url)}`],
+    ["Bluesky", `https://bsky.app/intent/compose?text=${e(title + " " + url)}`],
+    ["Reddit", `https://www.reddit.com/submit?url=${e(url)}&title=${e(title)}`],
+    ["WhatsApp", `https://wa.me/?text=${e(title + " " + url)}`],
+    ["Email", `mailto:?subject=${e(title)}&body=${e(url)}`],
+  ];
+  shareDlg.innerHTML = `<form method="dialog"><h2 tabindex="-1" autofocus>Share this view</h2><p class="pt"></p>
+<p><input class="shurl" readonly aria-label="Link to this view"></p>
+<div class="share">${links.map(([n, h]) => `<a href="${h}">${n}</a>`).join("")}<button type="button" class="sh-copy">Copy link</button>${navigator.share ? '<button type="button" class="sh-native">More…</button>' : ""}</div>
+<p><button value="x">Close</button></p></form>`;
+  shareDlg.querySelector(".pt").textContent = selected || !live ? "The link opens the model at this object" + (live ? "." : " and at the moment shown.") : "The link opens the live model.";
+  shareDlg.querySelector(".shurl").value = url;
+  shareDlg.querySelector(".sh-copy").addEventListener("click", (ev) => {
+    navigator.clipboard?.writeText(url).then(() => { ev.target.textContent = "Link copied"; }).catch(() => { shareDlg.querySelector(".shurl").select(); });
+  });
+  shareDlg.querySelector(".sh-native")?.addEventListener("click", () => navigator.share({ title, url }).catch(() => {}));
+  shareDlg.showModal();
+});
+
+$("craft-btn").addEventListener("click", () => {
+  const on = $("craft-btn").getAttribute("aria-pressed") !== "true";
+  $("craft-btn").setAttribute("aria-pressed", String(on));
+  beyond.setVisible(on);
+});
 // links to other sites (news, sources) open in a new tab with nofollow, like the static pages
 document.addEventListener("click", (e) => {
   const a = e.target.closest?.("a[href]");
@@ -498,8 +578,13 @@ function place() {
   const g = A.GeoMoon(simTime);
   const dir = toScene(g).normalize();
   meshes.moon.position.copy(meshes.earth.position).addScaledVector(dir, sizeOf(bySlug.earth) * 4);
-  // Spin (cosmetic): one turn per Earth day, slowed down for readability
-  meshes.earth.rotation.y = ((simTime.getTime() / 864e5) % 1) * Math.PI * 2;
+  // Earth turns for real (continents match the aurora, launch sites and satellites); the Moon shows Earth one face
+  earthFrame(simTime, meshes.earth.position, 1, meshes.earth.matrix).multiply(LOCAL_TO_ECEF);
+  meshes.moon.lookAt(meshes.earth.position);
+  meshes.moon.rotateY(-Math.PI / 2);
+  // other worlds: the surface pattern turns at the real rate (the globe itself keeps its tilt and rings)
+  const hours = (simTime.getTime() - 946728000000) / 3600e3;
+  for (const slug in SPIN_H) { const t = meshes[slug]?.material.map; if (t) t.offset.x = -((hours / SPIN_H[slug]) % 1); }
 }
 
 function resize() {
@@ -519,7 +604,7 @@ function placeLabels() {
     v.copy(P).project(camera);
     const el = L.el;
     // station labels only when the camera is near Earth, otherwise they cover the planet labels
-    const show = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && (L.maxDist === Infinity || camera.position.distanceTo(P) < L.maxDist || L.key === selected);
+    const show = (!L.vis || L.vis()) && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && (L.maxDist === Infinity || camera.position.distanceTo(P) < L.maxDist || L.key === selected);
     el.style.display = show ? "" : "none";
     if (!show) continue;
     // keep the label just right of the body's disc, however close the camera is
@@ -542,14 +627,16 @@ function frame(now) {
   sats.update(simTime, Math.abs(simTime - lastSat) > 6 * 3600e3);
   sw.update(simTime);
   today.update(simTime);
+  beyond.update(simTime);
   lastSat = simTime.getTime();
   if (follow && selected) {
     const so = satOf(selected);
-    const target = so ? satPos(so) : meshes[selected].position;
+    const ex = extras[selected];
+    const target = so ? satPos(so) : ex ? ex.pos() : meshes[selected].position;
     const delta = target.clone().sub(controls.target);
     controls.target.add(delta.multiplyScalar(0.12));
     camera.position.add(delta);
-    const want = (so ? 3.5 : Math.max(6, sizeOf(bySlug[selected]) * 16)) * (stage.clientWidth < 640 ? 1.6 : 1);
+    const want = (so ? 3.5 : ex ? ex.near : Math.max(6, sizeOf(bySlug[selected]) * 16)) * (stage.clientWidth < 640 ? 1.6 : 1);
     const off = camera.position.clone().sub(controls.target);
     if (off.length() > want * 1.02) camera.position.copy(controls.target).add(off.multiplyScalar(0.94));
   }
@@ -567,7 +654,12 @@ function frame(now) {
     updateTimeUi();
     if (selected && !$("panel").hidden) {
       const dl = $("panel").querySelector("dl");
-      if (dl) dl.innerHTML = (satOf(selected) ? satFacts(satOf(selected)) : liveFacts(bySlug[selected])).map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join("");
+      if (dl && extras[selected]) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = extras[selected].html(mode || "curious", simTime);
+        const nd = tmp.querySelector("dl");
+        if (nd) dl.innerHTML = nd.innerHTML;
+      } else if (dl && (satOf(selected) || bySlug[selected])) dl.innerHTML = (satOf(selected) ? satFacts(satOf(selected)) : liveFacts(bySlug[selected])).map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join("");
     }
   }
   requestAnimationFrame(frame);

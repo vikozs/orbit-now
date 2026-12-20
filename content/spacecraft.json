@@ -1,0 +1,27 @@
+{
+  "probes": [
+    { "id": "-31", "name": "Voyager 1", "launched": "1977", "agency": "NASA", "wiki": "Voyager 1", "about": "The most distant human-made object. It crossed into interstellar space in 2012 and still sends faint signals home." },
+    { "id": "-32", "name": "Voyager 2", "launched": "1977", "agency": "NASA", "wiki": "Voyager 2", "about": "The only spacecraft to have visited Uranus and Neptune. It entered interstellar space in 2018." },
+    { "id": "-98", "name": "New Horizons", "launched": "2006", "agency": "NASA", "wiki": "New Horizons", "about": "Flew past Pluto in 2015 and the Kuiper belt object Arrokoth in 2019, and is still heading out of the Solar System." },
+    { "id": "-23", "name": "Pioneer 10", "launched": "1972", "agency": "NASA", "wiki": "Pioneer 10", "about": "The first spacecraft to cross the asteroid belt and fly past Jupiter. Silent since 2003; its path is calculated." },
+    { "id": "-24", "name": "Pioneer 11", "launched": "1973", "agency": "NASA", "wiki": "Pioneer 11", "about": "The first visitor to Saturn, in 1979. Silent since 1995; its path is calculated." },
+    { "id": "-96", "name": "Parker Solar Probe", "launched": "2018", "agency": "NASA", "wiki": "Parker Solar Probe", "about": "Dives through the Sun's outer atmosphere and is the fastest object ever built, at about 690,000 km/h at its closest." },
+    { "id": "-144", "name": "Solar Orbiter", "launched": "2020", "agency": "ESA and NASA", "wiki": "Solar Orbiter", "about": "Takes the closest pictures of the Sun and is tilting its orbit to give us the first views of the Sun's poles." },
+    { "id": "-121", "name": "BepiColombo", "launched": "2018", "agency": "ESA and JAXA", "wiki": "BepiColombo", "about": "Two orbiters, one European and one Japanese, sent together on a seven-year journey to Mercury; they are due to settle into orbit around it from late 2026." },
+    { "id": "-61", "name": "Juno", "launched": "2011", "agency": "NASA", "wiki": "Juno (spacecraft)", "about": "Has been orbiting Jupiter since 2016, looking beneath its clouds and flying past its moons." },
+    { "id": "-28", "name": "JUICE", "launched": "2023", "agency": "ESA", "wiki": "Jupiter Icy Moons Explorer", "about": "On its way to Jupiter's icy moons; it will become the first spacecraft to orbit Ganymede." },
+    { "id": "-159", "name": "Europa Clipper", "launched": "2024", "agency": "NASA", "wiki": "Europa Clipper", "about": "Travelling to Jupiter to fly past Europa dozens of times and find out if its hidden ocean could support life." },
+    { "id": "-49", "name": "Lucy", "launched": "2021", "agency": "NASA", "wiki": "Lucy (spacecraft)", "about": "Touring the Trojan asteroids that share Jupiter's orbit, fossils from the birth of the planets." },
+    { "id": "-255", "name": "Psyche", "launched": "2023", "agency": "NASA", "wiki": "Psyche (spacecraft)", "about": "Flying to the metal-rich asteroid 16 Psyche, possibly the exposed core of a broken young planet." }
+  ],
+  "comets": [
+    { "des": "1P", "name": "Halley's Comet", "wiki": "Halley's Comet", "about": "The most famous comet, back every 75 to 76 years. Its next visit to the inner Solar System is in 2061." },
+    { "des": "2P", "name": "Comet Encke", "wiki": "Comet Encke", "about": "The comet with the shortest known orbit among the big ones, back every 3.3 years. Its dust gives us the Taurid meteors." },
+    { "des": "12P", "name": "Comet Pons–Brooks", "wiki": "12P/Pons–Brooks", "about": "A 71-year comet known for sudden outbursts that once gave it 'horns'. It was last near the Sun in 2024." },
+    { "des": "67P", "name": "Comet Churyumov–Gerasimenko", "wiki": "67P/Churyumov–Gerasimenko", "about": "The rubber-duck-shaped comet that ESA's Rosetta orbited and landed on in 2014." },
+    { "des": "109P", "name": "Comet Swift–Tuttle", "wiki": "109P/Swift–Tuttle", "about": "A large comet that returns every 133 years. Earth crosses its dust each August: the Perseid meteors." },
+    { "des": "55P", "name": "Comet Tempel–Tuttle", "wiki": "55P/Tempel–Tuttle", "about": "The parent of the Leonid meteors, which can turn into meteor storms when Earth hits fresh dust." },
+    { "des": "21P", "name": "Comet Giacobini–Zinner", "wiki": "21P/Giacobini–Zinner", "about": "The first comet a spacecraft flew through, in 1985. Parent of the Draconid meteors." },
+    { "des": "3I", "name": "3I/ATLAS", "wiki": "3I/ATLAS", "about": "A visitor from another star, found in July 2025. It is only passing through and will never come back." }
+  ]
+}

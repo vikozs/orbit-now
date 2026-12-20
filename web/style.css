@@ -157,3 +157,16 @@ dialog.modes h2:focus { outline: none; }
 .tonight { padding-left: 18px; }
 .small { font-size: .85em; }
 .muted { color: var(--quiet); }
+
+/* 0.6: moons, spacecraft, comets */
+.label.small { font-size: 11px; opacity: .85; }
+.label.probe { color: #9fe3ff; }
+.label.comet { color: #9ff5da; }
+.doc-share { max-width: 760px; margin: 0 auto; padding: 0 16px 24px; }
+.share { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.share span { color: var(--quiet); margin-right: 4px; }
+.share a, .share button { font: inherit; font-size: 14px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; }
+.share a:hover, .share button:hover, .share a:focus-visible { border-color: var(--accent); }
+.big { font-size: 1.2rem; }
+section[id] { scroll-margin-top: 70px; }
+.shurl { width: 100%; padding: 8px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; font: inherit; }

@@ -4,6 +4,7 @@ import { mkdir, writeFile, readFile, rm, cp } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { build as esbuild } from "esbuild";
 import { skyData } from "./sky-data.mjs";
+import { landData } from "./land-data.mjs";
 import { skyEvents } from "../web/events.js";
 
 const SITE = (process.env.SITE_URL || "https://orbitnow.space").replace(/\/$/, "");
@@ -20,7 +21,26 @@ const fmt = (n) => Number(n).toLocaleString("en-US");
 const pages = []; // { path, priority }
 const the = (b) => (b.slug === "sun" || b.slug === "moon" ? `the ${b.name}` : b.name);
 
-function page({ path, title, description, body, ld, app = false, priority = 0.6 }) {
+// Share buttons: plain links to each network's own share page (no scripts or trackers from them),
+// plus the phone's own share sheet and Copy link where the browser supports them.
+const SHARE_JS = `document.querySelectorAll(".share").forEach(function(b){var u=b.dataset.url,t=b.dataset.title,n=b.querySelector(".sh-native"),c=b.querySelector(".sh-copy");if(navigator.share){n.hidden=false;n.addEventListener("click",function(){navigator.share({title:t,url:u}).catch(function(){})})}if(navigator.clipboard){c.hidden=false;c.addEventListener("click",function(){navigator.clipboard.writeText(u).then(function(){c.textContent="Link copied"})})}})`;
+export function shareLinks(url, title) {
+  const u = encodeURIComponent(url), t = encodeURIComponent(title);
+  return [
+    ["X", `https://x.com/intent/post?url=${u}&text=${t}`],
+    ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+    ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+    ["Bluesky", `https://bsky.app/intent/compose?text=${encodeURIComponent(title + " " + url)}`],
+    ["Reddit", `https://www.reddit.com/submit?url=${u}&title=${t}`],
+    ["WhatsApp", `https://wa.me/?text=${encodeURIComponent(title + " " + url)}`],
+  ];
+}
+function shareRow(url, title) {
+  return `<aside class="share" aria-label="Share this page" data-url="${esc(url)}" data-title="${esc(title)}"><span>Share:</span>
+<button type="button" class="sh-native" hidden>Share…</button>${shareLinks(url, title).map(([n, h]) => `<a href="${esc(h)}">${n}</a>`).join("")}<a href="mailto:?subject=${encodeURIComponent(title)}&amp;body=${encodeURIComponent(url)}">Email</a><button type="button" class="sh-copy" hidden>Copy link</button></aside>`;
+}
+
+function page({ path, title, description, body, ld, app = false, priority = 0.6, share = true }) {
   const url = SITE + path;
   pages.push({ path, priority });
   return `<!doctype html>
@@ -36,6 +56,10 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6 
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:site_name" content="Orbit Now">
+<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#05070d">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css?v=${V}">
@@ -50,11 +74,14 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6 
     <a href="/satellites/">Satellites</a>
     <a href="/space-weather/">Space weather</a>
     <a href="/sky-tonight/">Sky tonight</a>
+    <a href="/spacecraft/">Spacecraft</a>
+    <a href="/stars/">Stars</a>
     <a href="/sources/">Sources</a>
     <a href="/about/">About</a>
   </nav>
 </header>
 ${body}
+${!app && share ? `<div class="doc-share">${shareRow(url, title.split(" | ")[0])}</div><script>${SHARE_JS}</script>` : ""}
 ${app ? `<script type="module" src="/app.js?v=${V}"></script>` : `<footer class="foot">Orbit Now ${V} · <a href="/changelog/">Changelog</a> · <a href="/sources/">Data sources</a> · Positions are computed for the moment you open the page.</footer>`}
 </body>
 </html>
@@ -180,6 +207,14 @@ const SOURCES = [
   ["Cloud cover forecast", "Open-Meteo.com (national weather services' models)", "https://open-meteo.com/", "CC BY 4.0, free for non-commercial use", "Live: our server asks for your area (about 50 km) at most once an hour"],
   ["Rise and set times, twilight, Moon phase, eclipses, oppositions, seasons", "Astronomy Engine by Don Cross", "https://github.com/cosinekitty/astronomy", "MIT licence", "Computed in your browser (and at build time for the events page)"],
   ["Meteor shower peaks", "Orbit Now, from the International Meteor Organization's yearly calendar", "https://www.imo.net/", "Facts (dates and rates)", "Recorded; peak dates approximate (±1 day)"],
+  ["Moons (Io, Europa, Ganymede, Callisto positions)", "Astronomy Engine by Don Cross", "https://github.com/cosinekitty/astronomy", "MIT licence", "Computed in your browser; other moons on illustrative circular orbits with real periods"],
+  ["Spacecraft positions", "NASA JPL Horizons", "https://ssd.jpl.nasa.gov/horizons/", "Public domain (NASA/JPL)", "Live: read once a day for ±60 days, interpolated in your browser"],
+  ["Comet orbits", "NASA JPL Small-Body Database", "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html", "Public domain (NASA/JPL)", "Live: elements read once a day, positions computed in your browser"],
+  ["Bright stars: distance, size, type", "Orbit Now, from published catalogue values (Hipparcos and Gaia parallaxes, interferometric sizes)", "/stars/", "Facts; original text", "Recorded (rounded values)"],
+  ["Number of known exoplanets", "NASA Exoplanet Archive", "https://exoplanetarchive.ipac.caltech.edu/", "Free to use; credit NASA Exoplanet Archive", "Live: read once a day"],
+  ["Surfaces of the planets and moons", "Orbit Now, painted in your browser", "/about/", "Original", "Artistic impressions in the right colours, not photographs"],
+  ["Earth's coastlines", "Natural Earth via world-atlas", "https://www.naturalearthdata.com/", "Public domain (world-atlas: ISC licence)", "Recorded at build time"],
+  ["Background stars in the 3D model", "d3-celestial by Olaf Frohn (Hipparcos/XHIP)", "https://github.com/ofrohn/d3-celestial", "BSD-3-Clause licence", "Recorded at build time"],
   ["3D graphics", "three.js", "https://threejs.org/", "MIT licence", "Library"],
 ];
 await emit("/sources/", page({
@@ -347,8 +382,124 @@ fetch("/api/health").then(function (r) { return r.json(); }).then(function (j) {
 </script></main>`,
 }));
 
+// ---- 0.6: moons, spacecraft and comets, nearby stars ----
+{
+  const { moons, note } = JSON.parse(await readFile("content/moons.json", "utf8"));
+  const craft = JSON.parse(await readFile("content/spacecraft.json", "utf8"));
+  const planetName = (slug) => bodies.find((b) => b.slug === slug)?.name || slug;
+  await emit("/solar-system/moons/", page({
+    path: "/solar-system/moons/", priority: 0.7,
+    title: "Moons of the Solar System: Io, Europa, Titan and more | Orbit Now",
+    description: "Ten remarkable moons beyond our own: Jupiter's volcanic Io and ocean world Europa, Saturn's Titan and Enceladus, Mars's tiny Phobos and Deimos, Neptune's Triton and Pluto's Charon.",
+    ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Moons of the Solar System", url: `${SITE}/solar-system/moons/`, publisher: ORG,
+      hasPart: moons.map((m) => ({ "@type": "Thing", name: m.name, sameAs: wikiUrl(m.wiki) })) }],
+    body: `<main class="doc-main"><h1>Moons of the Solar System</h1>
+<p class="lead">More than 400 moons circle the planets and dwarf planets. Some are bigger than Mercury, some hide oceans under their ice, and one has lakes of liquid methane. Zoom in on a planet in the <a href="/">live model</a> to see its moons move.</p>
+<p class="muted">${esc(note)}</p>
+${moons.map((m) => `<section id="${m.slug}"><h2><span class="dot" style="background:${m.color}"></span>${esc(m.name)} <small>moon of ${esc(planetName(m.planet))}</small></h2>
+<p><b>${esc(m.short)}</b></p><p>${esc(m.school)}</p><p class="muted">${esc(m.fan)}</p>
+<table class="facts"><tbody><tr><th>Width</th><td>${fmt(Math.round(m.radius_km * 2))} km</td></tr><tr><th>Distance from ${esc(planetName(m.planet))}</th><td>${fmt(m.a_km)} km</td></tr><tr><th>Once around</th><td>${Math.abs(m.period_days)} days${m.period_days < 0 ? " (backwards)" : ""}</td></tr></tbody></table>
+<p><a href="/?focus=moon:${m.slug}">See ${esc(m.name)} in the live model</a></p></section>`).join("\n")}</main>`,
+  }));
+
+  await emit("/spacecraft/", page({
+    path: "/spacecraft/", priority: 0.8,
+    title: "Where are Voyager 1, New Horizons and other spacecraft now? | Orbit Now",
+    description: "Live positions of 13 spacecraft exploring the Solar System, from Parker Solar Probe near the Sun to Voyager 1 in interstellar space, plus famous comets on their orbits.",
+    ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Spacecraft and comets", url: `${SITE}/spacecraft/`, publisher: ORG }],
+    body: `<main class="doc-main"><h1>Spacecraft and comets</h1>
+<p class="lead">Robots built on Earth are spread across the whole Solar System. Some fly close to the Sun, some orbit Jupiter, and the two Voyagers have left the Sun's bubble altogether. Open the <a href="/">live model</a> to see where each one is today and how far its radio signals travel.</p>
+<p><a class="btn" href="/?focus=craft:-31">Find Voyager 1 now</a></p>
+<h2>Spacecraft in the model</h2>
+<table class="facts"><thead><tr><th>Spacecraft</th><th>Launched</th><th>What it does</th></tr></thead><tbody>
+${craft.probes.map((p) => `<tr><td><a href="/?focus=craft:${p.id}">${esc(p.name)}</a></td><td>${esc(p.launched)} · ${esc(p.agency)}</td><td>${esc(p.about)}</td></tr>`).join("")}
+</tbody></table>
+<p class="muted">Positions come from NASA JPL Horizons once a day, for two months back and two months ahead. Outside that window a spacecraft is hidden.</p>
+<h2 id="comets">Comets</h2>
+<p>Comets are icy leftovers from the birth of the planets. Their long, stretched orbits bring them close to the Sun, where the ice turns to gas and blows out a tail that always points away from the Sun.</p>
+<table class="facts"><thead><tr><th>Comet</th><th>Why it is famous</th></tr></thead><tbody>
+${craft.comets.map((c) => `<tr><td><a href="/?focus=comet:${c.des}">${esc(c.name)}</a></td><td>${esc(c.about)}</td></tr>`).join("")}
+</tbody></table>
+<p class="muted">Orbits from the JPL Small-Body Database, refreshed daily. The model moves each comet along a simple two-body orbit, so dates far from today are approximate.</p></main>`,
+  }));
+
+  // nearest stars (distances in light years, rounded; well-established values)
+  const STARS = [
+    ["Proxima Centauri", 4.24, "Red dwarf", "The closest star to the Sun. It has at least two known planets, one of them in the zone where water could be liquid."],
+    ["Alpha Centauri A and B", 4.37, "Sun-like pair", "Two stars a lot like our Sun, orbiting each other. Together with Proxima they form the nearest star system."],
+    ["Barnard's Star", 5.96, "Red dwarf", "Moves across our sky faster than any other star. Several small planets have been found around it."],
+    ["Wolf 359", 7.86, "Red dwarf", "A faint, small star, far too dim to see without a telescope."],
+    ["Lalande 21185", 8.31, "Red dwarf", "The brightest red dwarf in the northern sky, but still invisible to the naked eye."],
+    ["Sirius A and B", 8.6, "White star and white dwarf", "Sirius A is the brightest star in the night sky. Its companion is a white dwarf, the leftover core of a dead star."],
+    ["Epsilon Eridani", 10.5, "Orange dwarf", "A young star with a dusty disc and at least one giant planet."],
+    ["Tau Ceti", 11.9, "Sun-like star", "One of the nearest stars like our Sun that you can see without a telescope."],
+  ];
+  await emit("/nearby-stars/", page({
+    path: "/nearby-stars/", priority: 0.7,
+    title: "Our nearest stars and how many exoplanets we know | Orbit Now",
+    description: "The stars closest to the Sun, from Proxima Centauri at 4.24 light years to Tau Ceti, and the live count of planets found around other stars.",
+    ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Nearby stars and exoplanets", url: `${SITE}/nearby-stars/`, publisher: ORG }],
+    body: `<main class="doc-main"><h1>Our nearest stars</h1>
+<p class="lead">The Sun is one star among hundreds of billions in our galaxy. Even the closest of the others is so far away that its light takes more than four years to reach us. Voyager 1, our fastest-travelling far probe, would need about 75,000 years to get there.</p>
+<p class="big" id="exo">Planets known around other stars: <b>loading…</b></p>
+<table class="facts"><thead><tr><th>Star</th><th>Distance</th><th>Kind</th><th>Good to know</th></tr></thead><tbody>
+${STARS.map(([n, d, k, t]) => `<tr><td>${esc(n)}</td><td>${d} light years</td><td>${esc(k)}</td><td>${esc(t)}</td></tr>`).join("")}
+</tbody></table>
+<h2>What is a light year?</h2>
+<p>A light year is how far light travels in one year: about 9.46 trillion kilometres. Light from the Sun reaches Earth in about 8 minutes and Voyager 1 in under a day, but it needs 4.24 years to get to Proxima Centauri.</p>
+<h2>How we find planets around other stars</h2>
+<p>Most exoplanets are too faint to see directly. We find them because they dim their star a tiny bit when they pass in front of it, or because they make their star wobble. The count above comes from the NASA Exoplanet Archive and is updated daily.</p>
+<script>fetch("/api/exoplanets").then(function(r){return r.json()}).then(function(j){var n=j&&j[0]&&j[0].n;if(n)document.querySelector("#exo b").textContent=Number(n).toLocaleString("en-US")}).catch(function(){document.querySelector("#exo b").textContent="more than 6,000"})</script></main>`,
+  }));
+}
+
+// ---- bright stars ----
+{
+  const { stars, note } = JSON.parse(await readFile("content/stars.json", "utf8"));
+  const slug = (n) => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const year = new Date().getUTCFullYear();
+  const left = (ly) => (ly < 50 ? `${year - Math.round(ly)}` : `around ${Math.round((year - ly) / 10) * 10 < 0 ? `${-Math.round((year - ly) / 10) * 10} BC` : `the year ${Math.round((year - ly) / 10) * 10}`}`);
+  const fanLine = (s) => `Spectral type ${s.spec}, apparent magnitude ${s.mag}, radius about ${fmt(s.r)} times the Sun's, distance ${fmt(s.ly)} light years (${fmt(Math.round(s.ly / 3.2616 * 10) / 10)} parsecs). In the constellation ${s.con}.`;
+  await emit("/stars/", page({
+    path: "/stars/", priority: 0.8,
+    title: "The brightest stars in the night sky | Orbit Now",
+    description: "Sirius, Vega, Betelgeuse, Polaris and the other brightest stars: how far away they are, how big, what kind of star each one is and when their light left them.",
+    ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "The brightest stars", url: `${SITE}/stars/`, publisher: ORG }],
+    body: `<main class="doc-main"><h1>The brightest stars</h1>
+<p class="lead">Every star you see is a sun, many of them far bigger than ours. Some are so close that their light left them only a few years ago; others shine across thousands of years. Tap a star on the <a href="/?sky=1">sky map</a> to find out which one it is.</p>
+<table class="facts"><thead><tr><th>Star</th><th>Distance</th><th>What it is</th><th>Size (Sun = 1)</th></tr></thead><tbody>
+${stars.map((s) => `<tr><td><a href="/stars/${slug(s.name)}/">${esc(s.name)}</a><br><small>${esc(s.con)}</small></td><td>${fmt(s.ly)} light years</td><td>${esc(s.kind)}</td><td>${fmt(s.r)}</td></tr>`).join("")}
+</tbody></table>
+<p class="muted">${esc(note)} See also <a href="/nearby-stars/">our nearest stars</a>.</p></main>`,
+  }));
+  for (const s of stars) {
+    const sl = slug(s.name);
+    await emit(`/stars/${sl}/`, page({
+      path: `/stars/${sl}/`, priority: 0.6,
+      title: `${s.name}: distance, size and facts | Orbit Now`,
+      description: `${s.name} is a ${s.kind} in ${s.con}, ${fmt(s.ly)} light years away. ${s.about}`.slice(0, 300),
+      ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: s.name, url: `${SITE}/stars/${sl}/`, about: { "@type": "Thing", name: s.name }, publisher: ORG },
+        { "@context": "https://schema.org", ...crumbs([["Orbit Now", "/"], ["Stars", "/stars/"], [s.name, `/stars/${sl}/`]]) }],
+      body: `<main class="doc-main"><p class="crumbs"><a href="/stars/">Stars</a> ›</p><h1>${esc(s.name)}</h1>
+<p class="lead">${esc(s.about)}</p>
+<p>${esc(s.school)}</p>
+<table class="facts"><tbody>
+<tr><th>What it is</th><td>${esc(s.kind)}</td></tr>
+<tr><th>Constellation</th><td>${esc(s.con)}</td></tr>
+<tr><th>Distance</th><td>${fmt(s.ly)} light years</td></tr>
+<tr><th>The light you see tonight left it</th><td>${left(s.ly)}</td></tr>
+<tr><th>Size</th><td>about ${fmt(s.r)} times as wide as the Sun</td></tr>
+<tr><th>Brightness (magnitude)</th><td>${s.mag}</td></tr>
+</tbody></table>
+<p class="muted">${esc(fanLine(s))}</p>
+<p><a class="btn" href="/?sky=1">Find it on tonight's sky map</a></p></main>`,
+    }));
+  }
+}
+
 await mkdir(join(OUT, "data"), { recursive: true });
 await writeFile(join(OUT, "data", "sky.json"), JSON.stringify(skyData()));
+await writeFile(join(OUT, "data", "land.json"), JSON.stringify(landData()));
 
 await emit("/sky-tonight/", page({
   path: "/sky-tonight/", priority: 0.9,
@@ -396,7 +547,7 @@ ${[...byMonth].map(([m, list]) => `<h2>${esc(m)}</h2>
 }
 
 await writeFile(join(OUT, "404.html"), page({
-  path: "/404", title: "Page not found | Orbit Now", description: "This page drifted out of orbit. Go back to the live 3D model of the Solar System.",
+  path: "/404", share: false, title: "Page not found | Orbit Now", description: "This page drifted out of orbit. Go back to the live 3D model of the Solar System.",
   ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Not found" }],
   body: `<main class="doc-main"><h1>Lost in space</h1><p>This page does not exist. <a href="/">Back to the live model</a>.</p></main>`,
 }));

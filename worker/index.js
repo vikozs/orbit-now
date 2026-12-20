@@ -60,7 +60,73 @@ export const JOBS = {
     every: 60 * MIN, type: "application/json", ttl: 1200,
     name: "Spaceflight news", source: "Spaceflight News API", sourceUrl: "https://www.spaceflightnewsapi.net/",
   },
+  probes: {
+    build: probes, every: 24 * 60 * MIN, type: "application/json", ttl: 3600,
+    name: "Spacecraft positions (±60 days)", source: "NASA JPL Horizons", sourceUrl: "https://ssd.jpl.nasa.gov/horizons/",
+  },
+  comets: {
+    build: comets, every: 24 * 60 * MIN, type: "application/json", ttl: 3600,
+    name: "Comet orbits", source: "NASA JPL Small-Body Database", sourceUrl: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+  },
+  exoplanets: {
+    url: "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+count(*)+as+n+from+pscomppars&format=json",
+    every: 24 * 60 * MIN, type: "application/json", ttl: 3600,
+    name: "Number of known exoplanets", source: "NASA Exoplanet Archive", sourceUrl: "https://exoplanetarchive.ipac.caltech.edu/",
+  },
 };
+
+// Spacecraft: heliocentric ecliptic J2000 positions every 2 days from 60 days ago to 60 days ahead (AU).
+// One small Horizons request per craft, once a day; a craft whose request fails is left out.
+export const PROBES = [
+  ["-31", "Voyager 1"], ["-32", "Voyager 2"], ["-98", "New Horizons"], ["-23", "Pioneer 10"], ["-24", "Pioneer 11"],
+  ["-96", "Parker Solar Probe"], ["-144", "Solar Orbiter"], ["-121", "BepiColombo"], ["-61", "Juno"], ["-28", "JUICE"],
+  ["-159", "Europa Clipper"], ["-49", "Lucy"], ["-255", "Psyche"],
+];
+const isoDay = (t) => new Date(t).toISOString().slice(0, 10);
+async function probes() {
+  const start = isoDay(Date.now() - 60 * 864e5), stop = isoDay(Date.now() + 60 * 864e5), out = [];
+  for (const [id, name] of PROBES) {
+    const q = new URLSearchParams({ format: "json", COMMAND: `'${id}'`, OBJ_DATA: "'NO'", MAKE_EPHEM: "'YES'", EPHEM_TYPE: "'VECTORS'",
+      CENTER: "'500@10'", START_TIME: `'${start}'`, STOP_TIME: `'${stop}'`, STEP_SIZE: "'2 d'", VEC_TABLE: "'1'",
+      REF_PLANE: "'ECLIPTIC'", REF_SYSTEM: "'ICRF'", OUT_UNITS: "'AU-D'", CSV_FORMAT: "'YES'" });
+    try {
+      const r = await fetch(`https://ssd.jpl.nasa.gov/api/horizons.api?${q}`, { headers: UA });
+      if (!r.ok) continue;
+      const txt = (await r.json()).result || "";
+      const a = txt.indexOf("$$SOE"), b = txt.indexOf("$$EOE");
+      if (a < 0 || b < 0) continue;
+      const pts = [];
+      let jd0 = null;
+      for (const line of txt.slice(a + 5, b).split("\n")) {
+        const f = line.split(",");
+        if (f.length < 5) continue;
+        if (jd0 === null) jd0 = Number(f[0]);
+        pts.push([Number(f[2]), Number(f[3]), Number(f[4])].map((v) => Math.round(v * 1e6) / 1e6));
+      }
+      if (pts.length > 2) out.push({ id, name, jd0, step: 2, pts });
+    } catch { /* leave this craft out */ }
+  }
+  if (!out.length) return new Response("no spacecraft", { status: 502 });
+  return new Response(JSON.stringify({ at: new Date().toISOString(), frame: "heliocentric ecliptic J2000, AU", probes: out }));
+}
+
+// Comets: osculating orbital elements (ecliptic J2000) from the Small-Body Database, once a day.
+export const COMETS = ["1P", "2P", "12P", "67P", "109P", "55P", "21P", "3I"];
+async function comets() {
+  const out = [];
+  for (const des of COMETS) {
+    try {
+      const r = await fetch(`https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=${des}`, { headers: UA });
+      if (!r.ok) continue;
+      const j = await r.json();
+      const el = Object.fromEntries((j.orbit?.elements || []).map((e) => [e.name, Number(e.value)]));
+      if (!(el.e >= 0) || !(el.q > 0) || !el.tp) continue;
+      out.push({ des, name: j.object?.fullname || des, e: el.e, q: el.q, i: el.i, om: el.om, w: el.w, tp: el.tp, epoch: Number(j.orbit?.epoch) || null });
+    } catch { /* skip */ }
+  }
+  if (!out.length) return new Response("no comets", { status: 502 });
+  return new Response(JSON.stringify({ at: new Date().toISOString(), frame: "heliocentric ecliptic J2000; tp in JD TDB", comets: out }));
+}
 
 // Images are proxied through the edge cache only (no KV): NASA serves them from a CDN.
 const IMAGES = {
@@ -81,7 +147,7 @@ async function runJob(env, key, job, force = false) {
   // CelesTrak asks for at most one download per update; after an error we wait a full period too
   const last = Math.max(age, meta?.failAt ? Date.now() - Date.parse(meta.failAt) : Infinity);
   if (!force && last < job.every - 2 * MIN) return { key, skipped: true };
-  const r = await fetch(typeof job.url === "function" ? job.url(env) : job.url, { headers: UA });
+  const r = job.build ? await job.build(env) : await fetch(typeof job.url === "function" ? job.url(env) : job.url, { headers: UA });
   if (!r.ok || !r.body) {
     // keep the old snapshot; remember the failure in its metadata (one write) so we do not retry early
     const old = await env.SNAP.get(key, { type: "stream" });

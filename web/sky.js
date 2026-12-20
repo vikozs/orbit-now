@@ -2,6 +2,10 @@
 // rise and set times and upcoming sky events. Everything except the clouds is computed in the browser.
 import * as A from "astronomy-engine";
 import { skyEvents } from "./events.js";
+import STARS from "../content/stars.json";
+
+const STAR = Object.fromEntries(STARS.stars.map((x) => [x.name, x]));
+const starSlug = (n) => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const D = Math.PI / 180;
 const PLANETS = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"];
@@ -183,8 +187,16 @@ export function createSky() {
   function describe(t, mode, loc, date) {
     const where = `${Math.round(t.alt)}° up in the ${compass(t.az)}`;
     if (t.kind === "star") {
+      const i = STAR[t.name];
+      if (i) {
+        const y = new Date().getFullYear() - i.ly;
+        const leftTxt = i.ly < 50 ? `in ${Math.round(y)}` : y > 0 ? `around the year ${Math.round(y / 10) * 10}` : `around ${Math.round(-y / 10) * 10} BC`;
+        if (mode === "curious") return { text: `${t.name}, ${where}. ${i.about}`, link: `/stars/${starSlug(t.name)}/` };
+        if (mode === "learn") return { text: `${t.name} is a ${i.kind}, ${i.ly} light years away and about ${i.r} times as wide as the Sun. The light you see now left it ${leftTxt}. It is ${where}.`, link: `/stars/${starSlug(t.name)}/` };
+        return { text: `${t.name} (${i.spec}): mag ${i.mag}, ${i.ly} ly, R ≈ ${i.r} R☉; alt ${t.alt.toFixed(1)}°, az ${t.az.toFixed(1)}°.`, link: `/stars/${starSlug(t.name)}/` };
+      }
       if (mode === "curious") return `${t.name}: a bright star, ${where}.`;
-      if (mode === "learn") return `${t.name} is a star, a sun far away. It is ${where}. Its light is the same starlight our great-grandparents saw.`;
+      if (mode === "learn") return `${t.name} is a star, a sun far away. It is ${where}.`;
       return `${t.name}: mag ${t.mag.toFixed(1)}, alt ${t.alt.toFixed(1)}°, az ${t.az.toFixed(1)}°.`;
     }
     const obs = new A.Observer(loc.lat, loc.lon, 0);
@@ -324,7 +336,10 @@ export function createSky() {
       const rc = canvas.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
       let best = null, bd = 18;
       for (const t of targets) { const d = Math.hypot(t.x - x, t.y - y) - (t.big ? 4 : 0); if (d < bd) { bd = d; best = t; } }
-      q(".skypick").textContent = best ? describe(best, mode(), loc, date) : "Nothing bright there. Tap closer to a star or planet.";
+      const d = best ? describe(best, mode(), loc, date) : "Nothing bright there. Tap closer to a star or planet.";
+      const pick = q(".skypick");
+      pick.textContent = typeof d === "string" ? d : d.text;
+      if (typeof d === "object") { const a = document.createElement("a"); a.href = d.link; a.textContent = " More about this star →"; pick.appendChild(a); }
     });
     const ro = new ResizeObserver(() => { if (loc && dlg.open) draw(canvas, loc, date, mode()); });
     ro.observe(canvas);
