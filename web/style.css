@@ -84,3 +84,28 @@ dialog.modes p { margin: 0 0 14px; color: var(--quiet); }
   .scalebar button { font-size: 13px; padding: 4px 8px; }
   .note { left: 8px; font-size: 11px; }
 }
+
+/* 0.2: satellites and passes */
+.scalebar button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); }
+.scalebar button[aria-pressed="false"] { color: var(--quiet); }
+.label.sat { color: #ffd34d; font-size: 12px; }
+.legend { position: absolute; right: 12px; bottom: 34px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: 12.5px; display: grid; gap: 2px; max-width: 260px; }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.legend b { color: var(--quiet); font-weight: 500; float: right; margin-left: 10px; }
+.legend small { color: var(--quiet); margin-top: 4px; }
+.linkbtn { background: #121a2c; border: 1px solid var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+dialog.passes form > p:last-child button, dialog.passes .seg button { background: #121a2c; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.seg { display: flex; gap: 6px; margin: 4px 0 10px; }
+.seg button[aria-pressed="true"] { border-color: var(--accent) !important; }
+dialog.passes .loc { font-size: 13.5px; }
+dialog.passes .facts td small { color: var(--quiet); }
+@media (max-width: 640px) {
+  .legend { display: none; }
+  .scalebar { left: 8px; justify-content: flex-start; }
+}
+dialog.modes { max-height: 90vh; overflow: auto; }
+.panel h2 { padding-right: 22px; }
+@media (max-width: 640px) {
+  .scalebar { gap: 6px; }
+  .panel { top: 96px; max-height: calc(100% - 290px); }
+}

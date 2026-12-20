@@ -45,6 +45,7 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6 
   <nav>
     <a href="/">Live model</a>
     <a href="/solar-system/">Solar System</a>
+    <a href="/satellites/">Satellites</a>
     <a href="/sources/">Sources</a>
     <a href="/about/">About</a>
   </nav>
@@ -141,6 +142,9 @@ const SOURCES = [
   ["Positions of the Sun, Moon, planets and Pluto", "Astronomy Engine by Don Cross", "https://github.com/cosinekitty/astronomy", "MIT licence", "Computed in your browser for the current moment (accuracy about 1 arcminute)"],
   ["Physical data (size, orbit, day length, moons)", "NASA Planetary Fact Sheet", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/", "Public domain (U.S. Government work)", "Recorded at build time"],
   ["Descriptions", "Orbit Now, written for this site", "/about/", "Original text", "Written by hand"],
+  ["Satellites (orbital elements of all active satellites)", "CelesTrak GP data", "https://celestrak.org/", "Free to use; credit CelesTrak", "Live: read by our server at most every 2 hours, positions computed in your browser"],
+  ["Satellite positions and station passes", "satellite.js (SGP4)", "https://github.com/shashwatak/satellite-js", "MIT licence", "Computed in your browser"],
+  ["Your approximate location (for passes)", "Cloudflare, from your connection", "https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties", "Not stored", "Live, city level; or your device's location if you allow it"],
   ["3D graphics", "three.js", "https://threejs.org/", "MIT licence", "Library"],
 ];
 await emit("/sources/", page({
@@ -153,7 +157,7 @@ await emit("/sources/", page({
 <table class="facts sources"><thead><tr><th>Layer</th><th>Source</th><th>Licence</th><th>How</th></tr></thead><tbody>
 ${SOURCES.map(([l, s, u, lic, how]) => `<tr><td>${esc(l)}</td><td><a href="${u}"${u.startsWith("http") ? ' rel="nofollow noopener" target="_blank"' : ""}>${esc(s)}</a></td><td>${esc(lic)}</td><td>${esc(how)}</td></tr>`).join("\n")}
 </tbody></table>
-<p>Coming next: satellites from CelesTrak, space weather from NOAA, close asteroids from NASA JPL and upcoming launches from The Space Devs. Each will be listed here when it goes live.</p></main>`,
+<p>Coming next: space weather from NOAA, close asteroids from NASA JPL and upcoming launches from The Space Devs. Each will be listed here when it goes live. The current state of every live source is on the <a href="/status/">status page</a>.</p></main>`,
 }));
 
 await emit("/about/", page({
@@ -178,6 +182,66 @@ await emit("/changelog/", page({
   ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Changelog", url: `${SITE}/changelog/`, publisher: ORG }],
   body: `<main class="doc-main"><h1>Changelog</h1>
 ${changelog.map((e) => `<h2>${esc(e.version)} <small>${esc(e.date)}</small></h2><p>${esc(e.text)}</p>`).join("\n")}</main>`,
+}));
+
+await emit("/satellites/", page({
+  path: "/satellites/", priority: 0.9,
+  title: "Every active satellite around Earth, live in 3D | Orbit Now",
+  description: "See thousands of active satellites around Earth right now: Starlink, OneWeb, GPS and Galileo, weather satellites and the space stations, positioned live in 3D.",
+  ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Satellites around Earth", url: `${SITE}/satellites/`, publisher: ORG }],
+  body: `<main class="doc-main"><h1>Satellites around Earth</h1>
+<p class="lead">More than ten thousand working satellites circle Earth. Orbit Now shows every active one, coloured by what it does, in the position it has right now.</p>
+<p><a class="btn" href="/?focus=earth">See the satellites live</a></p>
+<h2>What you are looking at</h2>
+<table class="facts"><thead><tr><th>Group</th><th>Typical height</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Space stations (ISS, Tiangong)</td><td>about 400 km</td><td>Homes and laboratories with astronauts on board</td></tr>
+<tr><td>Starlink</td><td>about 340 to 570 km</td><td>Internet from space, thousands of satellites</td></tr>
+<tr><td>OneWeb</td><td>about 1,200 km</td><td>Internet from space, in near-polar orbits</td></tr>
+<tr><td>Navigation (GPS, Galileo, GLONASS, BeiDou)</td><td>about 19,000 to 23,000 km</td><td>Time signals that let your phone find its position</td></tr>
+<tr><td>Weather</td><td>about 800 km or 35,786 km</td><td>Pictures of clouds and storms</td></tr>
+<tr><td>Other</td><td>from 300 km to 36,000 km and more</td><td>TV, phone links, Earth photos, science, defence</td></tr>
+</tbody></table>
+<h2>In simple words</h2>
+<p>The lower a satellite flies, the faster it must go to stay up. The space station circles Earth in about 90 minutes, while satellites 35,786 km up take exactly one day, so they seem to hang still above one spot. That is why satellite dishes can point in one fixed direction.</p>
+<h2>For sky watchers</h2>
+<p>Positions come from the latest CelesTrak general perturbations elements, propagated with SGP4 in your browser. Elements are refreshed every two hours. Heights in the model are exaggerated near Earth so the shells can be told apart; the numbers in the info panel are true values.</p>
+<p class="src">Data: <a href="https://celestrak.org/" rel="nofollow noopener" target="_blank">CelesTrak</a>. See also <a href="/iss/">when you can see the space station</a>.</p></main>`,
+}));
+
+await emit("/iss/", page({
+  path: "/iss/", priority: 0.9,
+  title: "When can I see the ISS? Visible passes over you | Orbit Now",
+  description: "Find out when the International Space Station and China's Tiangong station pass over you and can be seen with the naked eye, worked out for your location.",
+  ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Visible passes of the space stations", url: `${SITE}/iss/`, about: { "@type": "Thing", name: "International Space Station", sameAs: "https://en.wikipedia.org/wiki/International_Space_Station" }, publisher: ORG }],
+  body: `<main class="doc-main"><h1>When can I see the ISS?</h1>
+<p class="lead">The International Space Station is often the brightest moving thing in the night sky. Orbit Now works out when it passes over you in the next three days, and which passes you can actually see.</p>
+<p><a class="btn" href="/?passes=1">Show passes for my location</a></p>
+<h2>How to spot it</h2>
+<p>Look for a bright, steady light that glides across the sky in a few minutes without blinking. Planes blink and make noise; the station does neither. It fades when it moves into Earth's shadow.</p>
+<h2>Why only at dusk and dawn</h2>
+<p>The station shines because the Sun lights it. We can see it only when our sky is already dark but the station, 400 km up, is still in sunlight. That happens in the hours after sunset and before sunrise.</p>
+<h2>How the times are worked out</h2>
+<p>Your browser takes the latest orbital elements from CelesTrak and runs the SGP4 model for the next 72 hours. A pass counts when the station rises more than 10° above the horizon; it is marked visible when the station is sunlit and the Sun is more than 6° below your horizon. Your location is taken from your connection (city level) unless you choose to share your exact position; it is not stored.</p></main>`,
+}));
+
+await emit("/status/", page({
+  path: "/status/", priority: 0.2,
+  title: "Status of live data sources | Orbit Now",
+  description: "Whether each live data source of Orbit Now is up to date: when it was last read, how old the data is and the last error, if any.",
+  ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Status", url: `${SITE}/status/`, publisher: ORG }],
+  body: `<main class="doc-main"><h1>Status of live sources</h1>
+<p class="lead">Our server reads each live source on a schedule and keeps a copy, so the sources are never overloaded. This page shows how fresh each copy is.</p>
+<table class="facts"><thead><tr><th>Source</th><th>Last read</th><th>State</th></tr></thead><tbody id="st"><tr><td colspan="3">Loading…</td></tr></tbody></table>
+<script>
+fetch("/api/health").then(function (r) { return r.json(); }).then(function (j) {
+  var tb = document.getElementById("st"); tb.textContent = "";
+  j.sources.forEach(function (s) {
+    var tr = document.createElement("tr");
+    [s.name + " (" + s.source + ")", s.at ? new Date(s.at).toLocaleString() + " (" + s.ageMin + " min ago)" : "not yet", s.ok ? "OK" : (s.lastError ? "Error " + s.lastError.status : "Waiting")].forEach(function (t) { var td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+}).catch(function () { document.getElementById("st").textContent = "Status is not available."; });
+</script></main>`,
 }));
 
 await writeFile(join(OUT, "404.html"), page({

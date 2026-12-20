@@ -1,6 +1,6 @@
 {
   "name": "orbit-now",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Orbit Now: a live 3D model of the Solar System, computed for this moment",
@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",
+    "satellite.js": "^7.2.0",
     "three": "^0.171.0"
   },
   "devDependencies": {

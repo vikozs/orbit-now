@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as A from "astronomy-engine";
 import DATA from "../content/bodies.json";
+import { createSatellites, CATS, passes } from "./sats.js";
 
 const AU_KM = 149597870.7;
 const BODY = { sun: A.Body.Sun, mercury: A.Body.Mercury, venus: A.Body.Venus, earth: A.Body.Earth, moon: A.Body.Moon, mars: A.Body.Mars, jupiter: A.Body.Jupiter, saturn: A.Body.Saturn, uranus: A.Body.Uranus, neptune: A.Body.Neptune, pluto: A.Body.Pluto };
@@ -107,16 +108,19 @@ function buildOrbits(at) {
 const labelLayer = document.createElement("div");
 labelLayer.className = "labels";
 stage.appendChild(labelLayer);
-const labels = {};
-for (const b of bodies) {
+// every label: key (selection id), element, current position and on-screen size
+const labelList = [];
+function addLabel(key, text, pos, size, cls = "", maxDist = Infinity) {
   const el = document.createElement("button");
-  el.className = "label";
+  el.className = "label " + cls;
   el.type = "button";
-  el.textContent = b.name;
-  el.addEventListener("click", () => select(b.slug));
+  el.textContent = text;
+  el.addEventListener("click", () => select(key));
   labelLayer.appendChild(el);
-  labels[b.slug] = el;
+  labelList.push({ key, el, pos, size, maxDist });
 }
+// the Moon's label only shows near Earth; in the overview it sits on top of Earth's
+for (const b of bodies) addLabel(b.slug, b.name, () => meshes[b.slug].position, () => sizeOf(b), "", b.slug === "moon" ? 30 : Infinity);
 
 // ---- Time ----
 const params = new URLSearchParams(location.search);
@@ -142,10 +146,13 @@ ui.innerHTML = `
   <div class="speed" id="t-speed"></div>
 </div>
 <div class="scalebar">
+  <button type="button" id="sat-btn" aria-pressed="true">Satellites</button>
+  <button type="button" id="pass-btn">Spot the ISS</button>
   <button type="button" id="scale">Distances: compressed</button>
   <button type="button" id="mode-btn"></button>
 </div>
 <aside class="panel" id="panel" hidden aria-live="polite"></aside>
+<div class="legend" id="legend" hidden></div>
 <p class="note">Sizes and distances are not to scale. Positions are computed for the time shown.</p>`;
 stage.appendChild(ui);
 const $ = (id) => document.getElementById(id);
@@ -204,6 +211,7 @@ $("mode-btn").textContent = mode ? `${MODES[mode].icon} ${MODES[mode].label}` : 
 let selected = null;
 let follow = false;
 function select(slug) {
+  if (!bySlug[slug] && !satOf(slug)) return;
   selected = slug;
   follow = true;
   const url = new URL(location.href);
@@ -264,6 +272,7 @@ function liveFacts(b) {
   return out;
 }
 function renderPanel() {
+  if (satOf(selected)) return renderSatPanel(satOf(selected));
   const b = bySlug[selected];
   if (!b) return;
   const text = mode === "learn" ? b.school : mode === "fan" ? b.fan : b.short;
@@ -274,8 +283,132 @@ function renderPanel() {
 <p>${text}</p>
 <dl>${liveFacts(b).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
 <a href="/solar-system/${b.slug}/">More about ${b.name} →</a>`;
-  p.querySelector(".x").addEventListener("click", () => { p.hidden = true; selected = null; follow = false; });
+  p.querySelector(".x").addEventListener("click", closePanel);
 }
+function closePanel() { $("panel").hidden = true; selected = null; follow = false; }
+
+// ---- Satellites ----
+const sats = createSatellites({ scene, earth: meshes.earth, earthSize: sizeOf(bySlug.earth) });
+const satOf = (key) => (typeof key === "string" && key.startsWith("sat:") ? sats.find(Number(key.slice(4))) : null);
+const satPos = (s) => sats.positionOf(s, simTime, new THREE.Vector3());
+function satFacts(s) {
+  const d = sats.details(s, simTime);
+  if (!d) return [["Status", "No valid position for this time"]];
+  const f = [["Height above Earth", `${n0(d.alt)} km`]];
+  if (d.speed) f.push(["Speed", mode === "learn" ? `${n0(d.speed * 3600)} km/h` : `${n0(d.speed, 2)} km/s`]);
+  if (d.period) f.push(["Once around Earth", d.period < 200 ? `${n0(d.period)} minutes` : `${n0(d.period / 60, 1)} hours`]);
+  if (d.launched && /^\d{4}$/.test(d.launched)) f.push(["Launched", d.launched]);
+  if (mode === "fan") {
+    f.push(["NORAD ID", String(s.id)], ["Inclination", `${n0(d.inc, 2)}°`], ["Eccentricity", d.ecc.toFixed(5)], ["Elements from", d.epoch.replace("T", " ").slice(0, 16) + " UTC"]);
+  }
+  return f;
+}
+function renderSatPanel(s) {
+  const c = CATS[s.cat], p = $("panel");
+  const name = { 25544: "International Space Station (ISS)", 48274: "Tiangong space station" }[s.id] || s.name;
+  p.innerHTML = `<button type="button" class="x" aria-label="Close">×</button>
+<h2><span class="dot" style="background:${c.color}"></span></h2>
+<p class="kind"></p><p></p><dl>${satFacts(s).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+${s.cat === "station" ? '<button type="button" class="linkbtn" id="pp-pass">When can I see it?</button>' : ""}`;
+  // names come from an external catalogue: set as text, never as HTML
+  p.querySelector("h2").append(name);
+  p.querySelector(".kind").textContent = c.label;
+  p.querySelectorAll("p")[1].textContent = c[mode || "curious"];
+  p.querySelector(".x").addEventListener("click", closePanel);
+  p.querySelector("#pp-pass")?.addEventListener("click", () => openPasses(s.id));
+}
+function renderLegend() {
+  const l = $("legend");
+  l.hidden = !sats.visible || !sats.ready;
+  if (l.hidden) return;
+  const counts = {};
+  for (const s of sats.sats) counts[s.cat] = (counts[s.cat] || 0) + 1;
+  l.innerHTML = Object.entries(CATS).map(([k, c]) => `<span><i style="background:${c.color}"></i>${c.label} <b>${n0(counts[k] || 0)}</b></span>`).join("") +
+    `<small>Elements from CelesTrak${sats.at ? `, ${fmtLocal(new Date(sats.at))}` : ""}. Heights not to scale.</small>`;
+}
+$("sat-btn").addEventListener("click", () => {
+  sats.setVisible(!sats.visible);
+  $("sat-btn").setAttribute("aria-pressed", String(sats.visible));
+  if (sats.visible) sats.update(simTime, true);
+  renderLegend();
+});
+sats.load().then(() => {
+  if (sats.error) { $("sat-btn").title = `Satellites unavailable: ${sats.error}`; $("sat-btn").disabled = true; return; }
+  for (const [id, nm] of [[25544, "ISS"], [48274, "Tiangong"]]) {
+    const s = sats.find(id);
+    if (s) addLabel(`sat:${id}`, nm, () => satPos(s), () => 0.05, "sat", 12);
+  }
+  renderLegend();
+  if (params.get("focus")?.startsWith("sat:")) select(params.get("focus"));
+  if (params.get("passes")) openPasses(25544);
+});
+
+// ---- Visible passes of the space stations ----
+const passDlg = document.createElement("dialog");
+passDlg.className = "modes passes";
+document.body.appendChild(passDlg);
+let where = null;
+async function locate() {
+  if (where) return where;
+  try {
+    const r = await fetch("/api/where");
+    const j = await r.json();
+    if (j.lat != null) where = { lat: j.lat, lon: j.lon, label: [j.city, j.country].filter(Boolean).join(", ") || "your area", approx: true };
+  } catch { /* no location */ }
+  return where;
+}
+const PASS_TEXT = {
+  curious: "Look for a bright star that glides across the sky without blinking. It takes a few minutes and then fades away.",
+  learn: "The station circles Earth about every 90 minutes at about 28,000 km/h. We can see it only when it is lit by the Sun while our sky is already dark, so just after sunset or before sunrise.",
+  fan: "Passes above 10° elevation in the next 3 days, from SGP4 with the current CelesTrak elements. Visible = station sunlit and Sun below −6° at the observer.",
+};
+async function openPasses(id = 25544) {
+  passDlg.innerHTML = '<form method="dialog"><h2>Spot a space station</h2><p>Finding your location…</p><button value="x">Close</button></form>';
+  if (!passDlg.open) passDlg.showModal();
+  const loc = await locate();
+  renderPasses(id, loc);
+}
+function renderPasses(id, loc) {
+  const f = document.createElement("form");
+  f.method = "dialog";
+  const stations = [[25544, "ISS"], [48274, "Tiangong"]].filter(([i]) => sats.find(i));
+  f.innerHTML = `<h2>Spot a space station</h2><p class="pt"></p>
+<div class="seg">${stations.map(([i, nm]) => `<button type="button" data-id="${i}" aria-pressed="${i === id}">${nm}</button>`).join("")}</div>
+<p class="loc"></p><div class="plist"></div>
+<p><button type="button" id="geo">Use my exact location</button> <button value="x">Close</button></p>`;
+  f.querySelector(".pt").textContent = PASS_TEXT[mode || "curious"];
+  f.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => renderPasses(Number(b.dataset.id), loc)));
+  f.querySelector("#geo").addEventListener("click", () => {
+    navigator.geolocation?.getCurrentPosition((g) => { where = { lat: g.coords.latitude, lon: g.coords.longitude, label: "your location", approx: false }; renderPasses(id, where); },
+      () => { f.querySelector(".loc").textContent = "Location permission was not given."; }, { timeout: 10000 });
+  });
+  const list = f.querySelector(".plist"), s = sats.find(id);
+  if (!s) list.textContent = "Satellite data is not available right now.";
+  else if (!loc) list.textContent = "We could not tell where you are. Use your exact location.";
+  else {
+    f.querySelector(".loc").textContent = `For ${loc.label} (${loc.lat.toFixed(2)}°, ${loc.lon.toFixed(2)}°)${loc.approx ? ", approximate" : ""}. Times in your time zone.`;
+    const ps = passes(s, loc.lat, loc.lon, new Date(), 72);
+    const vis = ps.filter((x) => x.visible);
+    const show = mode === "fan" ? ps : vis;
+    if (!show.length) list.textContent = ps.length ? "It passes over you in the next 3 days, but only in daylight or in Earth's shadow, so you cannot see it." : "It does not pass over you in the next 3 days.";
+    else {
+      const t = document.createElement("table");
+      t.className = "facts";
+      t.innerHTML = `<thead><tr><th>When</th><th>Look</th><th>Highest</th>${mode === "fan" ? "<th>Visible</th>" : ""}</tr></thead>`;
+      const tb = document.createElement("tbody");
+      for (const x of show.slice(0, 8)) {
+        const tr = document.createElement("tr");
+        const when = x.start.toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+        tr.innerHTML = `<td>${when}<br><small>${x.minutes} min</small></td><td>from ${x.startDir} to ${x.endDir}</td><td>${n0(x.maxEl)}° ${x.maxEl > 60 ? "(almost overhead)" : ""}</td>${mode === "fan" ? `<td>${x.visible ? "yes" : "no"}</td>` : ""}`;
+        tb.appendChild(tr);
+      }
+      t.appendChild(tb);
+      list.appendChild(t);
+    }
+  }
+  passDlg.replaceChildren(f);
+}
+$("pass-btn").addEventListener("click", () => openPasses(25544));
 
 // Click on a body in 3D
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
@@ -289,7 +422,9 @@ renderer.domElement.addEventListener("pointerup", (e) => {
   const hit = ray.intersectObjects(Object.values(meshes), true)[0];
   let o = hit?.object;
   while (o && !o.userData.slug) o = o.parent;
-  if (o) select(o.userData.slug);
+  if (o) return select(o.userData.slug);
+  const s = sats.pick(ray);
+  if (s) select(`sat:${s.id}`);
 });
 controls.addEventListener("start", () => { follow = false; });
 
@@ -302,7 +437,7 @@ function place() {
   // The Moon: true direction from Earth, distance enlarged so it is visible next to Earth
   const g = A.GeoMoon(simTime);
   const dir = toScene(g).normalize();
-  meshes.moon.position.copy(meshes.earth.position).addScaledVector(dir, sizeOf(bySlug.earth) + 0.9);
+  meshes.moon.position.copy(meshes.earth.position).addScaledVector(dir, sizeOf(bySlug.earth) * 4);
   // Spin (cosmetic): one turn per Earth day, slowed down for readability
   meshes.earth.rotation.y = ((simTime.getTime() / 864e5) % 1) * Math.PI * 2;
 }
@@ -319,21 +454,23 @@ addEventListener("resize", resize);
 const v = new THREE.Vector3();
 function placeLabels() {
   const w = stage.clientWidth, h = stage.clientHeight;
-  for (const b of bodies) {
-    v.copy(meshes[b.slug].position).project(camera);
-    const el = labels[b.slug];
-    const show = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+  for (const L of labelList) {
+    const P = L.pos();
+    v.copy(P).project(camera);
+    const el = L.el;
+    // station labels only when the camera is near Earth, otherwise they cover the planet labels
+    const show = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && (L.maxDist === Infinity || camera.position.distanceTo(P) < L.maxDist || L.key === selected);
     el.style.display = show ? "" : "none";
     if (!show) continue;
     // keep the label just right of the body's disc, however close the camera is
-    const dist = camera.position.distanceTo(meshes[b.slug].position);
-    const px = (sizeOf(b) / (dist * Math.tan((camera.fov * Math.PI) / 360))) * (h / 2);
+    const dist = camera.position.distanceTo(P);
+    const px = (L.size() / (dist * Math.tan((camera.fov * Math.PI) / 360))) * (h / 2);
     el.style.transform = `translate(${((v.x + 1) / 2) * w + Math.min(px, w / 3)}px, ${((1 - v.y) / 2) * h}px)`;
-    el.classList.toggle("sel", b.slug === selected);
+    el.classList.toggle("sel", L.key === selected);
   }
 }
 
-let prev = performance.now(), lastPanel = 0, lastOrbit = simTime.getTime();
+let prev = performance.now(), lastPanel = 0, lastOrbit = simTime.getTime(), lastSat = simTime.getTime();
 function frame(now) {
   const dt = Math.min(0.25, (now - prev) / 1000);
   prev = now;
@@ -342,12 +479,15 @@ function frame(now) {
   // Orbits drift slowly (Pluto, precession); refresh them after a long jump in time
   if (Math.abs(simTime.getTime() - lastOrbit) > 3650 * 864e5) { buildOrbits(simTime); lastOrbit = simTime.getTime(); }
   place();
+  sats.update(simTime, Math.abs(simTime - lastSat) > 6 * 3600e3);
+  lastSat = simTime.getTime();
   if (follow && selected) {
-    const target = meshes[selected].position;
+    const so = satOf(selected);
+    const target = so ? satPos(so) : meshes[selected].position;
     const delta = target.clone().sub(controls.target);
     controls.target.add(delta.multiplyScalar(0.12));
     camera.position.add(delta);
-    const want = Math.max(6, sizeOf(bySlug[selected]) * 16) * (stage.clientWidth < 640 ? 1.6 : 1);
+    const want = (so ? 3.5 : Math.max(6, sizeOf(bySlug[selected]) * 16)) * (stage.clientWidth < 640 ? 1.6 : 1);
     const off = camera.position.clone().sub(controls.target);
     if (off.length() > want * 1.02) camera.position.copy(controls.target).add(off.multiplyScalar(0.94));
   }
@@ -365,7 +505,7 @@ function frame(now) {
     updateTimeUi();
     if (selected && !$("panel").hidden) {
       const dl = $("panel").querySelector("dl");
-      if (dl) dl.innerHTML = liveFacts(bySlug[selected]).map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join("");
+      if (dl) dl.innerHTML = (satOf(selected) ? satFacts(satOf(selected)) : liveFacts(bySlug[selected])).map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join("");
     }
   }
   requestAnimationFrame(frame);
