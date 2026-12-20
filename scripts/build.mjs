@@ -46,6 +46,7 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6 
     <a href="/">Live model</a>
     <a href="/solar-system/">Solar System</a>
     <a href="/satellites/">Satellites</a>
+    <a href="/space-weather/">Space weather</a>
     <a href="/sources/">Sources</a>
     <a href="/about/">About</a>
   </nav>
@@ -145,6 +146,12 @@ const SOURCES = [
   ["Satellites (orbital elements of all active satellites)", "CelesTrak GP data", "https://celestrak.org/", "Free to use; credit CelesTrak", "Live: read by our server at most every 2 hours, positions computed in your browser"],
   ["Satellite positions and station passes", "satellite.js (SGP4)", "https://github.com/shashwatak/satellite-js", "MIT licence", "Computed in your browser"],
   ["Your approximate location (for passes)", "Cloudflare, from your connection", "https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties", "Not stored", "Live, city level; or your device's location if you allow it"],
+  ["Kp index and 3-day forecast", "NOAA Space Weather Prediction Center", "https://www.swpc.noaa.gov/products/planetary-k-index", "Public domain (U.S. Government work)", "Live: read every 30 minutes"],
+  ["Aurora oval (30-minute forecast)", "NOAA SWPC OVATION Prime", "https://www.swpc.noaa.gov/products/aurora-30-minute-forecast", "Public domain (U.S. Government work)", "Live: read every 30 minutes"],
+  ["Solar flares", "NOAA SWPC, GOES X-ray sensors", "https://www.swpc.noaa.gov/products/goes-x-ray-flux", "Public domain (U.S. Government work)", "Live: read every hour"],
+  ["Space weather notices", "NASA DONKI", "https://kauai.ccmc.gsfc.nasa.gov/DONKI/", "Public domain (NASA)", "Live: read every 3 hours"],
+  ["Latest image of the Sun", "NASA Solar Dynamics Observatory (AIA 193 Å)", "https://sdo.gsfc.nasa.gov/", "Public domain (NASA)", "Live: refreshed every 30 minutes"],
+  ["Aurora where you are", "Orbit Now, rule of thumb from Kp and a dipole field model", "/space-weather/", "Original", "Computed in your browser (rough estimate)"],
   ["3D graphics", "three.js", "https://threejs.org/", "MIT licence", "Library"],
 ];
 await emit("/sources/", page({
@@ -157,7 +164,7 @@ await emit("/sources/", page({
 <table class="facts sources"><thead><tr><th>Layer</th><th>Source</th><th>Licence</th><th>How</th></tr></thead><tbody>
 ${SOURCES.map(([l, s, u, lic, how]) => `<tr><td>${esc(l)}</td><td><a href="${u}"${u.startsWith("http") ? ' rel="nofollow noopener" target="_blank"' : ""}>${esc(s)}</a></td><td>${esc(lic)}</td><td>${esc(how)}</td></tr>`).join("\n")}
 </tbody></table>
-<p>Coming next: space weather from NOAA, close asteroids from NASA JPL and upcoming launches from The Space Devs. Each will be listed here when it goes live. The current state of every live source is on the <a href="/status/">status page</a>.</p></main>`,
+<p>Coming next: close asteroids from NASA JPL and upcoming launches from The Space Devs. Each will be listed here when it goes live. The current state of every live source is on the <a href="/status/">status page</a>.</p></main>`,
 }));
 
 await emit("/about/", page({
@@ -222,6 +229,30 @@ await emit("/iss/", page({
 <p>The station shines because the Sun lights it. We can see it only when our sky is already dark but the station, 400 km up, is still in sunlight. That happens in the hours after sunset and before sunrise.</p>
 <h2>How the times are worked out</h2>
 <p>Your browser takes the latest orbital elements from CelesTrak and runs the SGP4 model for the next 72 hours. A pass counts when the station rises more than 10° above the horizon; it is marked visible when the station is sunlit and the Sun is more than 6° below your horizon. Your location is taken from your connection (city level) unless you choose to share your exact position; it is not stored.</p></main>`,
+}));
+
+await emit("/space-weather/", page({
+  path: "/space-weather/", priority: 0.9,
+  title: "Space weather now: Kp index, aurora forecast and solar flares | Orbit Now",
+  description: "Live space weather in plain words: the Kp index and 3-day forecast, the aurora oval on a 3D globe, the latest solar flares and an image of the Sun from today.",
+  ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Space weather", url: `${SITE}/space-weather/`, about: { "@type": "Thing", name: "Space weather", sameAs: "https://en.wikipedia.org/wiki/Space_weather" }, publisher: ORG }],
+  body: `<main class="doc-main"><h1>Space weather</h1>
+<p class="lead">The Sun does not only shine. It also blows a wind of charged particles and sometimes throws huge clouds of them into space. When they reach Earth, they shake its magnetic field and light up the sky with aurora.</p>
+<p><a class="btn" href="/?focus=earth&amp;sw=1">See space weather now</a></p>
+<h2>The Kp index</h2>
+<table class="facts"><thead><tr><th>Kp</th><th>Meaning</th><th>Aurora reaches about</th></tr></thead><tbody>
+<tr><td>0 to 2</td><td>Quiet</td><td>Arctic and Antarctic regions only</td></tr>
+<tr><td>3 to 4</td><td>Unsettled to active</td><td>Northern Scandinavia, Iceland, Alaska, northern Canada</td></tr>
+<tr><td>5 (G1)</td><td>Minor storm</td><td>Southern Scandinavia, Scotland, northern US states</td></tr>
+<tr><td>6 to 7 (G2 to G3)</td><td>Moderate to strong storm</td><td>Northern Germany, Poland, England, central US</td></tr>
+<tr><td>8 to 9 (G4 to G5)</td><td>Severe to extreme storm</td><td>Central and southern Europe, southern US, occasionally further</td></tr>
+</tbody></table>
+<p>The reach also depends on where you are relative to Earth's magnetic pole, which lies towards Canada, so North America sees aurora at lower latitudes than Europe or Asia.</p>
+<h2>In simple words</h2>
+<p>Kp goes from 0 to 9 and tells how strongly the Sun is shaking Earth's magnetic field over three hours. The bigger the number, the farther from the poles you can see the northern and southern lights.</p>
+<h2>For sky watchers</h2>
+<p>Orbit Now shows the planetary Kp (observed, estimated and NOAA's 3-day forecast), the OVATION Prime 30-minute aurora forecast on the globe, GOES X-ray flares of the last seven days and NASA DONKI notifications. The local aurora estimate uses a centred dipole and a simple rule (edge near 66.5° − 2.5 × Kp geomagnetic latitude); treat it as a hint.</p>
+<p class="src">Data: <a href="https://www.swpc.noaa.gov/" rel="nofollow noopener" target="_blank">NOAA SWPC</a>, <a href="https://kauai.ccmc.gsfc.nasa.gov/DONKI/" rel="nofollow noopener" target="_blank">NASA DONKI</a>, <a href="https://sdo.gsfc.nasa.gov/" rel="nofollow noopener" target="_blank">NASA SDO</a>.</p></main>`,
 }));
 
 await emit("/status/", page({

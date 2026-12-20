@@ -14,6 +14,31 @@ export const JOBS = {
     every: 120 * MIN, type: "text/csv; charset=utf-8", ttl: 900,
     name: "Active satellites", source: "CelesTrak GP (GROUP=active)", sourceUrl: "https://celestrak.org/",
   },
+  kp: {
+    url: "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json",
+    every: 30 * MIN, type: "application/json", ttl: 600,
+    name: "Kp index, last week and 3-day forecast", source: "NOAA SWPC", sourceUrl: "https://www.swpc.noaa.gov/",
+  },
+  aurora: {
+    url: "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json",
+    every: 30 * MIN, type: "application/json", ttl: 600,
+    name: "Aurora forecast (OVATION)", source: "NOAA SWPC", sourceUrl: "https://www.swpc.noaa.gov/products/aurora-30-minute-forecast",
+  },
+  flares: {
+    url: "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-day.json",
+    every: 60 * MIN, type: "application/json", ttl: 900,
+    name: "Solar flares, last 7 days (GOES X-ray)", source: "NOAA SWPC", sourceUrl: "https://www.swpc.noaa.gov/products/goes-x-ray-flux",
+  },
+  donki: {
+    url: (env) => `https://api.nasa.gov/DONKI/notifications?type=all&startDate=${new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)}&api_key=${env.NASA_API_KEY || "DEMO_KEY"}`,
+    every: 180 * MIN, type: "application/json", ttl: 1800,
+    name: "Space weather notifications", source: "NASA DONKI", sourceUrl: "https://kauai.ccmc.gsfc.nasa.gov/DONKI/",
+  },
+};
+
+// Images are proxied through the edge cache only (no KV): NASA serves them from a CDN.
+const IMAGES = {
+  "sun.jpg": { url: "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0193.jpg", ttl: 1800 },
 };
 
 // metadata without reading the (large) value: open it as a stream and cancel it (one KV read, no CPU;
@@ -30,7 +55,7 @@ async function runJob(env, key, job, force = false) {
   // CelesTrak asks for at most one download per update; after an error we wait a full period too
   const last = Math.max(age, meta?.failAt ? Date.now() - Date.parse(meta.failAt) : Infinity);
   if (!force && last < job.every - 2 * MIN) return { key, skipped: true };
-  const r = await fetch(job.url, { headers: UA });
+  const r = await fetch(typeof job.url === "function" ? job.url(env) : job.url, { headers: UA });
   if (!r.ok || !r.body) {
     // keep the old snapshot; remember the failure in its metadata (one write) so we do not retry early
     const old = await env.SNAP.get(key, { type: "stream" });
@@ -97,6 +122,16 @@ export default {
     }
     const key = p.slice(5);
     if (JOBS[key]) return serveSnapshot(env, ctx, request, key);
+    if (IMAGES[key]) {
+      const cache = caches.default, ck = new Request(url.origin + p);
+      const hit = await cache.match(ck);
+      if (hit) return hit;
+      const r = await fetch(IMAGES[key].url, { headers: UA });
+      if (!r.ok) return new Response("image unavailable", { status: 502 });
+      const res = new Response(r.body, { headers: { "content-type": r.headers.get("content-type") || "image/jpeg", "cache-control": `public, max-age=${IMAGES[key].ttl}` } });
+      ctx.waitUntil(cache.put(ck, res.clone()));
+      return res;
+    }
     if (p.startsWith("/api/")) return Response.json({ error: "not found" }, { status: 404 });
     return env.ASSETS.fetch(request);
   },

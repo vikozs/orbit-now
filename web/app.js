@@ -5,6 +5,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as A from "astronomy-engine";
 import DATA from "../content/bodies.json";
 import { createSatellites, CATS, passes } from "./sats.js";
+import { createSpaceWeather } from "./spaceweather.js";
 
 const AU_KM = 149597870.7;
 const BODY = { sun: A.Body.Sun, mercury: A.Body.Mercury, venus: A.Body.Venus, earth: A.Body.Earth, moon: A.Body.Moon, mars: A.Body.Mars, jupiter: A.Body.Jupiter, saturn: A.Body.Saturn, uranus: A.Body.Uranus, neptune: A.Body.Neptune, pluto: A.Body.Pluto };
@@ -148,6 +149,7 @@ ui.innerHTML = `
 <div class="scalebar">
   <button type="button" id="sat-btn" aria-pressed="true">Satellites</button>
   <button type="button" id="pass-btn">Spot the ISS</button>
+  <button type="button" id="sw-btn">Space weather</button>
   <button type="button" id="scale">Distances: compressed</button>
   <button type="button" id="mode-btn"></button>
 </div>
@@ -372,7 +374,7 @@ function renderPasses(id, loc) {
   const f = document.createElement("form");
   f.method = "dialog";
   const stations = [[25544, "ISS"], [48274, "Tiangong"]].filter(([i]) => sats.find(i));
-  f.innerHTML = `<h2>Spot a space station</h2><p class="pt"></p>
+  f.innerHTML = `<h2 tabindex="-1" autofocus>Spot a space station</h2><p class="pt"></p>
 <div class="seg">${stations.map(([i, nm]) => `<button type="button" data-id="${i}" aria-pressed="${i === id}">${nm}</button>`).join("")}</div>
 <p class="loc"></p><div class="plist"></div>
 <p><button type="button" id="geo">Use my exact location</button> <button value="x">Close</button></p>`;
@@ -409,6 +411,23 @@ function renderPasses(id, loc) {
   passDlg.replaceChildren(f);
 }
 $("pass-btn").addEventListener("click", () => openPasses(25544));
+
+// ---- Space weather ----
+const sw = createSpaceWeather({ scene, earth: meshes.earth, earthSize: sizeOf(bySlug.earth) });
+const swDlg = document.createElement("dialog");
+swDlg.className = "modes swdlg";
+document.body.appendChild(swDlg);
+async function openSpaceWeather() {
+  const loc = await locate();
+  swDlg.innerHTML = `<form method="dialog"><h2 tabindex="-1" autofocus>Space weather</h2>${sw.html(mode || "curious", loc)}<p><button value="x">Close</button></p></form>`;
+  if (!swDlg.open) swDlg.showModal();
+}
+$("sw-btn").addEventListener("click", openSpaceWeather);
+sw.load().then(() => {
+  const k = sw.kpNow();
+  if (k) $("sw-btn").textContent = `Space weather · Kp ${k.kp.toFixed(0)}`;
+  if (params.get("sw")) openSpaceWeather();
+});
 
 // Click on a body in 3D
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
@@ -480,6 +499,7 @@ function frame(now) {
   if (Math.abs(simTime.getTime() - lastOrbit) > 3650 * 864e5) { buildOrbits(simTime); lastOrbit = simTime.getTime(); }
   place();
   sats.update(simTime, Math.abs(simTime - lastSat) > 6 * 3600e3);
+  sw.update(simTime);
   lastSat = simTime.getTime();
   if (follow && selected) {
     const so = satOf(selected);

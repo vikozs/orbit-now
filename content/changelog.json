@@ -1,6 +1,11 @@
 {
   "entries": [
     {
+      "version": "0.3.0",
+      "date": "2026-12-20",
+      "text": "Space weather: the Kp index with the last days and NOAA's 3-day forecast, storm warnings, the aurora oval on the globe, a rough chance of aurora where you are, solar flares of the last week, NASA notices and today's image of the Sun."
+    },
+    {
       "version": "0.2.0",
       "date": "2026-12-20",
       "text": "Every active satellite around Earth, coloured by type (Starlink, OneWeb, navigation, weather, space stations), with heights, speeds and orbit details. New: when you can see the ISS and Tiangong from where you are, and a status page for live sources."

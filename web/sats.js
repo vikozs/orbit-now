@@ -198,3 +198,13 @@ export function passes(sat, lat, lon, from = new Date(), hours = 72) {
   }
   return out;
 }
+
+// Matrix that takes Earth-fixed coordinates (ECEF, unit = Earth radius in km scaled by `scale`) into the scene,
+// for the given time: rotate by sidereal time, tilt into the ecliptic, then the app's axis mapping.
+export function earthFrame(date, position, scale, out = new THREE.Matrix4()) {
+  const g = gstime(date), c = Math.cos(g), s = Math.sin(g);
+  const spin = new THREE.Matrix4().set(c, -s, 0, 0, s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+  const tilt = new THREE.Matrix4().set(1, 0, 0, 0, 0, CE, SE, 0, 0, -SE, CE, 0, 0, 0, 0, 1);
+  const map = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1);
+  return out.makeTranslation(position.x, position.y, position.z).multiply(map).multiply(tilt).multiply(spin).multiply(new THREE.Matrix4().makeScale(scale, scale, scale));
+}
