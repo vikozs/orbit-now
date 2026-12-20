@@ -121,3 +121,9 @@ dialog.swdlg p { color: var(--ink); }
 .donki { padding-left: 18px; font-size: 14px; }
 dialog.modes form > p:last-child button { background: #121a2c; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
 dialog.modes h2:focus { outline: none; }
+
+/* 0.4: space today */
+.cd { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; color: var(--accent); }
+.people { font-size: 14px; }
+.news { padding-left: 18px; font-size: 14px; }
+.news small, .people small { color: var(--quiet); }

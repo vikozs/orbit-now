@@ -1,6 +1,11 @@
 {
   "entries": [
     {
+      "version": "0.4.0",
+      "date": "2026-12-20",
+      "text": "Space today: a live countdown to the next rocket launch and the list of upcoming launches, who is in space right now, asteroids passing close to Earth with their size and distance, recent fireballs, and the latest space news. Launch sites and fireballs are marked on the globe."
+    },
+    {
       "version": "0.3.0",
       "date": "2026-12-20",
       "text": "Space weather: the Kp index with the last days and NOAA's 3-day forecast, storm warnings, the aurora oval on the globe, a rough chance of aurora where you are, solar flares of the last week, NASA notices and today's image of the Sun."

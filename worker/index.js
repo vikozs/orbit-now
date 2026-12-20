@@ -34,6 +34,32 @@ export const JOBS = {
     every: 180 * MIN, type: "application/json", ttl: 1800,
     name: "Space weather notifications", source: "NASA DONKI", sourceUrl: "https://kauai.ccmc.gsfc.nasa.gov/DONKI/",
   },
+  cad: {
+    url: () => `https://ssd-api.jpl.nasa.gov/cad.api?dist-max=0.05&date-min=${new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)}&date-max=%2B60&sort=date&fullname=true&diameter=true`,
+    every: 360 * MIN, type: "application/json", ttl: 3600,
+    name: "Close approaches of asteroids and comets", source: "NASA JPL SBDB Close Approach API", sourceUrl: "https://ssd-api.jpl.nasa.gov/doc/cad.html",
+  },
+  fireballs: {
+    url: "https://ssd-api.jpl.nasa.gov/fireball.api?limit=25",
+    every: 360 * MIN, type: "application/json", ttl: 3600,
+    name: "Fireballs reported by U.S. Government sensors", source: "NASA JPL CNEOS Fireball API", sourceUrl: "https://cneos.jpl.nasa.gov/fireballs/",
+  },
+  launches: {
+    // Launch Library 2 allows 15 requests an hour without a key: 3 an hour here plus 1 every 6 h for astronauts
+    url: "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=12",
+    every: 20 * MIN, type: "application/json", ttl: 600,
+    name: "Upcoming launches", source: "The Space Devs, Launch Library 2", sourceUrl: "https://thespacedevs.com/llapi",
+  },
+  astronauts: {
+    url: "https://ll.thespacedevs.com/2.3.0/astronauts/?in_space=true&limit=40",
+    every: 360 * MIN, type: "application/json", ttl: 3600,
+    name: "People in space", source: "The Space Devs, Launch Library 2", sourceUrl: "https://thespacedevs.com/llapi",
+  },
+  news: {
+    url: "https://api.spaceflightnewsapi.net/v4/articles/?limit=12",
+    every: 60 * MIN, type: "application/json", ttl: 1200,
+    name: "Spaceflight news", source: "Spaceflight News API", sourceUrl: "https://www.spaceflightnewsapi.net/",
+  },
 };
 
 // Images are proxied through the edge cache only (no KV): NASA serves them from a CDN.

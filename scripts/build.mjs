@@ -151,6 +151,10 @@ const SOURCES = [
   ["Solar flares", "NOAA SWPC, GOES X-ray sensors", "https://www.swpc.noaa.gov/products/goes-x-ray-flux", "Public domain (U.S. Government work)", "Live: read every hour"],
   ["Space weather notices", "NASA DONKI", "https://kauai.ccmc.gsfc.nasa.gov/DONKI/", "Public domain (NASA)", "Live: read every 3 hours"],
   ["Latest image of the Sun", "NASA Solar Dynamics Observatory (AIA 193 Å)", "https://sdo.gsfc.nasa.gov/", "Public domain (NASA)", "Live: refreshed every 30 minutes"],
+  ["Upcoming launches and people in space", "The Space Devs, Launch Library 2", "https://thespacedevs.com/llapi", "Free API; credit The Space Devs", "Live: launches every 20 minutes, people in space every 6 hours"],
+  ["Close approaches of asteroids and comets", "NASA JPL Small-Body Database", "https://ssd-api.jpl.nasa.gov/doc/cad.html", "Public domain (NASA/JPL)", "Live: read every 6 hours"],
+  ["Fireballs", "NASA JPL CNEOS, data from U.S. Government sensors", "https://cneos.jpl.nasa.gov/fireballs/", "Public domain (NASA/JPL)", "Live: read every 6 hours"],
+  ["Space news headlines", "Spaceflight News API", "https://www.spaceflightnewsapi.net/", "Free API; links to the original articles", "Live: read every hour"],
   ["Aurora where you are", "Orbit Now, rule of thumb from Kp and a dipole field model", "/space-weather/", "Original", "Computed in your browser (rough estimate)"],
   ["3D graphics", "three.js", "https://threejs.org/", "MIT licence", "Library"],
 ];
@@ -164,7 +168,7 @@ await emit("/sources/", page({
 <table class="facts sources"><thead><tr><th>Layer</th><th>Source</th><th>Licence</th><th>How</th></tr></thead><tbody>
 ${SOURCES.map(([l, s, u, lic, how]) => `<tr><td>${esc(l)}</td><td><a href="${u}"${u.startsWith("http") ? ' rel="nofollow noopener" target="_blank"' : ""}>${esc(s)}</a></td><td>${esc(lic)}</td><td>${esc(how)}</td></tr>`).join("\n")}
 </tbody></table>
-<p>Coming next: close asteroids from NASA JPL and upcoming launches from The Space Devs. Each will be listed here when it goes live. The current state of every live source is on the <a href="/status/">status page</a>.</p></main>`,
+<p>The current state of every live source is on the <a href="/status/">status page</a>.</p></main>`,
 }));
 
 await emit("/about/", page({
@@ -253,6 +257,38 @@ await emit("/space-weather/", page({
 <h2>For sky watchers</h2>
 <p>Orbit Now shows the planetary Kp (observed, estimated and NOAA's 3-day forecast), the OVATION Prime 30-minute aurora forecast on the globe, GOES X-ray flares of the last seven days and NASA DONKI notifications. The local aurora estimate uses a centred dipole and a simple rule (edge near 66.5° − 2.5 × Kp geomagnetic latitude); treat it as a hint.</p>
 <p class="src">Data: <a href="https://www.swpc.noaa.gov/" rel="nofollow noopener" target="_blank">NOAA SWPC</a>, <a href="https://kauai.ccmc.gsfc.nasa.gov/DONKI/" rel="nofollow noopener" target="_blank">NASA DONKI</a>, <a href="https://sdo.gsfc.nasa.gov/" rel="nofollow noopener" target="_blank">NASA SDO</a>.</p></main>`,
+}));
+
+await emit("/launches/", page({
+  path: "/launches/", priority: 0.9,
+  title: "Next rocket launch: countdown and upcoming launches worldwide | Orbit Now",
+  description: "A live countdown to the next rocket launch anywhere in the world, the list of upcoming launches with rocket, mission and launch site, and who is in space right now.",
+  ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Upcoming rocket launches", url: `${SITE}/launches/`, publisher: ORG }],
+  body: `<main class="doc-main"><h1>Upcoming rocket launches</h1>
+<p class="lead">Rockets lift off somewhere in the world every few days. Orbit Now counts down to the next one and shows the launch sites as yellow dots on the globe.</p>
+<p><a class="btn" href="/?focus=earth&amp;today=1">Show the countdown</a></p>
+<h2>In simple words</h2>
+<p>To stay in orbit, a rocket has to reach about 28,000 km/h sideways, not just go up. Launch times are a plan, not a promise: weather, technical checks or a boat in the danger zone can delay a launch by minutes or days.</p>
+<h2>For sky watchers</h2>
+<p>Times are the NET (no earlier than) from Launch Library 2 by The Space Devs, refreshed every 20 minutes, with the provider, launch site, target orbit and status. Webcast links appear when the provider publishes one.</p>
+<h2>People in space</h2>
+<p>The same source lists everyone who is in space right now, usually on the International Space Station and China's Tiangong station.</p>
+<p class="src">Data: <a href="https://thespacedevs.com/" rel="nofollow noopener" target="_blank">The Space Devs</a>.</p></main>`,
+}));
+
+await emit("/asteroids/", page({
+  path: "/asteroids/", priority: 0.9,
+  title: "Asteroids passing close to Earth this month | Orbit Now",
+  description: "Which asteroids pass close to Earth in the next 60 days, how close in Moon distances, how big they are, and the latest fireballs seen in Earth's atmosphere.",
+  ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Close approaches of asteroids", url: `${SITE}/asteroids/`, about: { "@type": "Thing", name: "Near-Earth object", sameAs: "https://en.wikipedia.org/wiki/Near-Earth_object" }, publisher: ORG }],
+  body: `<main class="doc-main"><h1>Asteroids close to Earth</h1>
+<p class="lead">Every week some small asteroids pass between Earth and the Moon or a little farther out. Astronomers find and track them, and Orbit Now lists every known pass closer than about 20 Moon distances in the next 60 days.</p>
+<p><a class="btn" href="/?today=1">Show close approaches</a></p>
+<h2>In simple words</h2>
+<p>A lunar distance (LD) is how far the Moon is, about 384,400 km. An asteroid passing at 5 LD is five times farther than the Moon. Most of these rocks are the size of a bus or a house; a close pass is not a danger.</p>
+<h2>For sky watchers</h2>
+<p>Close approaches come from the JPL Small-Body Database (0.05 au limit). When no measured diameter exists, the size range is estimated from the absolute magnitude H for albedos between 0.05 and 0.25. Fireballs are bright meteors detected by U.S. Government sensors, reported by CNEOS with their location, height and energy.</p>
+<p class="src">Data: <a href="https://ssd-api.jpl.nasa.gov/" rel="nofollow noopener" target="_blank">NASA JPL SSD/CNEOS</a>.</p></main>`,
 }));
 
 await emit("/status/", page({

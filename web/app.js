@@ -6,6 +6,7 @@ import * as A from "astronomy-engine";
 import DATA from "../content/bodies.json";
 import { createSatellites, CATS, passes } from "./sats.js";
 import { createSpaceWeather } from "./spaceweather.js";
+import { createToday } from "./today.js";
 
 const AU_KM = 149597870.7;
 const BODY = { sun: A.Body.Sun, mercury: A.Body.Mercury, venus: A.Body.Venus, earth: A.Body.Earth, moon: A.Body.Moon, mars: A.Body.Mars, jupiter: A.Body.Jupiter, saturn: A.Body.Saturn, uranus: A.Body.Uranus, neptune: A.Body.Neptune, pluto: A.Body.Pluto };
@@ -150,6 +151,7 @@ ui.innerHTML = `
   <button type="button" id="sat-btn" aria-pressed="true">Satellites</button>
   <button type="button" id="pass-btn">Spot the ISS</button>
   <button type="button" id="sw-btn">Space weather</button>
+  <button type="button" id="today-btn">Space today</button>
   <button type="button" id="scale">Distances: compressed</button>
   <button type="button" id="mode-btn"></button>
 </div>
@@ -200,7 +202,11 @@ dlg.className = "modes";
 dlg.innerHTML = `<form method="dialog"><h2>What brings you here?</h2><p>Pick how much detail you want. You can change it any time.</p>
 <div class="mode-list">${Object.entries(MODES).map(([k, m]) => `<button value="${k}"><span class="mi">${m.icon}</span><b>${m.label}</b><span>${m.text}</span></button>`).join("")}</div></form>`;
 document.body.appendChild(dlg);
+// deep links (?passes=1, ?sw=1, ?today=1) wait until the visitor has picked a mode
+const afterMode = [];
+const whenMode = (fn) => (mode && !dlg.open ? fn() : afterMode.push(fn));
 dlg.addEventListener("close", () => {
+  setTimeout(() => afterMode.splice(0).forEach((fn) => fn()), 0);
   if (MODES[dlg.returnValue]) { mode = dlg.returnValue; store.set("on-mode", mode); }
   if (!mode) mode = "curious";
   $("mode-btn").textContent = `${MODES[mode].icon} ${MODES[mode].label}`;
@@ -342,7 +348,7 @@ sats.load().then(() => {
   }
   renderLegend();
   if (params.get("focus")?.startsWith("sat:")) select(params.get("focus"));
-  if (params.get("passes")) openPasses(25544);
+  if (params.get("passes")) whenMode(() => openPasses(25544));
 });
 
 // ---- Visible passes of the space stations ----
@@ -423,10 +429,26 @@ async function openSpaceWeather() {
   if (!swDlg.open) swDlg.showModal();
 }
 $("sw-btn").addEventListener("click", openSpaceWeather);
+// ---- Space today: launches, people in space, asteroids, fireballs, news ----
+const today = createToday({ scene, earth: meshes.earth, earthSize: sizeOf(bySlug.earth) });
+const tdDlg = document.createElement("dialog");
+tdDlg.className = "modes swdlg";
+document.body.appendChild(tdDlg);
+let tdTimer = null;
+function openToday() {
+  tdDlg.innerHTML = `<form method="dialog"><h2 tabindex="-1" autofocus>Space today</h2>${today.html(mode || "curious")}<p><button value="x">Close</button></p></form>`;
+  if (!tdDlg.open) tdDlg.showModal();
+  clearInterval(tdTimer);
+  tdTimer = setInterval(() => today.tick(tdDlg), 1000);
+}
+tdDlg.addEventListener("close", () => clearInterval(tdTimer));
+$("today-btn").addEventListener("click", openToday);
+today.load().then(() => { if (params.get("today")) whenMode(openToday); });
+
 sw.load().then(() => {
   const k = sw.kpNow();
   if (k) $("sw-btn").textContent = `Space weather · Kp ${k.kp.toFixed(0)}`;
-  if (params.get("sw")) openSpaceWeather();
+  if (params.get("sw")) whenMode(openSpaceWeather);
 });
 
 // Click on a body in 3D
@@ -500,6 +522,7 @@ function frame(now) {
   place();
   sats.update(simTime, Math.abs(simTime - lastSat) > 6 * 3600e3);
   sw.update(simTime);
+  today.update(simTime);
   lastSat = simTime.getTime();
   if (follow && selected) {
     const so = satOf(selected);
