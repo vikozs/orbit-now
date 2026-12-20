@@ -139,3 +139,21 @@ dialog.modes h2:focus { outline: none; }
 .author-links a { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); text-decoration: none; }
 .author-links a:hover, .author-links a:focus-visible { border-color: var(--accent); }
 .author-links span { color: var(--quiet); font-size: .85rem; }
+
+/* Sky tonight (0.5) */
+.skydlg { width: min(680px, calc(100vw - 16px)); }
+.skywrap { display: flex; justify-content: center; }
+.skymap { width: min(100%, 560px); aspect-ratio: 1; display: block; cursor: crosshair; touch-action: manipulation; }
+.skypick { min-height: 2.6em; text-align: center; color: var(--ink); }
+.skytime { text-align: center; font-weight: 700; margin: 6px 0; }
+.skyt { justify-content: center; flex-wrap: wrap; }
+.cloudstrip { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
+.cloudstrip span { background: rgba(127, 178, 255, calc(0.08 + var(--c) * 0.7)); border-radius: 4px; text-align: center; padding: 6px 0; font-size: 11px; }
+.cloudstrip b { font-weight: 600; }
+.events { list-style: none; padding: 0; margin: 0; }
+.events li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.events time { color: var(--accent); }
+.events span { color: var(--quiet); font-size: .92em; }
+.tonight { padding-left: 18px; }
+.small { font-size: .85em; }
+.muted { color: var(--quiet); }

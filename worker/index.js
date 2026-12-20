@@ -128,6 +128,27 @@ async function health(env) {
   return out;
 }
 
+// Cloud cover for the sky map. It depends on the visitor's place, so it cannot be a cron snapshot: the Worker asks
+// Open-Meteo for a 0.5° grid cell (about 50 km) and keeps the answer in the edge cache for an hour, so one cell
+// costs at most 24 requests a day however many people look. Open-Meteo is free for non-commercial use (CC BY 4.0).
+async function clouds(url, ctx) {
+  const lat = Number(url.searchParams.get("lat")), lon = Number(url.searchParams.get("lon"));
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    return Response.json({ error: "lat and lon required" }, { status: 400 });
+  }
+  const la = (Math.round(lat * 2) / 2).toFixed(1), lo = (Math.round(lon * 2) / 2).toFixed(1);
+  const cache = caches.default, ck = new Request(`${url.origin}/api/clouds?lat=${la}&lon=${lo}&v=1`);
+  const hit = await cache.match(ck);
+  if (hit) return hit;
+  const src = `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}` +
+    "&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&forecast_days=3&timeformat=unixtime&timezone=GMT";
+  const r = await fetch(src, { headers: UA });
+  if (!r.ok) return Response.json({ error: "cloud forecast unavailable" }, { status: 502, headers: { "cache-control": "public, max-age=300" } });
+  const res = new Response(r.body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } });
+  ctx.waitUntil(cache.put(ck, res.clone()));
+  return res;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -146,6 +167,7 @@ export default {
       return Response.json({ lat: Number(cf.latitude) || null, lon: Number(cf.longitude) || null, city: cf.city || null, country: cf.country || null, tz: cf.timezone || null },
         { headers: { "cache-control": "private, no-store" } });
     }
+    if (p === "/api/clouds") return clouds(url, ctx);
     const key = p.slice(5);
     if (JOBS[key]) return serveSnapshot(env, ctx, request, key);
     if (IMAGES[key]) {

@@ -1,6 +1,11 @@
 {
   "entries": [
     {
+      "version": "0.5.0",
+      "date": "2026-12-20",
+      "text": "Sky tonight: a star map of the sky above you with constellations, bright stars, the planets and the Moon for any hour, the cloud forecast for the next 12 hours, sunset, darkness and Moon times, where to find each planet, and upcoming sky events. New pages: Sky tonight and a 12-month calendar of eclipses, meteor showers, Moon phases and oppositions. Links to other sites open in a new tab, and the About page links to Mariborček and Ptujček."
+    },
+    {
       "version": "0.4.1",
       "date": "2026-12-20",
       "text": "The About page now says who made Orbit Now, with links to kosir.pro and LinkedIn."

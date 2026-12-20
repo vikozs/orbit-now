@@ -3,6 +3,8 @@
 import { mkdir, writeFile, readFile, rm, cp } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { build as esbuild } from "esbuild";
+import { skyData } from "./sky-data.mjs";
+import { skyEvents } from "../web/events.js";
 
 const SITE = (process.env.SITE_URL || "https://orbitnow.space").replace(/\/$/, "");
 const OUT = "dist";
@@ -47,6 +49,7 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6 
     <a href="/solar-system/">Solar System</a>
     <a href="/satellites/">Satellites</a>
     <a href="/space-weather/">Space weather</a>
+    <a href="/sky-tonight/">Sky tonight</a>
     <a href="/sources/">Sources</a>
     <a href="/about/">About</a>
   </nav>
@@ -58,10 +61,24 @@ ${app ? `<script type="module" src="/app.js?v=${V}"></script>` : `<footer class=
 `;
 }
 
+// External links open in a new tab with nofollow (Vid, 20. 12., same as Mariborček and Ptujček)
+const OWN = new URL(SITE).host;
+function extLinks(html) {
+  return html.replace(/<a\b[^>]*>/g, (tag) => {
+    const m = tag.match(/\shref="(https?:\/\/[^"]*)"/i);
+    if (!m) return tag;
+    let host; try { host = new URL(m[1].replace(/&amp;/g, "&")).host; } catch { return tag; }
+    if (host === OWN || host === "www." + OWN) return tag;
+    const rel = new Set(((tag.match(/\srel="([^"]*)"/i) || [])[1] || "").split(/\s+/).filter(Boolean));
+    rel.add("nofollow"); rel.add("noopener");
+    return tag.replace(/\s(?:rel|target)="[^"]*"/gi, "").replace(/^<a\b/, `<a target="_blank" rel="${[...rel].join(" ")}"`);
+  });
+}
+
 async function emit(path, html) {
   const file = join(OUT, path.endsWith("/") ? path + "index.html" : path);
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, html);
+  await writeFile(file, extLinks(html));
 }
 
 const ORG = { "@type": "Organization", name: "Orbit Now", url: SITE + "/" };
@@ -159,6 +176,10 @@ const SOURCES = [
   ["Fireballs", "NASA JPL CNEOS, data from U.S. Government sensors", "https://cneos.jpl.nasa.gov/fireballs/", "Public domain (NASA/JPL)", "Live: read every 6 hours"],
   ["Space news headlines", "Spaceflight News API", "https://www.spaceflightnewsapi.net/", "Free API; links to the original articles", "Live: read every hour"],
   ["Aurora where you are", "Orbit Now, rule of thumb from Kp and a dipole field model", "/space-weather/", "Original", "Computed in your browser (rough estimate)"],
+  ["Star map: stars to magnitude 5.8, star names, constellation lines", "d3-celestial by Olaf Frohn, from the Hipparcos/XHIP catalogue", "https://github.com/ofrohn/d3-celestial", "BSD-3-Clause licence", "Recorded at build time; positions for your sky computed in your browser"],
+  ["Cloud cover forecast", "Open-Meteo.com (national weather services' models)", "https://open-meteo.com/", "CC BY 4.0, free for non-commercial use", "Live: our server asks for your area (about 50 km) at most once an hour"],
+  ["Rise and set times, twilight, Moon phase, eclipses, oppositions, seasons", "Astronomy Engine by Don Cross", "https://github.com/cosinekitty/astronomy", "MIT licence", "Computed in your browser (and at build time for the events page)"],
+  ["Meteor shower peaks", "Orbit Now, from the International Meteor Organization's yearly calendar", "https://www.imo.net/", "Facts (dates and rates)", "Recorded; peak dates approximate (±1 day)"],
   ["3D graphics", "three.js", "https://threejs.org/", "MIT licence", "Library"],
 ];
 await emit("/sources/", page({
@@ -186,12 +207,12 @@ await emit("/about/", page({
 <h2>How it works</h2>
 <p>Positions are not downloaded: your browser calculates them with Astronomy Engine, so the model works for any date and keeps running offline once loaded. Distances and sizes are not to scale, or the planets would be invisible dots; the model uses a compressed scale and says so.</p>
 <h2>Independent and free</h2>
-<p>Orbit Now has no ads, no subscriptions and no tracking cookies. It is not affiliated with NASA, ESA or any data provider. See <a href="/sources/">Data sources</a> for credits and licences.</p>
+<p>Orbit Now has no ads, no subscriptions and no tracking cookies. Visits are counted with Cloudflare Web Analytics, which uses no cookies and stores no personal data. It is not affiliated with NASA, ESA or any data provider. See <a href="/sources/">Data sources</a> for credits and licences.</p>
 <h2>Who made it</h2>
 <section class="author">
 <div class="author-head"><span class="avatar" aria-hidden="true">VK</span><div><p class="author-name">Vid Košir</p><p class="muted">Senior OpenShift and Kubernetes platform engineer, Slovenia</p></div></div>
 <p>Vid Košir builds and runs OpenShift and Kubernetes platforms in regulated EU financial services: cluster architecture, GitOps with Argo CD, identity and access, storage and secrets, capacity planning and Linux fleet security.</p>
-<p>Outside work, Vid writes open-source tools for Kubernetes and Linux and builds live models from open data: Mariborček and Ptujček for two Slovenian towns, and now Orbit Now for the sky above all of us.</p>
+<p>Outside work, Vid writes open-source tools for Kubernetes and Linux and builds live models from open data: <a href="https://mariborcek.si/en/">Mariborček</a>, a live 3D model of Maribor, and <a href="https://ptujcek.si/en/">Ptujček</a>, the same for Ptuj, Slovenia's oldest town. Orbit Now is the third, for the sky above all of us.</p>
 <ul class="author-links">
 <li><a href="https://kosir.pro" target="_blank" rel="me noopener"><strong>kosir.pro</strong><span>Professional profile, projects and writing</span></a></li>
 <li><a href="https://www.linkedin.com/in/vidkosir/" target="_blank" rel="me noopener"><strong>LinkedIn</strong><span>Career and contact</span></a></li>
@@ -325,6 +346,54 @@ fetch("/api/health").then(function (r) { return r.json(); }).then(function (j) {
 }).catch(function () { document.getElementById("st").textContent = "Status is not available."; });
 </script></main>`,
 }));
+
+await mkdir(join(OUT, "data"), { recursive: true });
+await writeFile(join(OUT, "data", "sky.json"), JSON.stringify(skyData()));
+
+await emit("/sky-tonight/", page({
+  path: "/sky-tonight/", priority: 0.9,
+  title: "Sky tonight: star map, planets and clouds for your location | Orbit Now",
+  description: "What is in your sky tonight: a live star map for where you are, which planets are up, Moon phase, darkness times, the cloud forecast and the next sky events.",
+  ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Sky tonight", url: `${SITE}/sky-tonight/`, about: { "@type": "Thing", name: "Night sky", sameAs: "https://en.wikipedia.org/wiki/Night_sky" }, publisher: ORG }],
+  body: `<main class="doc-main"><h1>Sky tonight</h1>
+<p class="lead">Step outside, look up and know what you are seeing. Orbit Now draws the sky above your location for any hour tonight: the bright stars and their constellations, the planets, the Moon and its phase.</p>
+<p><a class="btn" href="/?sky=1">Open my sky map</a></p>
+<h2>What you get</h2>
+<ul><li><b>A star map</b> of the whole sky above you. The centre is straight up and the edge is the horizon. Tap a dot to see its name.</li>
+<li><b>Clouds</b>: the cloud cover forecast for the next 12 hours, so you know if it is worth going out.</li>
+<li><b>Tonight</b>: sunset, when the sky becomes fully dark, sunrise, and when the Moon rises and sets.</li>
+<li><b>Planets</b>: which planets are up now, where to look and when they rise and set.</li>
+<li><b>Coming up</b>: Moon phases, eclipses, meteor showers and other <a href="/events/">sky events</a>.</li></ul>
+<h2>Tips for stargazing</h2>
+<p>Go somewhere away from street lights and give your eyes 15 to 20 minutes to get used to the dark. Use a red light instead of a white one. A bright Moon hides faint stars, so the nights around New Moon are the best. Planets do not twinkle as much as stars and stay close to the line the Sun and Moon follow across the sky.</p>
+<h2>How the map is made</h2>
+<p>Star positions come from the Hipparcos satellite catalogue, prepared by the open-source d3-celestial project. Your browser turns them into directions in your sky for the time you choose, correcting for the slow wobble of Earth's axis. The Sun, Moon and planets are computed with Astronomy Engine, including the bending of light near the horizon. Your location comes from your connection (city level) unless you choose to share your exact position, and it is not stored.</p></main>`,
+}));
+
+{
+  const from = new Date(), ev = skyEvents(from, 366);
+  const byMonth = new Map();
+  for (const e of ev) {
+    const k = e.at.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+    if (!byMonth.has(k)) byMonth.set(k, []);
+    byMonth.get(k).push(e);
+  }
+  const when = (e) => e.at.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) + (e.kind === "meteors" ? "" : " " + e.at.toISOString().slice(11, 16) + " UTC");
+  const big = ev.filter((e) => e.kind === "eclipse" || e.kind === "meteors" || (e.kind === "planet" && /opposition/.test(e.title)));
+  await emit("/events/", page({
+    path: "/events/", priority: 0.8,
+    title: `Sky events ${from.getUTCFullYear()}–${from.getUTCFullYear() + 1}: eclipses, meteor showers, Moon phases | Orbit Now`,
+    description: "Calendar of sky events for the next 12 months: eclipses of the Sun and Moon, meteor shower peaks, Full and New Moons, planets at opposition, equinoxes and solstices.",
+    ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Sky events calendar", url: `${SITE}/events/`, publisher: ORG },
+      { "@context": "https://schema.org", "@type": "ItemList", name: "Highlights", itemListElement: big.slice(0, 30).map((e, i) => ({ "@type": "ListItem", position: i + 1, name: `${e.title}, ${e.at.toISOString().slice(0, 10)}` })) }],
+    body: `<main class="doc-main"><h1>Sky events calendar</h1>
+<p class="lead">Everything worth looking up for in the next 12 months, computed from the laws of planetary motion. Times are in UTC; the <a href="/?sky=1">sky map</a> shows them in your own time zone.</p>
+<p class="muted">Calculated on ${TODAY}. Meteor shower peaks are approximate (±1 day). Whether you can see an eclipse depends on where you are.</p>
+${[...byMonth].map(([m, list]) => `<h2>${esc(m)}</h2>
+<table class="facts"><tbody>${list.map((e) => `<tr><td><time datetime="${e.at.toISOString()}">${esc(when(e))}</time></td><td><b>${esc(e.title)}</b><br>${esc(e.text.learn)}</td></tr>`).join("")}</tbody></table>`).join("\n")}
+</main>`,
+  }));
+}
 
 await writeFile(join(OUT, "404.html"), page({
   path: "/404", title: "Page not found | Orbit Now", description: "This page drifted out of orbit. Go back to the live 3D model of the Solar System.",

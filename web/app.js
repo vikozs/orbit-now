@@ -7,6 +7,7 @@ import DATA from "../content/bodies.json";
 import { createSatellites, CATS, passes } from "./sats.js";
 import { createSpaceWeather } from "./spaceweather.js";
 import { createToday } from "./today.js";
+import { createSky } from "./sky.js";
 
 const AU_KM = 149597870.7;
 const BODY = { sun: A.Body.Sun, mercury: A.Body.Mercury, venus: A.Body.Venus, earth: A.Body.Earth, moon: A.Body.Moon, mars: A.Body.Mars, jupiter: A.Body.Jupiter, saturn: A.Body.Saturn, uranus: A.Body.Uranus, neptune: A.Body.Neptune, pluto: A.Body.Pluto };
@@ -152,6 +153,7 @@ ui.innerHTML = `
   <button type="button" id="pass-btn">Spot the ISS</button>
   <button type="button" id="sw-btn">Space weather</button>
   <button type="button" id="today-btn">Space today</button>
+  <button type="button" id="sky-btn">Sky tonight</button>
   <button type="button" id="scale">Distances: compressed</button>
   <button type="button" id="mode-btn"></button>
 </div>
@@ -444,6 +446,23 @@ function openToday() {
 tdDlg.addEventListener("close", () => clearInterval(tdTimer));
 $("today-btn").addEventListener("click", openToday);
 today.load().then(() => { if (params.get("today")) whenMode(openToday); });
+
+// ---- Sky tonight: star map for the visitor's place, clouds, planets, events ----
+const sky = createSky();
+// links to other sites (news, sources) open in a new tab with nofollow, like the static pages
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.("a[href]");
+  if (a && /^https?:/.test(a.href) && a.host !== location.host) { a.target = "_blank"; a.rel = "nofollow noopener"; }
+}, true);
+const skyDlg = document.createElement("dialog");
+skyDlg.className = "modes swdlg skydlg";
+document.body.appendChild(skyDlg);
+function openSky() {
+  sky.open(skyDlg, { mode: () => mode, locate, setLoc: (l) => { where = l; }, date: live ? null : simTime })
+    .catch((e) => { console.log("sky", e); });
+}
+$("sky-btn").addEventListener("click", openSky);
+if (params.get("sky")) whenMode(openSky);
 
 sw.load().then(() => {
   const k = sw.kpNow();
