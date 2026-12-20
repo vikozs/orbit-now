@@ -8,6 +8,8 @@
 - Ostani znotraj brezplačnega Cloudflare paketa (brez KV zapisov na minuto; datoteke < 25 MiB, < 20.000 datotek).
 - Živih virov nikoli ne kliči iz brskalnika obiskovalca: bere jih Worker (cron) enkrat in servira posnetek.
   CelesTrak: največ enkrat na 2 h, CSV, ob ne-200 ustavi. Launch Library 2: 15 zahtevkov na uro.
+  Izjema: podatki za kraj obiskovalca (oblaki Open-Meteo, /api/clouds) gredo prek Workerja z edge cache (celica 0,5°, 1 h).
+- Zunanje povezave: nov zavihek + rel nofollow noopener (extLinks v build.mjs, klik-handler v app.js).
 - Na /sources/ pri vsaki plasti navedi vir, licenco in ali je v živo / izračunano / posneto.
 - Časovni pas: obiskovalec vidi svoj lokalni čas in UTC; nikoli fiksnega pasu.
 - Brez oglasov in naročnin (Open-Meteo in podobni so brezplačni samo nekomercialno).
