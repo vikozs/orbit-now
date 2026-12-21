@@ -23,7 +23,18 @@ const pages = []; // { path, priority }
 const the = (b) => (b.slug === "sun" || b.slug === "moon" ? `the ${b.name}` : b.name);
 
 // "Listen": reads the page's headings and paragraphs aloud with the browser's own voice (nothing is sent anywhere)
-const LISTEN_JS = `(function(){if(!("speechSynthesis"in window))return;var m=document.querySelector("main"),h=m&&m.querySelector("h1");if(!h)return;var b=document.createElement("button");b.type="button";b.className="listen";b.textContent="🔊 Listen to this page";h.after(b);var on=false;var L=(document.documentElement.lang||"en").slice(0,2);function v(){var vs=speechSynthesis.getVoices(),re=new RegExp("^"+L+"([-_]|$)","i");return vs.find(function(x){return re.test(x.lang)&&/natural|neural|google|premium|enhanced/i.test(x.name)})||vs.find(function(x){return re.test(x.lang)})}function chk(){b.hidden=!v()}chk();speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",chk);function stop(){speechSynthesis.cancel();on=false;b.textContent="🔊 Listen to this page"}b.onclick=function(){if(on){stop();return}var parts=[].slice.call(m.querySelectorAll("h1,h2,h3,p,li,td")).filter(function(e){return!e.closest(".share,.crumbs,noscript,script")&&e!==b&&e.offsetParent!==null}).map(function(e){return e.textContent.trim()}).filter(Boolean);var vo=v();on=true;b.textContent="■ Stop reading";parts.forEach(function(t,i){var u=new SpeechSynthesisUtterance(t);u.lang=vo?vo.lang:L;if(vo)u.voice=vo;u.rate=.95;if(i===parts.length-1)u.onend=stop;speechSynthesis.speak(u)})};addEventListener("pagehide",function(){speechSynthesis.cancel()})})()`;
+const READER = (await readFile(new URL("../web/reader.js", import.meta.url), "utf8")).replace(/^\s*\/\/.*\n/gm, "").replace(/^export /m, "");
+const LISTEN_JS = `(function(){if(!("speechSynthesis"in window))return;${READER}
+var m=document.querySelector("main"),h=m&&m.querySelector("h1");if(!h)return;
+var R=makeReader((document.documentElement.lang||"en").slice(0,2)),on=false,LBL="🔊 Listen to this page";
+var b=document.createElement("button");b.type="button";b.className="listen";b.textContent=LBL;h.after(b);
+function chk(){if(!on)b.hidden=!R.available()}chk();speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",chk);
+function stop(){R.stop();on=false;b.textContent=LBL}
+b.onclick=function(){if(on){stop();return}
+var parts=[].slice.call(m.querySelectorAll("h1,h2,h3,p,li,td")).filter(function(e){return!e.closest(".share,.crumbs,noscript,script")&&e!==b&&e.offsetParent!==null}).map(function(e){return e.textContent.trim()}).filter(Boolean);
+on=true;b.textContent="■ Stop reading";
+R.speak(parts,stop,function(){on=false;b.textContent="🔇 Your browser could not read aloud. Try another browser, or add a voice for this language in your system settings."})};
+addEventListener("pagehide",function(){R.stop()})})()`;
 
 // Share buttons: plain links to each network's own share page (no scripts or trackers from them),
 // plus the phone's own share sheet and Copy link where the browser supports them.

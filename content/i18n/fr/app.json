@@ -404,5 +404,6 @@
  "WhatsApp": "WhatsApp",
  "X": "X",
  "Choose mode": "Choisir un mode",
- "Satellites unavailable: {0}": "Satellites indisponibles : {0}"
+ "Satellites unavailable: {0}": "Satellites indisponibles : {0}",
+ "🔇 Your browser could not read aloud. Try another browser, or add a voice for this language in your system settings": "🔇 Votre navigateur n'a pas pu lire à voix haute. Essayez un autre navigateur ou ajoutez une voix pour cette langue dans les réglages du système"
 }

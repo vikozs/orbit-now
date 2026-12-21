@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.11.1",
+   "date": "2026-12-21",
+   "text": "Listen to this page and guided tours with voice now read in short pieces, skip a voice that does not start (for example an online voice blocked by a network) and try the next one, and say so when no voice works instead of doing nothing."
+  },
+  {
    "version": "0.11.0",
    "date": "2026-12-21",
    "text": "Orbit Now now speaks six languages: German, French, Spanish and Italian join English and Slovenian, each under its own address (/de/, /fr/, /es/, /it/) with the language switch at the top. On phones the top bar is now two short rows, so the model has more room."
