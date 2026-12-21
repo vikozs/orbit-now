@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.11.4",
+   "date": "2026-12-21",
+   "text": "Reading aloud now uses normal speed and standard language tags, because some Android phones refused every voice at a slower speed."
+  },
+  {
    "version": "0.11.3",
    "date": "2026-12-21",
    "text": "Reading aloud waits for phones that report the end of speech too early, and pages can show a speech log with ?speechdebug in the address."

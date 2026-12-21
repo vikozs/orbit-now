@@ -46,7 +46,8 @@ export function makeReader(lang, log) {
         var vo = vs[0];
         var u = new SpeechSynthesisUtterance(parts[i]), started = false, over = false, t0 = Date.now();
         keep = u; // a reference, so the browser does not drop the utterance and its events
-        u.lang = vo ? vo.lang : (lang === "en" ? "en-GB" : lang); if (vo) u.voice = vo; u.rate = 0.95;
+        // language as a standard tag (Android lists voices as en_GB) and normal speed: some phones refuse anything else
+        u.lang = vo ? vo.lang.replace("_", "-") : (lang === "en" ? "en-GB" : lang); if (vo) u.voice = vo; u.rate = 1;
         log("speak " + (i + 1) + "/" + parts.length + " voice=" + (vo ? vo.name + " " + vo.lang + (vo.localService ? " local" : " online") : "browser default " + u.lang));
         function miss(why) {
           if (over || my !== run) return;
