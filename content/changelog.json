@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.11.3",
+   "date": "2026-12-21",
+   "text": "Reading aloud waits for phones that report the end of speech too early, and pages can show a speech log with ?speechdebug in the address."
+  },
+  {
    "version": "0.11.2",
    "date": "2026-12-21",
    "text": "Reading aloud now starts right away from your tap, prefers voices installed on your device and, if none of them works, lets the browser pick its own voice before giving up. This fixes Listen on some Android phones."

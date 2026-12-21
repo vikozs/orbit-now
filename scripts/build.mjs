@@ -26,8 +26,9 @@ const the = (b) => (b.slug === "sun" || b.slug === "moon" ? `the ${b.name}` : b.
 const READER = (await readFile(new URL("../web/reader.js", import.meta.url), "utf8")).replace(/^\s*\/\/.*\n/gm, "").replace(/^export /m, "");
 const LISTEN_JS = `(function(){if(!("speechSynthesis"in window))return;${READER}
 var m=document.querySelector("main"),h=m&&m.querySelector("h1");if(!h)return;
-var R=makeReader((document.documentElement.lang||"en").slice(0,2)),on=false,LBL="🔊 Listen to this page";
-var b=document.createElement("button");b.type="button";b.className="listen";b.textContent=LBL;h.after(b);
+var dbg=null;if(/speechdebug/.test(location.search)){dbg=document.createElement("pre");dbg.style.cssText="white-space:pre-wrap;font-size:12px;color:#9aa4ba"}
+var R=makeReader((document.documentElement.lang||"en").slice(0,2),dbg&&function(t){dbg.textContent+=t+"\\n"}),on=false,LBL="🔊 Listen to this page";
+var b=document.createElement("button");b.type="button";b.className="listen";b.textContent=LBL;h.after(b);if(dbg)b.after(dbg);
 function chk(){if(!on)b.hidden=!R.available()}chk();speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",chk);
 function stop(){R.stop();on=false;b.textContent=LBL}
 b.onclick=function(){if(on){stop();return}

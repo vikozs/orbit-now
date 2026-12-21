@@ -3,7 +3,8 @@
 // voice for the language is tried; when none works, failed() is called so the page can say so.
 // Shared by the live model (web/voice.js) and the Listen button on every page (inlined by scripts/build.mjs),
 // so it is written in plain ES5 without imports.
-export function makeReader(lang) {
+export function makeReader(lang, log) {
+  log = log || function () {};
   var S = typeof speechSynthesis !== "undefined" ? speechSynthesis : null, bad = [], run = 0, keep = null;
   var re = new RegExp("^" + lang + "([-_]|$)", "i"), nice = /natural|neural|google|premium|enhanced/i;
   // voices on the device first (they work offline and behind firewalls), then the nicer online ones;
@@ -35,6 +36,7 @@ export function makeReader(lang) {
     speak: function (texts, done, failed) {
       var my = ++run, parts = chunks([].concat(texts)), i = 0;
       if (!S) { if (failed) failed(); return; }
+      log(navigator.userAgent + " | voices for " + lang + ": " + S.getVoices().filter(function (v) { return re.test(v.lang); }).length + " of " + S.getVoices().length);
       if (S.speaking || S.pending) S.cancel();
       function next() {
         if (my !== run) return;
@@ -45,18 +47,32 @@ export function makeReader(lang) {
         var u = new SpeechSynthesisUtterance(parts[i]), started = false, over = false, t0 = Date.now();
         keep = u; // a reference, so the browser does not drop the utterance and its events
         u.lang = vo ? vo.lang : (lang === "en" ? "en-GB" : lang); if (vo) u.voice = vo; u.rate = 0.95;
-        function miss() {
+        log("speak " + (i + 1) + "/" + parts.length + " voice=" + (vo ? vo.name + " " + vo.lang + (vo.localService ? " local" : " online") : "browser default " + u.lang));
+        function miss(why) {
           if (over || my !== run) return;
+          log("failed: " + why);
           over = true; clearTimeout(tm); S.cancel();
           bad.push(vo ? vo.voiceURI + "|" + vo.name : "default");
           setTimeout(next, 120);
         }
         function ok() { if (over || my !== run) return; over = true; clearTimeout(tm); i++; next(); }
-        var tm = setTimeout(function () { if (!started && !S.speaking) miss(); }, 6000);
-        u.onstart = function () { started = true; clearTimeout(tm); };
-        // ending at once without starting means the voice did not speak
-        u.onend = function () { if (started || Date.now() - t0 > 400) ok(); else miss(); };
-        u.onerror = function (e) { if (e.error === "interrupted" || e.error === "canceled") return; if (started) ok(); else miss(); };
+        var tm = setTimeout(function () { if (!started && !S.speaking) miss("no start after 6 s"); }, 6000);
+        u.onstart = function () { started = true; clearTimeout(tm); log("start after " + (Date.now() - t0) + " ms"); };
+        // ending at once without starting usually means the voice did not speak; but some phones report the end early
+        // while they are still speaking, so look again: if the browser still speaks, wait until it is quiet
+        u.onend = function () {
+          log("end after " + (Date.now() - t0) + " ms, started=" + started + ", speaking=" + S.speaking);
+          if (started || Date.now() - t0 > 400) { ok(); return; }
+          setTimeout(function () {
+            if (!S.speaking && !S.pending) { miss("ended at once"); return; }
+            log("still speaking, waiting");
+            var w = setInterval(function () { if (my !== run || over) { clearInterval(w); return; } if (!S.speaking && !S.pending) { clearInterval(w); ok(); } }, 300);
+          }, 300);
+        };
+        u.onerror = function (e) {
+          log("error " + e.error + " after " + (Date.now() - t0) + " ms");
+          if (e.error === "interrupted" || e.error === "canceled") return; if (started) ok(); else miss("error " + e.error);
+        };
         S.speak(u);
       }
       next(); // at once, inside the click: some browsers only start speaking from a tap
