@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.11.2",
+   "date": "2026-12-21",
+   "text": "Reading aloud now starts right away from your tap, prefers voices installed on your device and, if none of them works, lets the browser pick its own voice before giving up. This fixes Listen on some Android phones."
+  },
+  {
    "version": "0.11.1",
    "date": "2026-12-21",
    "text": "Listen to this page and guided tours with voice now read in short pieces, skip a voice that does not start (for example an online voice blocked by a network) and try the next one, and say so when no voice works instead of doing nothing."

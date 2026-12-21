@@ -6,10 +6,14 @@
 export function makeReader(lang) {
   var S = typeof speechSynthesis !== "undefined" ? speechSynthesis : null, bad = [], run = 0, keep = null;
   var re = new RegExp("^" + lang + "([-_]|$)", "i"), nice = /natural|neural|google|premium|enhanced/i;
-  function score(v) { return (nice.test(v.name) ? 4 : 0) + (/^en[-_](GB|US)/i.test(v.lang) ? 2 : 0) + (v.localService ? 1 : 0); }
+  // voices on the device first (they work offline and behind firewalls), then the nicer online ones;
+  // last of all no chosen voice, only the language, which leaves the choice to the browser (needed on some phones)
+  function score(v) { return (v.localService ? 4 : 0) + (nice.test(v.name) ? 2 : 0) + (/^en[-_](GB|US)/i.test(v.lang) ? 1 : 0); }
   function voices() {
     var vs = S ? S.getVoices().filter(function (v) { return re.test(v.lang) && bad.indexOf(v.voiceURI + "|" + v.name) < 0; }) : [];
-    return vs.sort(function (a, b) { return score(b) - score(a); });
+    vs.sort(function (a, b) { return score(b) - score(a); });
+    if (bad.indexOf("default") < 0) vs.push(null);
+    return vs;
   }
   // short pieces: some browsers stop a single utterance after about 15 seconds
   function chunks(texts) {
@@ -26,20 +30,21 @@ export function makeReader(lang) {
   }
   return {
     // English can use the default voice before the list of voices has arrived
-    available: function () { return !!S && (voices().length > 0 || (lang === "en" && !bad.length && !S.getVoices().length)); },
+    available: function () { return !!S && (S.getVoices().some(function (v) { return re.test(v.lang); }) || (lang === "en" && !S.getVoices().length)); },
     stop: function () { run++; if (S) S.cancel(); },
     speak: function (texts, done, failed) {
       var my = ++run, parts = chunks([].concat(texts)), i = 0;
       if (!S) { if (failed) failed(); return; }
-      S.cancel();
+      if (S.speaking || S.pending) S.cancel();
       function next() {
         if (my !== run) return;
         if (i >= parts.length) { if (done) done(); return; }
-        var vo = voices()[0] || null;
-        if (!vo && (bad.length || lang !== "en")) { run++; if (failed) failed(); return; }
+        var vs = voices();
+        if (!vs.length) { run++; if (failed) failed(); return; }
+        var vo = vs[0];
         var u = new SpeechSynthesisUtterance(parts[i]), started = false, over = false, t0 = Date.now();
         keep = u; // a reference, so the browser does not drop the utterance and its events
-        u.lang = vo ? vo.lang : "en-GB"; if (vo) u.voice = vo; u.rate = 0.95;
+        u.lang = vo ? vo.lang : (lang === "en" ? "en-GB" : lang); if (vo) u.voice = vo; u.rate = 0.95;
         function miss() {
           if (over || my !== run) return;
           over = true; clearTimeout(tm); S.cancel();
@@ -54,7 +59,7 @@ export function makeReader(lang) {
         u.onerror = function (e) { if (e.error === "interrupted" || e.error === "canceled") return; if (started) ok(); else miss(); };
         S.speak(u);
       }
-      setTimeout(next, 60);
+      next(); // at once, inside the click: some browsers only start speaking from a tap
     },
   };
 }
