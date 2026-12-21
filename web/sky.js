@@ -1,5 +1,6 @@
 // Sky tonight: a map of the sky above the visitor (stars, constellations, planets, Moon), the cloud forecast,
 // rise and set times and upcoming sky events. Everything except the clouds is computed in the browser.
+import { LOCALE, t as tx, tf } from "./i18n.js";
 import * as A from "astronomy-engine";
 import { skyEvents } from "./events.js";
 import STARS from "../content/stars.json";
@@ -13,8 +14,8 @@ const PCOL = { Sun: "#ffd75e", Moon: "#f2f2f2", Mercury: "#b5a99a", Venus: "#f3e
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const POINTS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
 export const compass = (az) => POINTS[Math.round((((az % 360) + 360) % 360) / 45) % 8];
-const hm = (d) => d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-const dayHm = (d, ref) => (Math.abs(d - ref) > 20 * 3600e3 || d.getDate() !== ref.getDate() ? d.toLocaleDateString(undefined, { weekday: "short" }) + " " : "") + hm(d);
+const hm = (d) => d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
+const dayHm = (d, ref) => (Math.abs(d - ref) > 20 * 3600e3 || d.getDate() !== ref.getDate() ? d.toLocaleDateString(LOCALE, { weekday: "short" }) + " " : "") + hm(d);
 
 export const SKY_TEXT = {
   curious: "This is the sky above you. The middle of the circle is straight up, the edge is the horizon. Hold the map over your head with north pointing north. Tap a dot to see what it is.",
@@ -138,7 +139,7 @@ export function createSky() {
       const [alt, az] = toAltAz(m, ...raDecVec(cn.p[0], cn.p[1]));
       if (alt < 3) continue;
       const [x, y] = P(alt, az);
-      g.fillText(cn.n.toUpperCase(), x, y);
+      g.fillText(tx(cn.n).toUpperCase(), x, y);
     }
     // named stars
     for (const [ra, de, name, mag] of data.named) {
@@ -146,7 +147,7 @@ export function createSky() {
       if (alt < 0) continue;
       const [x, y] = P(alt, az);
       targets.push({ x, y, name, kind: "star", alt, az, mag });
-      if (mode !== "curious" && mag < (mode === "fan" ? 2.6 : 1.5)) { g.fillStyle = "rgba(230,236,250,0.8)"; g.textAlign = "left"; g.fillText(name, x + 5, y - 4); }
+      if (mode !== "curious" && mag < (mode === "fan" ? 2.6 : 1.5)) { g.fillStyle = "rgba(230,236,250,0.8)"; g.textAlign = "left"; g.fillText(tx(name), x + 5, y - 4); }
     }
     // Sun, Moon, planets
     g.textAlign = "left"; g.font = "bold 12px system-ui, sans-serif";
@@ -171,7 +172,7 @@ export function createSky() {
       g.fillStyle = "#fff";
       const right = x > c + R * 0.5;
       g.textAlign = right ? "right" : "left";
-      g.fillText(b.name, right ? x - r - 4 : x + r + 4, y + 4);
+      g.fillText(tx(b.name), right ? x - r - 4 : x + r + 4, y + 4);
       targets.push({ x, y, name: b.name, kind: "body", alt: b.alt, az: b.az, mag: b.mag, ra: b.ra, dec: b.dec, big: true });
     }
     g.restore();
@@ -179,7 +180,7 @@ export function createSky() {
     g.strokeStyle = "#7fb2ff"; g.lineWidth = 1.5;
     g.beginPath(); g.arc(c, c, R, 0, 2 * Math.PI); g.stroke();
     g.fillStyle = "#e8ecf5"; g.font = "bold 13px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-    for (const [t, az] of [["N", 0], ["E", 90], ["S", 180], ["W", 270]]) g.fillText(t, c - (R + 11) * Math.sin(az * D), c - (R + 11) * Math.cos(az * D));
+    for (const [l, az] of [["N", 0], ["E", 90], ["S", 180], ["W", 270]]) g.fillText(tx(l === "N" ? "north" : l === "E" ? "east" : l === "S" ? "south" : "west")[0].toUpperCase(), c - (R + 11) * Math.sin(az * D), c - (R + 11) * Math.cos(az * D));
     g.textBaseline = "alphabetic";
     return { targets, sun };
   }
@@ -253,13 +254,13 @@ export function createSky() {
     const f = (d) => (d ? dayHm(d, date) : "–");
     const moon = `${moonName(n.phase)}, ${Math.round(n.frac * 100)}% lit`;
     if (mode === "curious") {
-      return `<p>Sunset ${f(n.sunset)}, properly dark from ${f(n.dark)}. The Moon: ${esc(moon)}${n.frac > 0.7 ? ", bright enough to hide faint stars" : ""}.</p>`;
+      return `<p>${esc(tf(n.frac > 0.7 ? "Sunset {0}, properly dark from {1}. The Moon: {2}, bright enough to hide faint stars" : "Sunset {0}, properly dark from {1}. The Moon: {2}", f(n.sunset), f(n.dark), tx(moon)))}.</p>`;
     }
     return `<table class="facts"><tbody>
 <tr><th>Sunset</th><td>${f(n.sunset)}</td></tr>
-<tr><th>${mode === "fan" ? "Astronomical darkness" : "Fully dark"}</th><td>${n.dark ? `${f(n.dark)} to ${f(n.dawn)}` : "not tonight (the Sun stays too close below the horizon)"}</td></tr>
+<tr><th>${mode === "fan" ? "Astronomical darkness" : "Fully dark"}</th><td>${n.dark ? tf("{0} to {1}", f(n.dark), f(n.dawn)) : "not tonight (the Sun stays too close below the horizon)"}</td></tr>
 <tr><th>Sunrise</th><td>${f(n.sunrise)}</td></tr>
-<tr><th>Moon</th><td>${esc(moon)}${mode === "fan" ? ` (elongation ${n.phase.toFixed(0)}°)` : ""}; rises ${f(n.moonrise)}, sets ${f(n.moonset)}</td></tr>
+<tr><th>Moon</th><td>${esc(tx(moon))}${mode === "fan" ? ` (${tx("elongation")} ${n.phase.toFixed(0)}°)` : ""}; ${tf("rises {0}, sets {1}", f(n.moonrise), f(n.moonset))}</td></tr>
 </tbody></table>${mode === "learn" ? "<p class=\"small\">Darkness starts when the Sun is 18° below the horizon. Before that, sunlight scattered in the air still brightens the sky.</p>" : ""}`;
   }
 
@@ -278,7 +279,7 @@ export function createSky() {
   function eventsHtml(date, mode) {
     const ev = skyEvents(date, 45).slice(0, mode === "curious" ? 5 : 10);
     if (!ev.length) return "";
-    return `<ul class="events">${ev.map((e) => `<li><time datetime="${e.at.toISOString()}">${e.at.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}${e.kind === "meteors" || e.kind === "season" ? "" : ", " + hm(e.at)}</time> <b>${esc(e.title)}</b><br><span>${esc(e.text[mode])}</span></li>`).join("")}</ul>
+    return `<ul class="events">${ev.map((e) => `<li><time datetime="${e.at.toISOString()}">${e.at.toLocaleDateString(LOCALE, { weekday: "short", month: "short", day: "numeric" })}${e.kind === "meteors" || e.kind === "season" ? "" : ", " + hm(e.at)}</time> <b>${esc(e.title)}</b><br><span>${esc(e.text[mode])}</span></li>`).join("")}</ul>
 <p class="small"><a href="/events/">All sky events this year</a></p>`;
   }
 
@@ -310,8 +311,8 @@ export function createSky() {
         q(".loc").textContent = "We could not tell where you are. Use your exact location to see your sky.";
         return;
       }
-      q(".loc").textContent = `For ${loc.label} (${loc.lat.toFixed(2)}°, ${loc.lon.toFixed(2)}°)${loc.approx ? ", approximate" : ""}. Times in your time zone.`;
-      q(".skytime").textContent = date.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      q(".loc").textContent = tf(loc.approx ? "For {0} ({1}°, {2}°), approximate. Times in your time zone" : "For {0} ({1}°, {2}°). Times in your time zone", loc.label, loc.lat.toFixed(2), loc.lon.toFixed(2)) + ".";
+      q(".skytime").textContent = date.toLocaleString(LOCALE, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
       const r = draw(canvas, loc, date, mode());
       targets = r.targets;
       q(".skypick").textContent = r.sun.alt > -6 ? "The Sun is up or the sky is still bright, so most stars are hidden. The map shows them anyway, faintly." : "Tap a bright dot to see what it is.";

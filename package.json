@@ -1,6 +1,6 @@
 {
   "name": "orbit-now",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "description": "Orbit Now: a live 3D model of the Solar System, computed for this moment",
@@ -20,6 +20,7 @@
   "devDependencies": {
     "d3-celestial": "^0.7.35",
     "esbuild": "^0.24.0",
+    "node-html-parser": "^7.1.0",
     "wrangler": "^4.0.0"
   }
 }

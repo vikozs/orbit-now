@@ -203,3 +203,8 @@ section[id] { scroll-margin-top: 70px; }
 .tourcard .tv button { font-size: 13px; padding: 4px 10px; }
 .tourcard .tv button[aria-pressed="true"] { border-color: var(--accent); background: rgba(127,178,255,.15); }
 .listen { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--ink); cursor: pointer; margin: 4px 0 12px; }
+
+/* 0.10: language switch at the end of the top bar */
+.top nav.langs { order: 3; margin-left: auto; gap: 4px; flex-wrap: nowrap; }
+.top nav.langs a { font-size: 13px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 6px; }
+.top nav.langs a[aria-current] { color: var(--ink); border-color: var(--accent); }

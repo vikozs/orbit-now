@@ -23,7 +23,8 @@ const paths = new Set(html.map((f) => "/" + relative(OUT, f).replace(/index\.htm
 for (const f of html) {
   const t = await readFile(f, "utf8"), r = relative(OUT, f), p = "/" + r.replace(/index\.html$/, "");
   for (const [re, what] of [
-    [/<html lang="en">/, "lang=en"], [/<title>[^<]{5,}<\/title>/, "title"],
+    [p.startsWith("/sl/") ? /<html lang="sl">/ : /<html lang="en">/, "html lang"],
+    [/hreflang="x-default"/, "hreflang alternates"], [/<title>[^<]{5,}<\/title>/, "title"],
     [/<meta name="description" content="[^"]{40,}"/, "description (40+ chars)"],
     [/<link rel="canonical" href="https:\/\/[^"]+"/, "canonical"],
     [/application\/ld\+json/, "schema.org JSON-LD"], [/<h1>/, "h1"],
@@ -33,6 +34,11 @@ for (const f of html) {
     const h = m[1];
     if (/\.(css|svg|js|xml|txt|png|ico|webmanifest|json)$/.test(h)) { if (!files.includes(join(OUT, h))) err(`${r}: missing file ${h}`); continue; }
     if (!paths.has(h)) err(`${r}: broken link ${h}`);
+  }
+  // a page in another language links to pages in its own language (or to the language switch)
+  if (p.startsWith("/sl/")) for (const m of t.matchAll(/<a [^>]*href="(\/[^"?#]*)"[^>]*>/g)) {
+    if (/\.[a-z]{2,12}$/.test(m[1]) || /hreflang="en"/.test(m[0])) continue;
+    if (!m[1].startsWith("/sl/")) err(`${r}: link to English page ${m[1]}`);
   }
   const ld = t.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   if (ld) { try { JSON.parse(ld[1]); } catch { err(`${r}: invalid JSON-LD`); } }

@@ -6,6 +6,7 @@ import { build as esbuild } from "esbuild";
 import { skyData } from "./sky-data.mjs";
 import { landData } from "./land-data.mjs";
 import { skyEvents } from "../web/events.js";
+import { translateSite } from "./i18n.mjs";
 
 const SITE = (process.env.SITE_URL || "https://orbitnow.space").replace(/\/$/, "");
 const OUT = "dist";
@@ -22,7 +23,7 @@ const pages = []; // { path, priority }
 const the = (b) => (b.slug === "sun" || b.slug === "moon" ? `the ${b.name}` : b.name);
 
 // "Listen": reads the page's headings and paragraphs aloud with the browser's own voice (nothing is sent anywhere)
-const LISTEN_JS = `(function(){if(!("speechSynthesis"in window))return;var m=document.querySelector("main"),h=m&&m.querySelector("h1");if(!h)return;var b=document.createElement("button");b.type="button";b.className="listen";b.textContent="🔊 Listen to this page";h.after(b);var on=false;function v(){var vs=speechSynthesis.getVoices();return vs.find(function(x){return/^en(-|_)(GB|US)/i.test(x.lang)&&/natural|neural|google|premium|enhanced/i.test(x.name)})||vs.find(function(x){return/^en/i.test(x.lang)})}function stop(){speechSynthesis.cancel();on=false;b.textContent="🔊 Listen to this page"}b.onclick=function(){if(on){stop();return}var parts=[].slice.call(m.querySelectorAll("h1,h2,h3,p,li,td")).filter(function(e){return!e.closest(".share,.crumbs,noscript,script")&&e!==b&&e.offsetParent!==null}).map(function(e){return e.textContent.trim()}).filter(Boolean);var vo=v();on=true;b.textContent="■ Stop reading";parts.forEach(function(t,i){var u=new SpeechSynthesisUtterance(t);u.lang=vo?vo.lang:"en-GB";if(vo)u.voice=vo;u.rate=.95;if(i===parts.length-1)u.onend=stop;speechSynthesis.speak(u)})};addEventListener("pagehide",function(){speechSynthesis.cancel()})})()`;
+const LISTEN_JS = `(function(){if(!("speechSynthesis"in window))return;var m=document.querySelector("main"),h=m&&m.querySelector("h1");if(!h)return;var b=document.createElement("button");b.type="button";b.className="listen";b.textContent="🔊 Listen to this page";h.after(b);var on=false;var L=(document.documentElement.lang||"en").slice(0,2);function v(){var vs=speechSynthesis.getVoices(),re=new RegExp("^"+L+"([-_]|$)","i");return vs.find(function(x){return re.test(x.lang)&&/natural|neural|google|premium|enhanced/i.test(x.name)})||vs.find(function(x){return re.test(x.lang)})}function chk(){b.hidden=!v()}chk();speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",chk);function stop(){speechSynthesis.cancel();on=false;b.textContent="🔊 Listen to this page"}b.onclick=function(){if(on){stop();return}var parts=[].slice.call(m.querySelectorAll("h1,h2,h3,p,li,td")).filter(function(e){return!e.closest(".share,.crumbs,noscript,script")&&e!==b&&e.offsetParent!==null}).map(function(e){return e.textContent.trim()}).filter(Boolean);var vo=v();on=true;b.textContent="■ Stop reading";parts.forEach(function(t,i){var u=new SpeechSynthesisUtterance(t);u.lang=vo?vo.lang:L;if(vo)u.voice=vo;u.rate=.95;if(i===parts.length-1)u.onend=stop;speechSynthesis.speak(u)})};addEventListener("pagehide",function(){speechSynthesis.cancel()})})()`;
 
 // Share buttons: plain links to each network's own share page (no scripts or trackers from them),
 // plus the phone's own share sheet and Copy link where the browser supports them.
@@ -40,7 +41,7 @@ export function shareLinks(url, title) {
 }
 function shareRow(url, title) {
   return `<aside class="share" aria-label="Share this page" data-url="${esc(url)}" data-title="${esc(title)}"><span>Share:</span>
-<button type="button" class="sh-native" hidden>Share…</button>${shareLinks(url, title).map(([n, h]) => `<a href="${esc(h)}">${n}</a>`).join("")}<a href="mailto:?subject=${encodeURIComponent(title)}&amp;body=${encodeURIComponent(url)}">Email</a><button type="button" class="sh-copy" hidden>Copy link</button></aside>`;
+<button type="button" class="sh-native" hidden>Share…</button>${shareLinks(url, title).map(([n, h]) => `<a href="${esc(h)}" translate="no">${n}</a>`).join("")}<a href="mailto:?subject=${encodeURIComponent(title)}&amp;body=${encodeURIComponent(url)}">Email</a><button type="button" class="sh-copy" hidden>Copy link</button></aside>`;
 }
 
 function page({ path, title, description, body, ld, app = false, priority = 0.6, share = true }) {
@@ -72,7 +73,8 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6,
 </head>
 <body class="${app ? "app" : "doc"}">
 <header class="top">
-  <a class="brand" href="/">Orbit <b>Now</b></a>
+  <a class="brand" href="/" translate="no">Orbit <b>Now</b></a>
+  <!--langs-->
   <nav>
     <a href="/">Live model</a>
     <a href="/solar-system/">Solar System</a>
@@ -125,8 +127,8 @@ await mkdir(OUT, { recursive: true });
 await cp("web/static", OUT, { recursive: true });
 await cp("web/style.css", join(OUT, "style.css"));
 await esbuild({
-  entryPoints: ["web/app.js"], bundle: true, minify: true, format: "esm", target: "es2020",
-  outfile: join(OUT, "app.js"), define: { __VERSION__: JSON.stringify(V) }, legalComments: "none",
+  entryPoints: ["web/app.js", "web/i18n-rt.js"], bundle: true, minify: true, format: "esm", target: "es2022",
+  outdir: OUT, define: { __VERSION__: JSON.stringify(V) }, legalComments: "none",
 });
 
 // Home: the 3D app, with real text for search engines and screen readers below it.
@@ -196,6 +198,7 @@ const SOURCES = [
   ["Positions of the Sun, Moon, planets and Pluto", "Astronomy Engine by Don Cross", "https://github.com/cosinekitty/astronomy", "MIT licence", "Computed in your browser for the current moment (accuracy about 1 arcminute)"],
   ["Physical data (size, orbit, day length, moons)", "NASA Planetary Fact Sheet", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/", "Public domain (U.S. Government work)", "Recorded at build time"],
   ["Descriptions", "Orbit Now, written for this site", "/about/", "Original text", "Written by hand"],
+  ["Translations (Slovenian)", "Orbit Now, translated for this site", "/about/", "Original text", "Written by hand; the browser's own voice reads pages aloud in the page's language"],
   ["Satellites (orbital elements of all active satellites)", "CelesTrak GP data", "https://celestrak.org/", "Free to use; credit CelesTrak", "Live: read by our server at most every 2 hours, positions computed in your browser"],
   ["Satellite positions and station passes", "satellite.js (SGP4)", "https://github.com/shashwatak/satellite-js", "MIT licence", "Computed in your browser"],
   ["Your approximate location (for passes)", "Cloudflare, from your connection", "https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties", "Not stored", "Live, city level; or your device's location if you allow it"],
@@ -457,7 +460,7 @@ ${STARS.map(([n, d, k, t]) => `<tr><td>${esc(n)}</td><td>${d} light years</td><t
 <p>A light year is how far light travels in one year: about 9.46 trillion kilometres. Light from the Sun reaches Earth in about 8 minutes and Voyager 1 in under a day, but it needs 4.24 years to get to Proxima Centauri.</p>
 <h2>How we find planets around other stars</h2>
 <p>Most exoplanets are too faint to see directly. We find them because they dim their star a tiny bit when they pass in front of it, or because they make their star wobble. The count above comes from the NASA Exoplanet Archive and is updated daily.</p>
-<script>fetch("/api/exoplanets").then(function(r){return r.json()}).then(function(j){var n=j&&j[0]&&j[0].n;if(n)document.querySelector("#exo b").textContent=Number(n).toLocaleString("en-US")}).catch(function(){document.querySelector("#exo b").textContent="more than 6,000"})</script></main>`,
+<script>fetch("/api/exoplanets").then(function(r){return r.json()}).then(function(j){var n=j&&j[0]&&j[0].n;if(n)document.querySelector("#exo b").textContent=Number(n).toLocaleString(document.documentElement.lang)}).catch(function(){document.querySelector("#exo b").textContent="more than 6,000"})</script></main>`,
   }));
 }
 
@@ -568,8 +571,8 @@ ${scaleRows(220).map(([n, d, a]) => `<tr><td>${n}</td><td>${d}</td><td>${a}</td>
 <p>In the <a href="/">live model</a>, switch <b>Distances</b> to <i>true ratios</i> to see the orbits with real proportions (the worlds themselves stay enlarged).</p>
 <script>
 var P=${JSON.stringify(planets.map((b) => [b.name, b.radius_km * 2, b.a_au]))},S=${SUN_D},A=${AU};
-function mm(x){return x<10?(Math.round(x*10)/10).toLocaleString("en-US")+" mm":x<1000?(Math.round(x)/10).toLocaleString("en-US")+" cm":(Math.round(x/10)/100).toLocaleString("en-US")+" m"}
-function mt(x){return x<1000?Math.round(x).toLocaleString("en-US")+" m":(Math.round(x/100)/10).toLocaleString("en-US")+" km"}
+function mm(x){return x<10?(Math.round(x*10)/10).toLocaleString(document.documentElement.lang)+" mm":x<1000?(Math.round(x)/10).toLocaleString(document.documentElement.lang)+" cm":(Math.round(x/10)/100).toLocaleString(document.documentElement.lang)+" m"}
+function mt(x){return x<1000?Math.round(x).toLocaleString(document.documentElement.lang)+" m":(Math.round(x/100)/10).toLocaleString(document.documentElement.lang)+" km"}
 document.getElementById("sun").onchange=function(){var s=Number(this.value),k=s/S,tb=document.getElementById("rows");tb.textContent="";P.forEach(function(p){var tr=document.createElement("tr");[p[0],mm(p[1]*k),mt(p[2]*A*k/1000)].forEach(function(t){var td=document.createElement("td");td.textContent=t;tr.appendChild(td)});tb.appendChild(tr)});document.getElementById("star").textContent="On this scale the nearest star, Proxima Centauri, would be about "+mt(4.24*9.4607e12*k/1000)+" away."};
 </script></main>`,
   }));
@@ -726,4 +729,5 @@ self.addEventListener("fetch", (e) => {
 `);
 await writeFile(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 await writeFile(join(OUT, "llms.txt"), `# Orbit Now\n\n> A free live 3D model of the Solar System. Positions of the Sun, planets, Pluto and the Moon are computed in the browser for the current moment.\n\n## Pages\n${pages.map((p) => `- ${SITE}${p.path}`).join("\n")}\n`);
-console.log(`built ${pages.length} pages, version ${V}`);
+const total = await translateSite({ OUT, SITE, V, shareRow });
+console.log(`built ${pages.length} pages in English, ${total} in all languages, version ${V}`);

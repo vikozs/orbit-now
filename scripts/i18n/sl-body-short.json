@@ -1,0 +1,13 @@
+{
+ "sun": ["The star at the centre of the Solar System. It holds {0}% of all the mass in it", "Zvezda v središču Osončja. V njej je {0} % vse mase Osončja"],
+ "mercury": ["The smallest planet and the closest to the Sun. A year there lasts {0} days", "Najmanjši planet in Soncu najbližji. Leto tam traja {0} dni"],
+ "venus": ["The brightest planet in our sky and the hottest, hidden under thick clouds", "Najsvetlejši planet na našem nebu in najbolj vroč, skrit pod gostimi oblaki"],
+ "earth": ["Our home, the only place known to have life", "Naš dom, edini kraj, za katerega vemo, da na njem je življenje"],
+ "moon": ["Earth's only natural satellite. The same side always faces us", "Edini naravni satelit Zemlje. Proti nam je vedno obrnjena ista stran"],
+ "mars": ["The red planet, with the largest volcano in the Solar System", "Rdeči planet z največjim ognjenikom v Osončju"],
+ "jupiter": ["The largest planet, a giant ball of gas with a storm bigger than Earth", "Največji planet, orjaška krogla plina z neurjem, večjim od Zemlje"],
+ "saturn": ["The ringed planet. Its rings are made of ice and rock", "Planet z obroči. Obroči so iz ledu in kamnin"],
+ "uranus": ["An ice giant that rolls around the Sun on its side", "Ledeni orjak, ki se okoli Sonca kotali po boku"],
+ "neptune": ["The farthest planet, with the fastest winds in the Solar System", "Najbolj oddaljen planet, z najhitrejšimi vetrovi v Osončju"],
+ "pluto": ["A dwarf planet in the Kuiper Belt, with a heart-shaped glacier", "Pritlikavi planet v Kuiperjevem pasu z ledenikom v obliki srca"]
+}

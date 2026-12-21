@@ -1,5 +1,6 @@
 // Orbit Now: live 3D model of the Solar System. Positions are computed in the browser with
 // Astronomy Engine (MIT) for the displayed moment; nothing is fetched from external sources.
+import { LOCALE, t as tx, tf, tw, translateDom } from "./i18n.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as A from "astronomy-engine";
@@ -12,6 +13,9 @@ import { createBeyond } from "./beyond.js";
 import { createTours, TOUR_TEXT } from "./tours.js";
 import { worldTexture, moonTexture, ringTexture, SPIN_H, LOCAL_TO_ECEF } from "./worlds.js";
 import { earthFrame } from "./sats.js";
+
+// other languages: everything the app writes into the page is translated as it appears (web/i18n.js)
+translateDom();
 
 const AU_KM = 149597870.7;
 const BODY = { sun: A.Body.Sun, mercury: A.Body.Mercury, venus: A.Body.Venus, earth: A.Body.Earth, moon: A.Body.Moon, mars: A.Body.Mars, jupiter: A.Body.Jupiter, saturn: A.Body.Saturn, uranus: A.Body.Uranus, neptune: A.Body.Neptune, pluto: A.Body.Pluto };
@@ -191,13 +195,13 @@ stage.appendChild(ui);
 const $ = (id) => document.getElementById(id);
 
 function fmtLocal(d) {
-  return d.toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleString(LOCALE, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 function fmtUtc(d) {
   return d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
 }
 function updateTimeUi() {
-  $("t-local").textContent = fmtLocal(simTime) + (live ? " · live" : "");
+  $("t-local").textContent = fmtLocal(simTime) + (live ? " · " + tx("live") : "");
   $("t-utc").textContent = `${fmtUtc(simTime)} · your time zone: ${Intl.DateTimeFormat().resolvedOptions().timeZone || "local"}`;
   $("t-speed").textContent = SPEED_LABEL[SPEEDS[speedIdx]];
   $("t-pause").textContent = SPEEDS[speedIdx] === 0 ? "▶ Play" : "❚❚";
@@ -243,7 +247,7 @@ dlg.addEventListener("close", () => {
   if (selected) renderPanel();
 });
 $("mode-btn").addEventListener("click", () => dlg.showModal());
-$("mode-btn").textContent = mode ? `${MODES[mode].icon} ${MODES[mode].label}` : "Choose mode";
+$("mode-btn").textContent = mode ? `${MODES[mode].icon} ${MODES[mode].label}` : tx("Choose mode");
 
 // ---- Selection and info panel ----
 let selected = null;
@@ -258,7 +262,7 @@ function select(slug) {
   renderPanel();
   $("panel").hidden = false;
 }
-const n0 = (x, d = 0) => x.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const n0 = (x, d = 0) => x.toLocaleString(LOCALE, { maximumFractionDigits: d, minimumFractionDigits: d });
 const kmWords = (km) => (km >= 1e9 ? `${n0(km / 1e9, 2)} billion km` : km >= 1e6 ? `${n0(km / 1e6, 1)} million km` : `${n0(km)} km`);
 function lightTime(km) {
   const s = km / 299792.458;
@@ -430,7 +434,7 @@ function renderPasses(id, loc) {
   if (!s) list.textContent = "Satellite data is not available right now.";
   else if (!loc) list.textContent = "We could not tell where you are. Use your exact location.";
   else {
-    f.querySelector(".loc").textContent = `For ${loc.label} (${loc.lat.toFixed(2)}°, ${loc.lon.toFixed(2)}°)${loc.approx ? ", approximate" : ""}. Times in your time zone.`;
+    f.querySelector(".loc").textContent = tf(loc.approx ? "For {0} ({1}°, {2}°), approximate. Times in your time zone" : "For {0} ({1}°, {2}°). Times in your time zone", loc.label, loc.lat.toFixed(2), loc.lon.toFixed(2)) + ".";
     const ps = passes(s, loc.lat, loc.lon, new Date(), 72);
     const vis = ps.filter((x) => x.visible);
     const show = mode === "fan" ? ps : vis;
@@ -442,8 +446,8 @@ function renderPasses(id, loc) {
       const tb = document.createElement("tbody");
       for (const x of show.slice(0, 8)) {
         const tr = document.createElement("tr");
-        const when = x.start.toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
-        tr.innerHTML = `<td>${when}<br><small>${x.minutes} min</small></td><td>from ${x.startDir} to ${x.endDir}</td><td>${n0(x.maxEl)}° ${x.maxEl > 60 ? "(almost overhead)" : ""}</td>${mode === "fan" ? `<td>${x.visible ? "yes" : "no"}</td>` : ""}`;
+        const when = x.start.toLocaleString(LOCALE, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+        tr.innerHTML = `<td>${when}<br><small>${x.minutes} min</small></td><td>${tf("from {0} to {1}", tw(x.startDir), tw(x.endDir))}</td><td>${n0(x.maxEl)}° ${x.maxEl > 60 ? "(almost overhead)" : ""}</td>${mode === "fan" ? `<td>${x.visible ? "yes" : "no"}</td>` : ""}`;
         tb.appendChild(tr);
       }
       t.appendChild(tb);

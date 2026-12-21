@@ -1,5 +1,10 @@
 # Orbit Now – pravila
-- Vid piše slovensko; stran je samo v angleščini (globalna, brez /en/ in brez hreflang SL).
+- Vid piše slovensko. Stran je globalna: angleščina je izvorni jezik v korenu (/), drugi jeziki pod /<jezik>/ (zdaj /sl/; Vid 20. 12.).
+  Besedila se pišejo v angleščini, prevodi so v content/i18n/<jezik>/*.json (ključ = angleško besedilo, številke kot {0}).
+  Strani prevede scripts/i18n.mjs ob gradnji, živi model pa web/i18n.js v brskalniku (translateDom, t, tf, tw).
+  Vsako novo besedilo dobi prevod: `npm run build` izpiše, koliko besedil manjka (/tmp/i18n-miss-<jezik>.json), cilj je 0;
+  manjkajoča besedila v modelu so v brskalniku v `__i18nMiss`. Strani iz predlog (dogodki, zvezde, planeti) ustvari
+  scripts/i18n/sl-templates.py (skloni imen). Stavki z vstavljenimi besedami ali datumi gredo prek tf("... {0} ...").
 - Za vse tri skupine: splošna javnost, šole in otroci, ljubitelji astronomije. Ob prvem obisku obiskovalec izbere,
   kaj ga zanima (web/app.js, MODES); izbira nastavi plasti in raven razlag. Vsaka nova plast mora imeti besedilo za vse tri.
 - Izvirno delo: ne kopiraj imen, besedil ali dizajna drugih strani (Eyes on the Solar System, Stellarium Web, Heavens-Above ...).

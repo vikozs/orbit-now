@@ -1,5 +1,6 @@
 // "Space today": next launches, people in space, close asteroids, fireballs and news.
 // Everything comes from our Worker's snapshots; texts from these sources are escaped before use.
+import { LOCALE } from "./i18n.js";
 import * as THREE from "three";
 import { earthFrame } from "./sats.js";
 
@@ -7,8 +8,8 @@ const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Er
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const safeUrl = (u) => (typeof u === "string" && /^https:\/\//.test(u) ? esc(u) : null);
 const LD_KM = 384400, AU_KM = 149597870.7;
-const n0 = (x, d = 0) => Number(x).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
-const when = (d) => new Date(d).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const n0 = (x, d = 0) => Number(x).toLocaleString(LOCALE, { maximumFractionDigits: d, minimumFractionDigits: d });
+const when = (d) => new Date(d).toLocaleString(LOCALE, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
 function countdown(ms) {
   const neg = ms < 0, s = Math.abs(Math.round(ms / 1000));

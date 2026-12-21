@@ -1,64 +1,69 @@
 {
-  "entries": [
-    {
-      "version": "0.9.0",
-      "date": "2026-12-20",
-      "text": "Lessons with voice: guided tours can read every stop aloud and play by themselves, and every page has a Listen button that reads it aloud. The voice comes from your own device."
-    },
-    {
-      "version": "0.8.1",
-      "date": "2026-12-20",
-      "text": "Launches and people in space now have a backup source, because Launch Library 2 often turns away requests from shared cloud servers."
-    },
-    {
-      "version": "0.8.0",
-      "date": "2026-12-20",
-      "text": "Save a picture of any moment in the model from the Share window. Every eclipse, meteor shower and planet at opposition now has its own page with a live countdown and viewing tips. Orbit Now can be added to your home screen with its own icon and keeps working offline with the last data it saw. Saturn's rings now show their bands and the Cassini division."
-    },
-    {
-      "version": "0.7.0",
-      "date": "2026-12-20",
-      "text": "Guided tours in the live model (the planets, Jupiter's moons, a year in 30 seconds, our spacecraft, the 2027 eclipse), a space quiz in three levels, the Solar System to scale with a Sun of your chosen size, and a page for teachers with lesson ideas for ages 7 to 18. The toolbar is now one row that scrolls on small screens."
-    },
-    {
-      "version": "0.6.1",
-      "date": "2026-12-20",
-      "text": "The status page now also shows sources that have never answered, with their error code."
-    },
-    {
-      "version": "0.6.0",
-      "date": "2026-12-20",
-      "text": "The worlds now have surfaces: Jupiter's bands and Great Red Spot, Saturn's stripes, red Mars with ice caps, and an Earth with real continents that turns at the right time of day. Ten moons circle their planets (Io, Europa, Ganymede and Callisto in their true places), 13 spacecraft from Parker Solar Probe to Voyager 1 and eight comets including the interstellar 3I/ATLAS fly through the model, and the background stars are now the real sky. New pages about the moons, spacecraft and comets, the brightest stars and our nearest stars with the live number of known exoplanets. Tap a bright star on the sky map to learn how far away it is and when its light left it. Every page and every view in the model can now be shared."
-    },
-    {
-      "version": "0.5.0",
-      "date": "2026-12-20",
-      "text": "Sky tonight: a star map of the sky above you with constellations, bright stars, the planets and the Moon for any hour, the cloud forecast for the next 12 hours, sunset, darkness and Moon times, where to find each planet, and upcoming sky events. New pages: Sky tonight and a 12-month calendar of eclipses, meteor showers, Moon phases and oppositions. Links to other sites open in a new tab, and the About page links to Mariborček and Ptujček."
-    },
-    {
-      "version": "0.4.1",
-      "date": "2026-12-20",
-      "text": "The About page now says who made Orbit Now, with links to kosir.pro and LinkedIn."
-    },
-    {
-      "version": "0.4.0",
-      "date": "2026-12-20",
-      "text": "Space today: a live countdown to the next rocket launch and the list of upcoming launches, who is in space right now, asteroids passing close to Earth with their size and distance, recent fireballs, and the latest space news. Launch sites and fireballs are marked on the globe."
-    },
-    {
-      "version": "0.3.0",
-      "date": "2026-12-20",
-      "text": "Space weather: the Kp index with the last days and NOAA's 3-day forecast, storm warnings, the aurora oval on the globe, a rough chance of aurora where you are, solar flares of the last week, NASA notices and today's image of the Sun."
-    },
-    {
-      "version": "0.2.0",
-      "date": "2026-12-20",
-      "text": "Every active satellite around Earth, coloured by type (Starlink, OneWeb, navigation, weather, space stations), with heights, speeds and orbit details. New: when you can see the ISS and Tiangong from where you are, and a status page for live sources."
-    },
-    {
-      "version": "0.1.0",
-      "date": "2026-12-20",
-      "text": "First version: the Sun, the planets, Pluto and the Moon in their real positions for right now, a time control to speed up or jump to any date, a choice between three ways to explore (curious, learning, astronomy fan), and a page for each body."
-    }
-  ]
+ "entries": [
+  {
+   "version": "0.10.0",
+   "date": "2026-12-20",
+   "text": "Orbit Now in English and Slovenian: every page and the live model now have a Slovenian version under /sl/, with a language switch at the top. Read-aloud uses a voice in the page's language when your device has one."
+  },
+  {
+   "version": "0.9.0",
+   "date": "2026-12-20",
+   "text": "Lessons with voice: guided tours can read every stop aloud and play by themselves, and every page has a Listen button that reads it aloud. The voice comes from your own device."
+  },
+  {
+   "version": "0.8.1",
+   "date": "2026-12-20",
+   "text": "Launches and people in space now have a backup source, because Launch Library 2 often turns away requests from shared cloud servers."
+  },
+  {
+   "version": "0.8.0",
+   "date": "2026-12-20",
+   "text": "Save a picture of any moment in the model from the Share window. Every eclipse, meteor shower and planet at opposition now has its own page with a live countdown and viewing tips. Orbit Now can be added to your home screen with its own icon and keeps working offline with the last data it saw. Saturn's rings now show their bands and the Cassini division."
+  },
+  {
+   "version": "0.7.0",
+   "date": "2026-12-20",
+   "text": "Guided tours in the live model (the planets, Jupiter's moons, a year in 30 seconds, our spacecraft, the 2027 eclipse), a space quiz in three levels, the Solar System to scale with a Sun of your chosen size, and a page for teachers with lesson ideas for ages 7 to 18. The toolbar is now one row that scrolls on small screens."
+  },
+  {
+   "version": "0.6.1",
+   "date": "2026-12-20",
+   "text": "The status page now also shows sources that have never answered, with their error code."
+  },
+  {
+   "version": "0.6.0",
+   "date": "2026-12-20",
+   "text": "The worlds now have surfaces: Jupiter's bands and Great Red Spot, Saturn's stripes, red Mars with ice caps, and an Earth with real continents that turns at the right time of day. Ten moons circle their planets (Io, Europa, Ganymede and Callisto in their true places), 13 spacecraft from Parker Solar Probe to Voyager 1 and eight comets including the interstellar 3I/ATLAS fly through the model, and the background stars are now the real sky. New pages about the moons, spacecraft and comets, the brightest stars and our nearest stars with the live number of known exoplanets. Tap a bright star on the sky map to learn how far away it is and when its light left it. Every page and every view in the model can now be shared."
+  },
+  {
+   "version": "0.5.0",
+   "date": "2026-12-20",
+   "text": "Sky tonight: a star map of the sky above you with constellations, bright stars, the planets and the Moon for any hour, the cloud forecast for the next 12 hours, sunset, darkness and Moon times, where to find each planet, and upcoming sky events. New pages: Sky tonight and a 12-month calendar of eclipses, meteor showers, Moon phases and oppositions. Links to other sites open in a new tab, and the About page links to Mariborček and Ptujček."
+  },
+  {
+   "version": "0.4.1",
+   "date": "2026-12-20",
+   "text": "The About page now says who made Orbit Now, with links to kosir.pro and LinkedIn."
+  },
+  {
+   "version": "0.4.0",
+   "date": "2026-12-20",
+   "text": "Space today: a live countdown to the next rocket launch and the list of upcoming launches, who is in space right now, asteroids passing close to Earth with their size and distance, recent fireballs, and the latest space news. Launch sites and fireballs are marked on the globe."
+  },
+  {
+   "version": "0.3.0",
+   "date": "2026-12-20",
+   "text": "Space weather: the Kp index with the last days and NOAA's 3-day forecast, storm warnings, the aurora oval on the globe, a rough chance of aurora where you are, solar flares of the last week, NASA notices and today's image of the Sun."
+  },
+  {
+   "version": "0.2.0",
+   "date": "2026-12-20",
+   "text": "Every active satellite around Earth, coloured by type (Starlink, OneWeb, navigation, weather, space stations), with heights, speeds and orbit details. New: when you can see the ISS and Tiangong from where you are, and a status page for live sources."
+  },
+  {
+   "version": "0.1.0",
+   "date": "2026-12-20",
+   "text": "First version: the Sun, the planets, Pluto and the Moon in their real positions for right now, a time control to speed up or jump to any date, a choice between three ways to explore (curious, learning, astronomy fan), and a page for each body."
+  }
+ ]
 }

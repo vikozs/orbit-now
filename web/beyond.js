@@ -1,4 +1,5 @@
 // Moons of the other planets, spacecraft, comets and the real stars behind the Solar System.
+import { LOCALE, t as tx } from "./i18n.js";
 import * as THREE from "three";
 import * as A from "astronomy-engine";
 import MOONS from "../content/moons.json";
@@ -10,7 +11,7 @@ const C_KMS = 299792.458;
 const K = 0.01720209895; // Gauss gravitational constant, rad/day
 const jdOf = (d) => d.getTime() / 864e5 + 2440587.5;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const n0 = (x, d = 0) => x.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const n0 = (x, d = 0) => x.toLocaleString(LOCALE, { maximumFractionDigits: d, minimumFractionDigits: d });
 const kmWords = (km) => (km >= 1e9 ? `${n0(km / 1e9, 2)} billion km` : km >= 1e6 ? `${n0(km / 1e6, 1)} million km` : `${n0(km)} km`);
 function lightWords(km) {
   const s = km / C_KMS;
@@ -137,8 +138,8 @@ export function createBeyond({ scene, addLabel, extras, toSceneEcl, meshes, size
           if (mode !== "curious") facts.push(["A radio message takes", lightWords(rE)]);
           if (o.vel) facts.push(["Speed around the Sun", `${n0(o.vel, 1)} km/s (${n0(o.vel * 3600)} km/h)`]);
           if (mode === "fan") facts.push(["Distance from Sun", `${n0(rS / AU_KM, 3)} AU`], ["Launched", `${esc(info.launched || "")} · ${esc(info.agency || "")}`]);
-          const extra = mode === "learn" ? ` ${LAYER_TEXT.probes.learn}` : "";
-          return `<h2><span class="dot" style="background:#9fe3ff"></span>${esc(info.name)}</h2><p class="kind">spacecraft</p><p>${esc(info.about + extra)}</p>
+          const extra = mode === "learn" ? ` ${tx(LAYER_TEXT.probes.learn)}` : "";
+          return `<h2><span class="dot" style="background:#9fe3ff"></span>${esc(info.name)}</h2><p class="kind">spacecraft</p><p>${esc(tx(info.about) + extra)}</p>
 <dl>${facts.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl><a href="/spacecraft/">All spacecraft →</a>`;
         },
       };
@@ -200,12 +201,12 @@ export function createBeyond({ scene, addLabel, extras, toSceneEcl, meshes, size
           if (P) tp += Math.round((jdOf(date) - c.tp) / (P * 365.25)) * P * 365.25;
           const peri = new Date((tp - 2440587.5) * 864e5);
           const facts = [["From the Sun", kmWords(rS * AU_KM)], ["From Earth", kmWords(rE)],
-            [jdOf(date) < tp ? "Closest to the Sun" : "Was closest to the Sun", peri.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })]];
+            [jdOf(date) < tp ? "Closest to the Sun" : "Was closest to the Sun", peri.toLocaleDateString(LOCALE, { year: "numeric", month: "short", day: "numeric" })]];
           if (mode !== "curious") facts.push(["Once around the Sun", P && P < 1e4 ? `${n0(P, 1)} years` : "never comes back"]);
           if (mode === "fan") facts.push(["Perihelion distance", `${n0(c.q, 3)} AU`], ["Eccentricity", n0(c.e, 4)], ["Inclination", `${n0(c.i, 1)}°`]);
-          const tailTxt = rS < 3 ? " It is close enough to the Sun to have a tail." : "";
-          const extra = mode === "learn" ? ` ${LAYER_TEXT.comets.learn}` : "";
-          return `<h2><span class="dot" style="background:#9ff5da"></span>${esc(info.name)}</h2><p class="kind">comet</p><p>${esc(info.about + tailTxt + extra)}</p>
+          const tailTxt = rS < 3 ? " " + tx("It is close enough to the Sun to have a tail.") : "";
+          const extra = mode === "learn" ? ` ${tx(LAYER_TEXT.comets.learn)}` : "";
+          return `<h2><span class="dot" style="background:#9ff5da"></span>${esc(info.name)}</h2><p class="kind">comet</p><p>${esc(tx(info.about) + tailTxt + extra)}</p>
 <dl>${facts.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl><a href="/spacecraft/#comets">All comets →</a>`;
         },
       };
