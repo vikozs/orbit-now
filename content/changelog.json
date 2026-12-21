@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.11.5",
+   "date": "2026-12-21",
+   "text": "Data snapshots are refreshed only as often as planned again; a bug after an old error refreshed some of them every 15 minutes."
+  },
+  {
    "version": "0.11.4",
    "date": "2026-12-21",
    "text": "Reading aloud now uses normal speed and standard language tags, because some Android phones refused every voice at a slower speed."

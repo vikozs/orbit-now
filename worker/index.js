@@ -170,7 +170,9 @@ async function runJob(env, key, job, force = false) {
   const meta = await metaOf(env, key);
   const age = meta?.at ? Date.now() - Date.parse(meta.at) : Infinity;
   // CelesTrak asks for at most one download per update; after an error we wait a full period too
-  const last = Math.max(age, meta?.failAt ? Date.now() - Date.parse(meta.failAt) : Infinity);
+  // (the newer of the last success and the last failure counts: with max, one old failure made the job run, and write,
+  // at every cron tick, which used up the free plan's 1,000 KV writes a day)
+  const last = Math.min(age, meta?.failAt ? Date.now() - Date.parse(meta.failAt) : Infinity);
   if (!force && last < job.every - 2 * MIN) return { key, skipped: true };
   const r = job.build ? await job.build(env) : await fetch(typeof job.url === "function" ? job.url(env) : job.url, { headers: UA });
   if (!r.ok || !r.body) {
