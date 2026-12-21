@@ -4,6 +4,10 @@
 export const LANGS = [
   { code: "en", name: "English", locale: "en-GB" },
   { code: "sl", name: "Slovenščina", locale: "sl-SI" },
+  { code: "de", name: "Deutsch", locale: "de-DE" },
+  { code: "fr", name: "Français", locale: "fr-FR" },
+  { code: "es", name: "Español", locale: "es-ES" },
+  { code: "it", name: "Italiano", locale: "it-IT" },
 ];
 
 // numbers (1,234.5 or 0.9.0) become placeholders, so one entry covers every value

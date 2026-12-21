@@ -1,0 +1,1311 @@
+{
+ "de": {
+  "constellations": {
+   "Boötes": [
+    "Bärenhüter",
+    "im Sternbild Bärenhüter",
+    "aus dem Sternbild Bärenhüter"
+   ],
+   "Lyra": [
+    "Leier",
+    "im Sternbild Leier",
+    "aus dem Sternbild Leier"
+   ],
+   "Aquarius": [
+    "Wassermann",
+    "im Sternbild Wassermann",
+    "aus dem Sternbild Wassermann"
+   ],
+   "Perseus": [
+    "Perseus",
+    "im Sternbild Perseus",
+    "aus dem Sternbild Perseus"
+   ],
+   "Draco": [
+    "Drache",
+    "im Sternbild Drache",
+    "aus dem Sternbild Drache"
+   ],
+   "Orion": [
+    "Orion",
+    "im Sternbild Orion",
+    "aus dem Sternbild Orion"
+   ],
+   "Leo": [
+    "Löwe",
+    "im Sternbild Löwe",
+    "aus dem Sternbild Löwe"
+   ],
+   "Gemini": [
+    "Zwillinge",
+    "im Sternbild Zwillinge",
+    "aus dem Sternbild Zwillinge"
+   ],
+   "Ursa Minor": [
+    "Kleiner Bär",
+    "im Sternbild Kleiner Bär",
+    "aus dem Sternbild Kleiner Bär"
+   ],
+   "Canis Major": [
+    "Großer Hund",
+    "im Sternbild Großer Hund",
+    "aus dem Sternbild Großer Hund"
+   ],
+   "Carina": [
+    "Kiel des Schiffs",
+    "im Sternbild Kiel des Schiffs",
+    "aus dem Sternbild Kiel des Schiffs"
+   ],
+   "Centaurus": [
+    "Zentaur",
+    "im Sternbild Zentaur",
+    "aus dem Sternbild Zentaur"
+   ],
+   "Auriga": [
+    "Fuhrmann",
+    "im Sternbild Fuhrmann",
+    "aus dem Sternbild Fuhrmann"
+   ],
+   "Canis Minor": [
+    "Kleiner Hund",
+    "im Sternbild Kleiner Hund",
+    "aus dem Sternbild Kleiner Hund"
+   ],
+   "Eridanus": [
+    "Eridanus",
+    "im Sternbild Eridanus",
+    "aus dem Sternbild Eridanus"
+   ],
+   "Aquila": [
+    "Adler",
+    "im Sternbild Adler",
+    "aus dem Sternbild Adler"
+   ],
+   "Crux": [
+    "Kreuz des Südens",
+    "im Sternbild Kreuz des Südens",
+    "aus dem Sternbild Kreuz des Südens"
+   ],
+   "Taurus": [
+    "Stier",
+    "im Sternbild Stier",
+    "aus dem Sternbild Stier"
+   ],
+   "Scorpius": [
+    "Skorpion",
+    "im Sternbild Skorpion",
+    "aus dem Sternbild Skorpion"
+   ],
+   "Virgo": [
+    "Jungfrau",
+    "im Sternbild Jungfrau",
+    "aus dem Sternbild Jungfrau"
+   ],
+   "Piscis Austrinus": [
+    "Südlicher Fisch",
+    "im Sternbild Südlicher Fisch",
+    "aus dem Sternbild Südlicher Fisch"
+   ],
+   "Cygnus": [
+    "Schwan",
+    "im Sternbild Schwan",
+    "aus dem Sternbild Schwan"
+   ]
+  },
+  "showers": {
+   "Quadrantids": "Quadrantiden",
+   "Lyrids": "Lyriden",
+   "Eta Aquariids": "Eta-Aquariiden",
+   "Southern Delta Aquariids": "Südliche Delta-Aquariiden",
+   "Perseids": "Perseiden",
+   "Draconids": "Draconiden",
+   "Orionids": "Orioniden",
+   "Leonids": "Leoniden",
+   "Geminids": "Geminiden",
+   "Ursids": "Ursiden"
+  },
+  "planets": {
+   "mars": "Mars",
+   "jupiter": "Jupiter",
+   "saturn": "Saturn",
+   "uranus": "Uranus",
+   "neptune": "Neptun"
+  },
+  "eclipses": {
+   "Annular solar eclipse": "Ringförmige Sonnenfinsternis",
+   "Total solar eclipse": "Totale Sonnenfinsternis",
+   "Partial solar eclipse": "Partielle Sonnenfinsternis",
+   "Total lunar eclipse": "Totale Mondfinsternis",
+   "Partial lunar eclipse": "Partielle Mondfinsternis",
+   "Penumbral lunar eclipse": "Halbschatten-Mondfinsternis"
+  },
+  "stars": {
+   "Sirius": "Sirius",
+   "Canopus": "Canopus",
+   "Rigil Kentaurus": "Rigil Kentaurus",
+   "Arcturus": "Arktur",
+   "Vega": "Wega",
+   "Capella": "Kapella",
+   "Rigel": "Rigel",
+   "Procyon": "Prokyon",
+   "Achernar": "Achernar",
+   "Betelgeuse": "Beteigeuze",
+   "Hadar": "Hadar",
+   "Altair": "Altair",
+   "Acrux": "Acrux",
+   "Aldebaran": "Aldebaran",
+   "Antares": "Antares",
+   "Spica": "Spica",
+   "Pollux": "Pollux",
+   "Fomalhaut": "Fomalhaut",
+   "Deneb": "Deneb",
+   "Regulus": "Regulus",
+   "Castor": "Kastor",
+   "Polaris": "Polarstern"
+  },
+  "bodies": {
+   "sun": [
+    "die Sonne",
+    "Die Sonne",
+    "die Sonne"
+   ],
+   "mercury": [
+    "Merkur",
+    "Merkur",
+    "Merkur"
+   ],
+   "venus": [
+    "Venus",
+    "Venus",
+    "Venus"
+   ],
+   "earth": [
+    "die Erde",
+    "Die Erde",
+    "die Erde"
+   ],
+   "moon": [
+    "der Mond",
+    "Der Mond",
+    "den Mond"
+   ],
+   "mars": [
+    "Mars",
+    "Mars",
+    "Mars"
+   ],
+   "jupiter": [
+    "Jupiter",
+    "Jupiter",
+    "Jupiter"
+   ],
+   "saturn": [
+    "Saturn",
+    "Saturn",
+    "Saturn"
+   ],
+   "uranus": [
+    "Uranus",
+    "Uranus",
+    "Uranus"
+   ],
+   "neptune": [
+    "Neptun",
+    "Neptun",
+    "Neptun"
+   ],
+   "pluto": [
+    "Pluto",
+    "Pluto",
+    "Pluto"
+   ]
+  },
+  "compass": {
+   "N": "N",
+   "S": "S",
+   "E": "O",
+   "W": "W"
+  },
+  "phrases": {
+   "shower_title": "{n}: Höhepunkt des Meteorstroms {{0}}, Datum, Uhrzeit und Beobachtungstipps",
+   "shower_desc": "{n}: Höhepunkt des Meteorstroms am {{0}}. Bis zu {{1}} Sternschnuppen pro Stunde an einem dunklen Ort, in Stadtnähe weniger. Am besten nach Mitternacht",
+   "shower_peak_year": "{n}: Höhepunkt des Meteorstroms {{0}}",
+   "shower_peak": "{n}: Höhepunkt des Meteorstroms",
+   "shower_why": "Die Erde zieht durch Staub, den {by} {p} hinterlassen hat. Die Körnchen verglühen hoch in der Luft als Sternschnuppen, die {frm} zu kommen scheinen",
+   "by_comet": "der Komet",
+   "by_asteroid": "der Asteroid",
+   "comet": "Komet",
+   "asteroid": "Asteroid",
+   "shower_fan": "{n}: ZHR etwa {{0}}, Radiant {inc}, Ursprung: {pk} {p}. Datum des Höhepunkts ungefähr (±{k} Tag",
+   "opp_title": "{n} in Opposition {{0}}: Datum, Uhrzeit und Beobachtungstipps",
+   "opp_on": "{n} in Opposition am {{0}}.",
+   "opp": "{n} in Opposition",
+   "opp_bright": "{n} ist am hellsten und die ganze Nacht zu sehen. Halte bei Sonnenuntergang im Osten nach ihm Ausschau",
+   "opp_dim": "{n} ist uns so nah wie in diesem Jahr möglich, aber du brauchst trotzdem ein Teleskop, um ihn zu sehen",
+   "opp_why": "Die Erde zieht zwischen der Sonne und {n} hindurch. {n} steht an unserem Himmel der Sonne gegenüber, geht also bei Sonnenuntergang auf, steht um Mitternacht am höchsten und ist uns am nächsten",
+   "of": "von ",
+   "opp_fan": "Opposition {of}{n} (gleiche heliozentrische Längen), {{0}}-{{1}}-{{2}} {{3}}:{{4}} UTC",
+   "ecl_title": "{n} {{0}}: Datum, Uhrzeit und Beobachtungstipps",
+   "ecl_on": "{n} am {{0}}.",
+   "ecl_lunar_fan": "{n}, Maximum um {{0}}-{{1}}-{{2}} {{3}}:{{4}} UTC. Partielle Phase {{5}} min",
+   "totality": ", Totalität {6} min",
+   "ecl_solar_fan": "{n}, {{0}}-{{1}}-{{2}} {{3}}:{{4}} UTC. Maximale Verfinsterung bei {{5}}° {ns}, {{6}}° {ew}",
+   "star_title": "{n}: Entfernung, Größe und Wissenswertes",
+   "star_desc": "{n}: {kind} {inc}, {{0}} Lichtjahre entfernt.",
+   "star_fan": "Spektraltyp {spec}, scheinbare Helligkeit {mag} mag, Radius etwa das {r}-Fache der Sonne, Entfernung {ly} Lichtjahre ({pc} Parsec). {inc}",
+   "where": "Wo ist {the} gerade? Position live in {{0}}D",
+   "in_live": "{The} im Live-Sonnensystem",
+   "see_now": "Sieh, wo {the} gerade ist",
+   "see_sun": "Sieh dir die Sonne und die Planeten um sie herum in einem Live-{k}D-Modell des Sonnensystems an, mit wichtigen Fakten und Erklärungen",
+   "see_body": "Sieh dir {obj} in einem Live-{k}D-Modell des Sonnensystems an, mit wichtigen Fakten und Erklärungen"
+  },
+  "eclipse_text": {
+   "solar_desc": "Der Mond verdeckt die Sonne, aber nur entlang eines schmalen Streifens auf der Erde. Schau nie ohne geeignete Finsternisbrille in die Sonne",
+   "lunar_total": "Der Mond färbt sich kupferrot, wenn er in den Erdschatten eintritt. Jeder, der dann den Mond sieht, kann zuschauen",
+   "lunar_part": "Der Mond tritt in den Erdschatten ein und ein Teil von ihm wird dunkel. Zu sehen überall, wo der Mond am Himmel steht",
+   "lunar_why": "Die Erde steht genau zwischen Sonne und Mond, daher fällt der Erdschatten auf den Mond. Eine totale Finsternis sieht rot aus, weil die Erdatmosphäre rotes Sonnenlicht in den Schatten lenkt",
+   "Annular solar eclipse": "Der Mond ist etwas zu weit von der Erde entfernt, um die Sonne ganz zu verdecken, daher bleibt ein heller Ring um ihn. Augenschutz ist die ganze Zeit nötig",
+   "Total solar eclipse": "Der Mond verdeckt die ganze Sonne, und entlang eines schmalen Streifens wird es für ein paar Minuten dunkel. Benutze in jeder partiellen Phase eine Finsternisbrille",
+   "Partial solar eclipse": "Der Mond verdeckt nur einen Teil der Sonne. Augenschutz ist die ganze Zeit nötig"
+  },
+  "star_kinds": {
+   "white main-sequence star with a white dwarf companion": "weißer Hauptreihenstern mit einem Weißen Zwerg als Begleiter",
+   "white-yellow bright giant": "weiß-gelber heller Riese",
+   "pair of Sun-like stars (Alpha Centauri A and B)": "Paar sonnenähnlicher Sterne (Alpha Centauri A und B)",
+   "orange giant": "oranger Riese",
+   "white main-sequence star": "weißer Hauptreihenstern",
+   "pair of yellow giants": "Paar gelber Riesen",
+   "blue supergiant": "blauer Überriese",
+   "white-yellow star with a white dwarf companion": "weiß-gelber Stern mit einem Weißen Zwerg als Begleiter",
+   "blue main-sequence star": "blauer Hauptreihenstern",
+   "red supergiant": "roter Überriese",
+   "blue giant (three stars)": "blauer Riese (drei Sterne)",
+   "blue star system": "blaues Sternsystem",
+   "pair of hot blue stars": "Paar heißer blauer Sterne",
+   "orange giant with a planet": "oranger Riese mit einem Planeten",
+   "white supergiant": "weißer Überriese",
+   "blue-white star": "blau-weißer Stern",
+   "system of six stars": "System aus sechs Sternen",
+   "yellow supergiant": "gelber Überriese"
+  },
+  "star_about": {
+   "The brightest star in the night sky, low in the south on winter evenings in the north": "Der hellste Stern am Nachthimmel, an Winterabenden im Norden tief im Süden",
+   "The second-brightest star, best seen from the southern half of the world": "Der zweithellste Stern, am besten von der Südhälfte der Erde aus zu sehen",
+   "The nearest star you can see with your eyes, only visible from the southern hemisphere": "Der nächste Stern, den du mit bloßem Auge sehen kannst, nur von der Südhalbkugel aus sichtbar",
+   "The brightest star in the northern sky, with a warm orange colour": "Der hellste Stern am Nordhimmel, mit warmer oranger Farbe",
+   "A brilliant blue-white star high overhead on northern summer nights": "Ein strahlend blau-weißer Stern, in nördlichen Sommernächten hoch über dem Kopf",
+   "A bright yellow star high in northern winter skies": "Ein heller gelber Stern hoch am nördlichen Winterhimmel",
+   "The bright blue-white star at Orion's foot": "Der helle blau-weiße Stern am Fuß des Orion",
+   "A nearby bright star that rises just before Sirius": "Ein naher heller Stern, der kurz vor Sirius aufgeht",
+   "A bright blue star at the end of the river Eridanus, seen from the south": "Ein heller blauer Stern am Ende des Flusses Eridanus, von Süden aus zu sehen",
+   "The red star on Orion's shoulder, one of the biggest stars you can see": "Der rote Stern an Orions Schulter, einer der größten Sterne, die man sehen kann",
+   "One of the two pointer stars that lead to the Southern Cross": "Einer der zwei Zeigersterne, die zum Kreuz des Südens führen",
+   "One corner of the Summer Triangle, with Vega and Deneb": "Eine Ecke des Sommerdreiecks, mit Wega und Deneb",
+   "The brightest star of the Southern Cross, shown on several national flags": "Der hellste Stern des Kreuzes des Südens, auf mehreren Nationalflaggen abgebildet",
+   "The orange eye of Taurus the bull": "Das orange Auge des Stiers",
+   "The red heart of Scorpius, a rival of Mars in colour": "Das rote Herz des Skorpions, in der Farbe ein Rivale des Mars",
+   "The bright blue star of Virgo, found by following the arc from Arcturus": "Der helle blaue Stern der Jungfrau, den man findet, wenn man dem Bogen von Arktur folgt",
+   "The brighter of the Gemini twins, next to Castor": "Der hellere der beiden Zwillinge, neben Kastor",
+   "A lonely bright star low in the southern autumn sky": "Ein einsamer heller Stern tief am südlichen Herbsthimmel",
+   "The tail of Cygnus the swan and one corner of the Summer Triangle": "Der Schwanz des Schwans und eine Ecke des Sommerdreiecks",
+   "The heart of Leo the lion, sitting almost on the Sun's path": "Das Herz des Löwen, fast genau auf der Bahn der Sonne",
+   "The second Gemini twin, which is really six stars": "Der zweite Zwilling, der in Wirklichkeit aus sechs Sternen besteht",
+   "The North Star. It stays still while the whole sky turns around it": "Der Polarstern. Er bleibt still stehen, während sich der ganze Himmel um ihn dreht"
+  },
+  "body_short": {
+   "sun": "Der Stern im Zentrum des Sonnensystems. Er enthält {0} % der gesamten Masse darin",
+   "mercury": "Der kleinste Planet und der sonnennächste. Ein Jahr dauert dort {0} Tage",
+   "venus": "Der hellste Planet an unserem Himmel und der heißeste, verborgen unter dichten Wolken",
+   "earth": "Unser Zuhause, der einzige Ort, von dem wir wissen, dass es dort Leben gibt",
+   "moon": "Der einzige natürliche Satellit der Erde. Er zeigt uns immer dieselbe Seite",
+   "mars": "Der rote Planet mit dem größten Vulkan im Sonnensystem",
+   "jupiter": "Der größte Planet, eine riesige Gaskugel mit einem Sturm, der größer ist als die Erde",
+   "saturn": "Der Ringplanet. Seine Ringe bestehen aus Eis und Gestein",
+   "uranus": "Ein Eisriese, der auf der Seite liegend um die Sonne rollt",
+   "neptune": "Der fernste Planet, mit den schnellsten Winden im Sonnensystem",
+   "pluto": "Ein Zwergplanet im Kuipergürtel mit einem herzförmigen Gletscher"
+  }
+ },
+ "fr": {
+  "constellations": {
+   "Boötes": [
+    "Bouvier",
+    "dans la constellation du Bouvier",
+    "de la constellation du Bouvier"
+   ],
+   "Lyra": [
+    "Lyre",
+    "dans la constellation de la Lyre",
+    "de la constellation de la Lyre"
+   ],
+   "Aquarius": [
+    "Verseau",
+    "dans la constellation du Verseau",
+    "de la constellation du Verseau"
+   ],
+   "Perseus": [
+    "Persée",
+    "dans la constellation de Persée",
+    "de la constellation de Persée"
+   ],
+   "Draco": [
+    "Dragon",
+    "dans la constellation du Dragon",
+    "de la constellation du Dragon"
+   ],
+   "Orion": [
+    "Orion",
+    "dans la constellation d'Orion",
+    "de la constellation d'Orion"
+   ],
+   "Leo": [
+    "Lion",
+    "dans la constellation du Lion",
+    "de la constellation du Lion"
+   ],
+   "Gemini": [
+    "Gémeaux",
+    "dans la constellation des Gémeaux",
+    "de la constellation des Gémeaux"
+   ],
+   "Ursa Minor": [
+    "Petite Ourse",
+    "dans la constellation de la Petite Ourse",
+    "de la constellation de la Petite Ourse"
+   ],
+   "Canis Major": [
+    "Grand Chien",
+    "dans la constellation du Grand Chien",
+    "de la constellation du Grand Chien"
+   ],
+   "Carina": [
+    "Carène",
+    "dans la constellation de la Carène",
+    "de la constellation de la Carène"
+   ],
+   "Centaurus": [
+    "Centaure",
+    "dans la constellation du Centaure",
+    "de la constellation du Centaure"
+   ],
+   "Auriga": [
+    "Cocher",
+    "dans la constellation du Cocher",
+    "de la constellation du Cocher"
+   ],
+   "Canis Minor": [
+    "Petit Chien",
+    "dans la constellation du Petit Chien",
+    "de la constellation du Petit Chien"
+   ],
+   "Eridanus": [
+    "Éridan",
+    "dans la constellation de l'Éridan",
+    "de la constellation de l'Éridan"
+   ],
+   "Aquila": [
+    "Aigle",
+    "dans la constellation de l'Aigle",
+    "de la constellation de l'Aigle"
+   ],
+   "Crux": [
+    "Croix du Sud",
+    "dans la constellation de la Croix du Sud",
+    "de la constellation de la Croix du Sud"
+   ],
+   "Taurus": [
+    "Taureau",
+    "dans la constellation du Taureau",
+    "de la constellation du Taureau"
+   ],
+   "Scorpius": [
+    "Scorpion",
+    "dans la constellation du Scorpion",
+    "de la constellation du Scorpion"
+   ],
+   "Virgo": [
+    "Vierge",
+    "dans la constellation de la Vierge",
+    "de la constellation de la Vierge"
+   ],
+   "Piscis Austrinus": [
+    "Poisson austral",
+    "dans la constellation du Poisson austral",
+    "de la constellation du Poisson austral"
+   ],
+   "Cygnus": [
+    "Cygne",
+    "dans la constellation du Cygne",
+    "de la constellation du Cygne"
+   ]
+  },
+  "showers": {
+   "Quadrantids": "Quadrantides",
+   "Lyrids": "Lyrides",
+   "Eta Aquariids": "Êta Aquarides",
+   "Southern Delta Aquariids": "Delta Aquarides du Sud",
+   "Perseids": "Perséides",
+   "Draconids": "Draconides",
+   "Orionids": "Orionides",
+   "Leonids": "Léonides",
+   "Geminids": "Géminides",
+   "Ursids": "Ursides"
+  },
+  "planets": {
+   "mars": "Mars",
+   "jupiter": "Jupiter",
+   "saturn": "Saturne",
+   "uranus": "Uranus",
+   "neptune": "Neptune"
+  },
+  "eclipses": {
+   "Annular solar eclipse": "Éclipse annulaire de Soleil",
+   "Total solar eclipse": "Éclipse totale de Soleil",
+   "Partial solar eclipse": "Éclipse partielle de Soleil",
+   "Total lunar eclipse": "Éclipse totale de Lune",
+   "Partial lunar eclipse": "Éclipse partielle de Lune",
+   "Penumbral lunar eclipse": "Éclipse pénombrale de Lune"
+  },
+  "stars": {
+   "Sirius": "Sirius",
+   "Canopus": "Canopus",
+   "Rigil Kentaurus": "Rigil Kentaurus",
+   "Arcturus": "Arcturus",
+   "Vega": "Véga",
+   "Capella": "Capella",
+   "Rigel": "Rigel",
+   "Procyon": "Procyon",
+   "Achernar": "Achernar",
+   "Betelgeuse": "Bételgeuse",
+   "Hadar": "Hadar",
+   "Altair": "Altaïr",
+   "Acrux": "Acrux",
+   "Aldebaran": "Aldébaran",
+   "Antares": "Antarès",
+   "Spica": "Spica",
+   "Pollux": "Pollux",
+   "Fomalhaut": "Fomalhaut",
+   "Deneb": "Deneb",
+   "Regulus": "Régulus",
+   "Castor": "Castor",
+   "Polaris": "Étoile polaire"
+  },
+  "bodies": {
+   "sun": [
+    "le Soleil",
+    "Le Soleil",
+    "le Soleil"
+   ],
+   "mercury": [
+    "Mercure",
+    "Mercure",
+    "Mercure"
+   ],
+   "venus": [
+    "Vénus",
+    "Vénus",
+    "Vénus"
+   ],
+   "earth": [
+    "la Terre",
+    "La Terre",
+    "la Terre"
+   ],
+   "moon": [
+    "la Lune",
+    "La Lune",
+    "la Lune"
+   ],
+   "mars": [
+    "Mars",
+    "Mars",
+    "Mars"
+   ],
+   "jupiter": [
+    "Jupiter",
+    "Jupiter",
+    "Jupiter"
+   ],
+   "saturn": [
+    "Saturne",
+    "Saturne",
+    "Saturne"
+   ],
+   "uranus": [
+    "Uranus",
+    "Uranus",
+    "Uranus"
+   ],
+   "neptune": [
+    "Neptune",
+    "Neptune",
+    "Neptune"
+   ],
+   "pluto": [
+    "Pluton",
+    "Pluton",
+    "Pluton"
+   ]
+  },
+  "compass": {
+   "N": "N",
+   "S": "S",
+   "E": "E",
+   "W": "O"
+  },
+  "of_vowel": "d'",
+  "phrases": {
+   "shower_title": "{n} : pic de la pluie de météores {{0}}, date, heure et comment l'observer",
+   "shower_desc": "{n} : pic de la pluie de météores le {{0}}. Jusqu'à {{1}} étoiles filantes par heure depuis un lieu sombre, moins près des villes. Mieux après minuit",
+   "shower_peak_year": "{n} : pic de la pluie de météores {{0}}",
+   "shower_peak": "{n} : pic de la pluie de météores",
+   "shower_why": "La Terre traverse la poussière laissée par {by} {p}. Les grains brûlent haut dans l'air en étoiles filantes, qui semblent venir {frm}",
+   "by_comet": "la comète",
+   "by_asteroid": "l'astéroïde",
+   "comet": "comète",
+   "asteroid": "astéroïde",
+   "shower_fan": "{n} : THZ d'environ {{0}}, radiant {inc}, corps parent : {pk} {p}. Date du pic approximative (±{k} jour",
+   "opp_title": "{n} à l'opposition {{0}} : date, heure et comment l'observer",
+   "opp_on": "{n} à l'opposition le {{0}}.",
+   "opp": "{n} à l'opposition",
+   "opp_bright": "{n} atteint son éclat maximal et reste visible toute la nuit. Cherchez {n} à l'est au coucher du Soleil",
+   "opp_dim": "{n} est au plus près cette année, mais il faut tout de même un télescope pour l'observer",
+   "opp_why": "La Terre passe entre le Soleil et {n}. {n} se trouve à l'opposé du Soleil dans notre ciel, se lève donc au coucher du Soleil, culmine à minuit et est au plus près de nous",
+   "of": "de ",
+   "opp_fan": "Opposition {of}{n} (longitudes héliocentriques égales), {{0}}-{{1}}-{{2}} {{3}}:{{4}} UTC",
+   "ecl_title": "{n} {{0}} : date, heure et comment l'observer",
+   "ecl_on": "{n} le {{0}}.",
+   "ecl_lunar_fan": "{n}, maximum à {{0}}-{{1}}-{{2}} {{3}}:{{4}} UTC. Phase partielle {{5}} min",
+   "totality": ", totalité {6} min",
+   "ecl_solar_fan": "{n}, {{0}}-{{1}}-{{2}} {{3}}:{{4}} UTC. Maximum de l'éclipse à {{5}}° {ns}, {{6}}° {ew}",
+   "star_title": "{n} : distance, taille et faits marquants",
+   "star_desc": "{n} : {kind} {inc}, à {{0}} années-lumière.",
+   "star_fan": "Type spectral {spec}, magnitude apparente {mag}, rayon d'environ {r} fois celui du Soleil, distance {ly} années-lumière ({pc} parsecs). {inc}",
+   "where": "Où est {the} en ce moment ? Position en direct en {{0}}D",
+   "in_live": "{The} dans le Système solaire en direct",
+   "see_now": "Voir où se trouve {the} en ce moment",
+   "see_sun": "Observez le Soleil et les planètes qui l'entourent dans un modèle {k}D du Système solaire en direct, avec chiffres clés et explications",
+   "see_body": "Observez {obj} dans un modèle {k}D du Système solaire en direct, avec chiffres clés et explications"
+  },
+  "eclipse_text": {
+   "solar_desc": "La Lune masque le Soleil, mais seulement le long d'une étroite bande sur Terre. Ne regardez jamais le Soleil sans lunettes d'éclipse adaptées",
+   "lunar_total": "La Lune prend une teinte rouge cuivré en entrant dans l'ombre de la Terre. Tous ceux qui voient alors la Lune peuvent l'observer",
+   "lunar_part": "La Lune entre dans l'ombre de la Terre et une partie s'assombrit. Visible partout où la Lune est levée",
+   "lunar_why": "La Terre se trouve exactement entre le Soleil et la Lune, son ombre tombe donc sur la Lune. Une éclipse totale paraît rouge, car l'atmosphère terrestre dévie la lumière rouge du Soleil dans l'ombre",
+   "Annular solar eclipse": "La Lune est un peu trop loin de la Terre pour masquer tout le Soleil, un anneau lumineux reste donc autour d'elle. Il faut protéger ses yeux pendant toute l'éclipse",
+   "Total solar eclipse": "La Lune masque tout le Soleil et le jour s'assombrit quelques minutes le long d'une étroite bande. Utilisez des lunettes d'éclipse pendant toutes les phases partielles",
+   "Partial solar eclipse": "La Lune ne masque qu'une partie du Soleil. Il faut protéger ses yeux pendant toute l'éclipse"
+  },
+  "star_kinds": {
+   "white main-sequence star with a white dwarf companion": "étoile blanche de la séquence principale avec une naine blanche pour compagne",
+   "white-yellow bright giant": "géante lumineuse blanc-jaune",
+   "pair of Sun-like stars (Alpha Centauri A and B)": "couple d'étoiles semblables au Soleil (Alpha du Centaure A et B)",
+   "orange giant": "géante orange",
+   "white main-sequence star": "étoile blanche de la séquence principale",
+   "pair of yellow giants": "couple de géantes jaunes",
+   "blue supergiant": "supergéante bleue",
+   "white-yellow star with a white dwarf companion": "étoile blanc-jaune avec une naine blanche pour compagne",
+   "blue main-sequence star": "étoile bleue de la séquence principale",
+   "red supergiant": "supergéante rouge",
+   "blue giant (three stars)": "géante bleue (trois étoiles)",
+   "blue star system": "système d'étoiles bleues",
+   "pair of hot blue stars": "couple d'étoiles bleues très chaudes",
+   "orange giant with a planet": "géante orange avec une planète",
+   "white supergiant": "supergéante blanche",
+   "blue-white star": "étoile bleu-blanc",
+   "system of six stars": "système de six étoiles",
+   "yellow supergiant": "supergéante jaune"
+  },
+  "star_about": {
+   "The brightest star in the night sky, low in the south on winter evenings in the north": "L'étoile la plus brillante du ciel nocturne, basse au sud les soirs d'hiver dans l'hémisphère nord",
+   "The second-brightest star, best seen from the southern half of the world": "La deuxième étoile la plus brillante, mieux visible depuis la moitié sud du monde",
+   "The nearest star you can see with your eyes, only visible from the southern hemisphere": "L'étoile la plus proche visible à l'œil nu, seulement depuis l'hémisphère sud",
+   "The brightest star in the northern sky, with a warm orange colour": "L'étoile la plus brillante du ciel boréal, d'une chaude couleur orangée",
+   "A brilliant blue-white star high overhead on northern summer nights": "Une éclatante étoile bleu-blanc, haute au-dessus de nos têtes les nuits d'été dans l'hémisphère nord",
+   "A bright yellow star high in northern winter skies": "Une brillante étoile jaune, haute dans le ciel d'hiver de l'hémisphère nord",
+   "The bright blue-white star at Orion's foot": "La brillante étoile bleu-blanc au pied d'Orion",
+   "A nearby bright star that rises just before Sirius": "Une brillante étoile proche qui se lève juste avant Sirius",
+   "A bright blue star at the end of the river Eridanus, seen from the south": "Une brillante étoile bleue au bout du fleuve Éridan, visible depuis le sud",
+   "The red star on Orion's shoulder, one of the biggest stars you can see": "L'étoile rouge sur l'épaule d'Orion, l'une des plus grandes étoiles visibles",
+   "One of the two pointer stars that lead to the Southern Cross": "L'une des deux étoiles qui pointent vers la Croix du Sud",
+   "One corner of the Summer Triangle, with Vega and Deneb": "Un sommet du Triangle d'été, avec Véga et Deneb",
+   "The brightest star of the Southern Cross, shown on several national flags": "L'étoile la plus brillante de la Croix du Sud, présente sur plusieurs drapeaux nationaux",
+   "The orange eye of Taurus the bull": "L'œil orangé du Taureau",
+   "The red heart of Scorpius, a rival of Mars in colour": "Le cœur rouge du Scorpion, rival de Mars par sa couleur",
+   "The bright blue star of Virgo, found by following the arc from Arcturus": "La brillante étoile bleue de la Vierge, qu'on trouve en suivant l'arc depuis Arcturus",
+   "The brighter of the Gemini twins, next to Castor": "La plus brillante des deux Gémeaux, à côté de Castor",
+   "A lonely bright star low in the southern autumn sky": "Une brillante étoile solitaire, basse dans le ciel d'automne au sud",
+   "The tail of Cygnus the swan and one corner of the Summer Triangle": "La queue du Cygne et un sommet du Triangle d'été",
+   "The heart of Leo the lion, sitting almost on the Sun's path": "Le cœur du Lion, presque sur le chemin du Soleil",
+   "The second Gemini twin, which is really six stars": "Le second des Gémeaux, qui compte en réalité six étoiles",
+   "The North Star. It stays still while the whole sky turns around it": "L'étoile du Nord. Elle reste immobile pendant que tout le ciel tourne autour d'elle"
+  },
+  "body_short": {
+   "sun": "L'étoile au centre du Système solaire. Elle contient {0} % de toute sa masse",
+   "mercury": "La plus petite planète et la plus proche du Soleil. Une année y dure {0} jours",
+   "venus": "La planète la plus brillante de notre ciel et la plus chaude, cachée sous d'épais nuages",
+   "earth": "Notre maison, le seul endroit connu où il y a de la vie",
+   "moon": "Le seul satellite naturel de la Terre. Il nous montre toujours la même face",
+   "mars": "La planète rouge, avec le plus grand volcan du Système solaire",
+   "jupiter": "La plus grande planète, une boule de gaz géante avec une tempête plus grande que la Terre",
+   "saturn": "La planète aux anneaux. Ses anneaux sont faits de glace et de roche",
+   "uranus": "Une géante de glace qui roule autour du Soleil couchée sur le côté",
+   "neptune": "La planète la plus lointaine, avec les vents les plus rapides du Système solaire",
+   "pluto": "Une planète naine de la ceinture de Kuiper, avec un glacier en forme de cœur"
+  }
+ },
+ "es": {
+  "constellations": {
+   "Boötes": [
+    "Boyero",
+    "en la constelación del Boyero",
+    "de la constelación del Boyero"
+   ],
+   "Lyra": [
+    "Lira",
+    "en la constelación de Lira",
+    "de la constelación de Lira"
+   ],
+   "Aquarius": [
+    "Acuario",
+    "en la constelación de Acuario",
+    "de la constelación de Acuario"
+   ],
+   "Perseus": [
+    "Perseo",
+    "en la constelación de Perseo",
+    "de la constelación de Perseo"
+   ],
+   "Draco": [
+    "Dragón",
+    "en la constelación del Dragón",
+    "de la constelación del Dragón"
+   ],
+   "Orion": [
+    "Orión",
+    "en la constelación de Orión",
+    "de la constelación de Orión"
+   ],
+   "Leo": [
+    "Leo",
+    "en la constelación de Leo",
+    "de la constelación de Leo"
+   ],
+   "Gemini": [
+    "Géminis",
+    "en la constelación de Géminis",
+    "de la constelación de Géminis"
+   ],
+   "Ursa Minor": [
+    "Osa Menor",
+    "en la constelación de la Osa Menor",
+    "de la constelación de la Osa Menor"
+   ],
+   "Canis Major": [
+    "Can Mayor",
+    "en la constelación del Can Mayor",
+    "de la constelación del Can Mayor"
+   ],
+   "Carina": [
+    "Carina",
+    "en la constelación de Carina",
+    "de la constelación de Carina"
+   ],
+   "Centaurus": [
+    "Centauro",
+    "en la constelación de Centauro",
+    "de la constelación de Centauro"
+   ],
+   "Auriga": [
+    "Cochero",
+    "en la constelación del Cochero",
+    "de la constelación del Cochero"
+   ],
+   "Canis Minor": [
+    "Can Menor",
+    "en la constelación del Can Menor",
+    "de la constelación del Can Menor"
+   ],
+   "Eridanus": [
+    "Erídano",
+    "en la constelación de Erídano",
+    "de la constelación de Erídano"
+   ],
+   "Aquila": [
+    "Águila",
+    "en la constelación del Águila",
+    "de la constelación del Águila"
+   ],
+   "Crux": [
+    "Cruz del Sur",
+    "en la constelación de la Cruz del Sur",
+    "de la constelación de la Cruz del Sur"
+   ],
+   "Taurus": [
+    "Tauro",
+    "en la constelación de Tauro",
+    "de la constelación de Tauro"
+   ],
+   "Scorpius": [
+    "Escorpio",
+    "en la constelación de Escorpio",
+    "de la constelación de Escorpio"
+   ],
+   "Virgo": [
+    "Virgo",
+    "en la constelación de Virgo",
+    "de la constelación de Virgo"
+   ],
+   "Piscis Austrinus": [
+    "Pez Austral",
+    "en la constelación del Pez Austral",
+    "de la constelación del Pez Austral"
+   ],
+   "Cygnus": [
+    "Cisne",
+    "en la constelación del Cisne",
+    "de la constelación del Cisne"
+   ]
+  },
+  "showers": {
+   "Quadrantids": "Cuadrántidas",
+   "Lyrids": "Líridas",
+   "Eta Aquariids": "Eta Acuáridas",
+   "Southern Delta Aquariids": "Delta Acuáridas del Sur",
+   "Perseids": "Perseidas",
+   "Draconids": "Dracónidas",
+   "Orionids": "Oriónidas",
+   "Leonids": "Leónidas",
+   "Geminids": "Gemínidas",
+   "Ursids": "Úrsidas"
+  },
+  "planets": {
+   "mars": "Marte",
+   "jupiter": "Júpiter",
+   "saturn": "Saturno",
+   "uranus": "Urano",
+   "neptune": "Neptuno"
+  },
+  "eclipses": {
+   "Annular solar eclipse": "Eclipse anular de Sol",
+   "Total solar eclipse": "Eclipse total de Sol",
+   "Partial solar eclipse": "Eclipse parcial de Sol",
+   "Total lunar eclipse": "Eclipse total de Luna",
+   "Partial lunar eclipse": "Eclipse parcial de Luna",
+   "Penumbral lunar eclipse": "Eclipse penumbral de Luna"
+  },
+  "stars": {
+   "Sirius": "Sirio",
+   "Canopus": "Canopus",
+   "Rigil Kentaurus": "Rigil Kentaurus",
+   "Arcturus": "Arturo",
+   "Vega": "Vega",
+   "Capella": "Capella",
+   "Rigel": "Rigel",
+   "Procyon": "Proción",
+   "Achernar": "Achernar",
+   "Betelgeuse": "Betelgeuse",
+   "Hadar": "Hadar",
+   "Altair": "Altair",
+   "Acrux": "Acrux",
+   "Aldebaran": "Aldebarán",
+   "Antares": "Antares",
+   "Spica": "Espiga",
+   "Pollux": "Pólux",
+   "Fomalhaut": "Fomalhaut",
+   "Deneb": "Deneb",
+   "Regulus": "Régulo",
+   "Castor": "Cástor",
+   "Polaris": "Estrella Polar"
+  },
+  "bodies": {
+   "sun": [
+    "el Sol",
+    "El Sol",
+    "el Sol"
+   ],
+   "mercury": [
+    "Mercurio",
+    "Mercurio",
+    "Mercurio"
+   ],
+   "venus": [
+    "Venus",
+    "Venus",
+    "Venus"
+   ],
+   "earth": [
+    "la Tierra",
+    "La Tierra",
+    "la Tierra"
+   ],
+   "moon": [
+    "la Luna",
+    "La Luna",
+    "la Luna"
+   ],
+   "mars": [
+    "Marte",
+    "Marte",
+    "Marte"
+   ],
+   "jupiter": [
+    "Júpiter",
+    "Júpiter",
+    "Júpiter"
+   ],
+   "saturn": [
+    "Saturno",
+    "Saturno",
+    "Saturno"
+   ],
+   "uranus": [
+    "Urano",
+    "Urano",
+    "Urano"
+   ],
+   "neptune": [
+    "Neptuno",
+    "Neptuno",
+    "Neptuno"
+   ],
+   "pluto": [
+    "Plutón",
+    "Plutón",
+    "Plutón"
+   ]
+  },
+  "compass": {
+   "N": "N",
+   "S": "S",
+   "E": "E",
+   "W": "O"
+  },
+  "phrases": {
+   "shower_title": "{n}: máximo de la lluvia de meteoros {{0}}, fecha, hora y cómo verla",
+   "shower_desc": "{n}: máximo de la lluvia de meteoros el {{0}}. Hasta {{1}} estrellas fugaces por hora desde un lugar oscuro, menos cerca de las ciudades. Mejor después de medianoche",
+   "shower_peak_year": "{n}: máximo de la lluvia de meteoros {{0}}",
+   "shower_peak": "{n}: máximo de la lluvia de meteoros",
+   "shower_why": "La Tierra atraviesa el polvo que dejó {by} {p}. Los granos se queman en lo alto del aire como estrellas fugaces, que parecen venir {frm}",
+   "by_comet": "el cometa",
+   "by_asteroid": "el asteroide",
+   "comet": "cometa",
+   "asteroid": "asteroide",
+   "shower_fan": "{n}: THZ de unos {{0}}, radiante {inc}, cuerpo progenitor: {pk} {p}. Fecha del máximo aproximada (±{k} día",
+   "opp_title": "{n} en oposición {{0}}: fecha, hora y cómo verlo",
+   "opp_on": "{n} en oposición el {{0}}.",
+   "opp": "{n} en oposición",
+   "opp_bright": "{n} alcanza su máximo brillo y se ve toda la noche. Búscalo saliendo por el este al atardecer",
+   "opp_dim": "{n} está lo más cerca posible este año, pero aun así necesitas un telescopio para verlo",
+   "opp_why": "La Tierra pasa entre el Sol y {n}. {n} queda opuesto al Sol en nuestro cielo, así que sale al atardecer, está en lo más alto a medianoche y más cerca de nosotros",
+   "of": "de ",
+   "opp_fan": "Oposición {of}{n} (longitudes heliocéntricas iguales), {{0}}-{{1}}-{{2}} {{3}}:{{4}} UTC",
+   "ecl_title": "{n} {{0}}: fecha, hora y cómo verlo",
+   "ecl_on": "{n} el {{0}}.",
+   "ecl_lunar_fan": "{n}, máximo a las {{0}}-{{1}}-{{2}} {{3}}:{{4}} UTC. Fase parcial {{5}} min",
+   "totality": ", totalidad {6} min",
+   "ecl_solar_fan": "{n}, {{0}}-{{1}}-{{2}} {{3}}:{{4}} UTC. Máximo del eclipse en {{5}}° {ns}, {{6}}° {ew}",
+   "star_title": "{n}: distancia, tamaño y datos",
+   "star_desc": "{n}: {kind} {inc}, a {{0}} años luz.",
+   "star_fan": "Tipo espectral {spec}, magnitud aparente {mag}, radio de unas {r} veces el del Sol, distancia {ly} años luz ({pc} pársecs). {inc}",
+   "where": "¿Dónde está {the} ahora? Posición en directo en {{0}}D",
+   "in_live": "{The} en el Sistema Solar en directo",
+   "see_now": "Mira dónde está {the} ahora",
+   "see_sun": "Mira el Sol y los planetas a su alrededor en un modelo {k}D del Sistema Solar en directo, con datos clave y explicaciones",
+   "see_body": "Mira {obj} en un modelo {k}D del Sistema Solar en directo, con datos clave y explicaciones"
+  },
+  "eclipse_text": {
+   "solar_desc": "La Luna tapa el Sol, pero solo a lo largo de una franja estrecha de la Tierra. Nunca mires al Sol sin gafas de eclipse adecuadas",
+   "lunar_total": "La Luna se vuelve de un rojo cobrizo al entrar en la sombra de la Tierra. Cualquiera que vea la Luna en ese momento puede observarlo",
+   "lunar_part": "La Luna entra en la sombra de la Tierra y una parte se oscurece. Se ve desde cualquier lugar donde la Luna esté sobre el horizonte",
+   "lunar_why": "La Tierra queda justo entre el Sol y la Luna, así que su sombra cae sobre la Luna. Un eclipse total se ve rojo porque la atmósfera terrestre desvía la luz roja del Sol hacia la sombra",
+   "Annular solar eclipse": "La Luna está un poco demasiado lejos de la Tierra para tapar todo el Sol, así que queda un anillo brillante a su alrededor. Hace falta protección ocular todo el tiempo",
+   "Total solar eclipse": "La Luna tapa todo el Sol y el día se oscurece unos minutos a lo largo de una franja estrecha. Usa gafas de eclipse en todas las fases parciales",
+   "Partial solar eclipse": "La Luna tapa solo una parte del Sol. Hace falta protección ocular todo el tiempo"
+  },
+  "star_kinds": {
+   "white main-sequence star with a white dwarf companion": "estrella blanca de la secuencia principal con una enana blanca como compañera",
+   "white-yellow bright giant": "gigante luminosa blanco-amarilla",
+   "pair of Sun-like stars (Alpha Centauri A and B)": "pareja de estrellas parecidas al Sol (Alfa Centauri A y B)",
+   "orange giant": "gigante naranja",
+   "white main-sequence star": "estrella blanca de la secuencia principal",
+   "pair of yellow giants": "pareja de gigantes amarillas",
+   "blue supergiant": "supergigante azul",
+   "white-yellow star with a white dwarf companion": "estrella blanco-amarilla con una enana blanca como compañera",
+   "blue main-sequence star": "estrella azul de la secuencia principal",
+   "red supergiant": "supergigante roja",
+   "blue giant (three stars)": "gigante azul (tres estrellas)",
+   "blue star system": "sistema de estrellas azules",
+   "pair of hot blue stars": "pareja de estrellas azules muy calientes",
+   "orange giant with a planet": "gigante naranja con un planeta",
+   "white supergiant": "supergigante blanca",
+   "blue-white star": "estrella blanco-azulada",
+   "system of six stars": "sistema de seis estrellas",
+   "yellow supergiant": "supergigante amarilla"
+  },
+  "star_about": {
+   "The brightest star in the night sky, low in the south on winter evenings in the north": "La estrella más brillante del cielo nocturno, baja hacia el sur en las noches de invierno del hemisferio norte",
+   "The second-brightest star, best seen from the southern half of the world": "La segunda estrella más brillante, mejor visible desde la mitad sur del mundo",
+   "The nearest star you can see with your eyes, only visible from the southern hemisphere": "La estrella más cercana que puedes ver a simple vista, visible solo desde el hemisferio sur",
+   "The brightest star in the northern sky, with a warm orange colour": "La estrella más brillante del cielo del norte, de un cálido color naranja",
+   "A brilliant blue-white star high overhead on northern summer nights": "Una brillante estrella blanco-azulada, en lo alto en las noches de verano del hemisferio norte",
+   "A bright yellow star high in northern winter skies": "Una brillante estrella amarilla, alta en los cielos de invierno del hemisferio norte",
+   "The bright blue-white star at Orion's foot": "La brillante estrella blanco-azulada en el pie de Orión",
+   "A nearby bright star that rises just before Sirius": "Una brillante estrella cercana que sale justo antes que Sirio",
+   "A bright blue star at the end of the river Eridanus, seen from the south": "Una brillante estrella azul al final del río Erídano, visible desde el sur",
+   "The red star on Orion's shoulder, one of the biggest stars you can see": "La estrella roja en el hombro de Orión, una de las estrellas más grandes que se pueden ver",
+   "One of the two pointer stars that lead to the Southern Cross": "Una de las dos estrellas guía que llevan a la Cruz del Sur",
+   "One corner of the Summer Triangle, with Vega and Deneb": "Una esquina del Triángulo de Verano, con Vega y Deneb",
+   "The brightest star of the Southern Cross, shown on several national flags": "La estrella más brillante de la Cruz del Sur, presente en varias banderas nacionales",
+   "The orange eye of Taurus the bull": "El ojo naranja del Toro",
+   "The red heart of Scorpius, a rival of Mars in colour": "El corazón rojo del Escorpión, rival de Marte en color",
+   "The bright blue star of Virgo, found by following the arc from Arcturus": "La brillante estrella azul de Virgo, que se encuentra siguiendo el arco desde Arturo",
+   "The brighter of the Gemini twins, next to Castor": "La más brillante de los gemelos de Géminis, junto a Cástor",
+   "A lonely bright star low in the southern autumn sky": "Una solitaria estrella brillante, baja en el cielo de otoño del sur",
+   "The tail of Cygnus the swan and one corner of the Summer Triangle": "La cola del Cisne y una esquina del Triángulo de Verano",
+   "The heart of Leo the lion, sitting almost on the Sun's path": "El corazón del León, casi sobre el camino del Sol",
+   "The second Gemini twin, which is really six stars": "El segundo gemelo de Géminis, que en realidad son seis estrellas",
+   "The North Star. It stays still while the whole sky turns around it": "La Estrella Polar. Se queda quieta mientras todo el cielo gira a su alrededor"
+  },
+  "body_short": {
+   "sun": "La estrella en el centro del Sistema Solar. Contiene el {0} % de toda su masa",
+   "mercury": "El planeta más pequeño y el más cercano al Sol. Un año allí dura {0} días",
+   "venus": "El planeta más brillante de nuestro cielo y el más caliente, oculto bajo densas nubes",
+   "earth": "Nuestro hogar, el único lugar donde sabemos que hay vida",
+   "moon": "El único satélite natural de la Tierra. Siempre nos muestra la misma cara",
+   "mars": "El planeta rojo, con el mayor volcán del Sistema Solar",
+   "jupiter": "El planeta más grande, una enorme bola de gas con una tormenta mayor que la Tierra",
+   "saturn": "El planeta de los anillos. Sus anillos son de hielo y roca",
+   "uranus": "Un gigante de hielo que gira alrededor del Sol tumbado de lado",
+   "neptune": "El planeta más lejano, con los vientos más rápidos del Sistema Solar",
+   "pluto": "Un planeta enano del cinturón de Kuiper, con un glaciar en forma de corazón"
+  }
+ },
+ "it": {
+  "constellations": {
+   "Boötes": [
+    "Boote",
+    "nella costellazione del Boote",
+    "dalla costellazione del Boote"
+   ],
+   "Lyra": [
+    "Lira",
+    "nella costellazione della Lira",
+    "dalla costellazione della Lira"
+   ],
+   "Aquarius": [
+    "Acquario",
+    "nella costellazione dell'Acquario",
+    "dalla costellazione dell'Acquario"
+   ],
+   "Perseus": [
+    "Perseo",
+    "nella costellazione di Perseo",
+    "dalla costellazione di Perseo"
+   ],
+   "Draco": [
+    "Dragone",
+    "nella costellazione del Dragone",
+    "dalla costellazione del Dragone"
+   ],
+   "Orion": [
+    "Orione",
+    "nella costellazione di Orione",
+    "dalla costellazione di Orione"
+   ],
+   "Leo": [
+    "Leone",
+    "nella costellazione del Leone",
+    "dalla costellazione del Leone"
+   ],
+   "Gemini": [
+    "Gemelli",
+    "nella costellazione dei Gemelli",
+    "dalla costellazione dei Gemelli"
+   ],
+   "Ursa Minor": [
+    "Orsa Minore",
+    "nella costellazione dell'Orsa Minore",
+    "dalla costellazione dell'Orsa Minore"
+   ],
+   "Canis Major": [
+    "Cane Maggiore",
+    "nella costellazione del Cane Maggiore",
+    "dalla costellazione del Cane Maggiore"
+   ],
+   "Carina": [
+    "Carena",
+    "nella costellazione della Carena",
+    "dalla costellazione della Carena"
+   ],
+   "Centaurus": [
+    "Centauro",
+    "nella costellazione del Centauro",
+    "dalla costellazione del Centauro"
+   ],
+   "Auriga": [
+    "Auriga",
+    "nella costellazione dell'Auriga",
+    "dalla costellazione dell'Auriga"
+   ],
+   "Canis Minor": [
+    "Cane Minore",
+    "nella costellazione del Cane Minore",
+    "dalla costellazione del Cane Minore"
+   ],
+   "Eridanus": [
+    "Eridano",
+    "nella costellazione di Eridano",
+    "dalla costellazione di Eridano"
+   ],
+   "Aquila": [
+    "Aquila",
+    "nella costellazione dell'Aquila",
+    "dalla costellazione dell'Aquila"
+   ],
+   "Crux": [
+    "Croce del Sud",
+    "nella costellazione della Croce del Sud",
+    "dalla costellazione della Croce del Sud"
+   ],
+   "Taurus": [
+    "Toro",
+    "nella costellazione del Toro",
+    "dalla costellazione del Toro"
+   ],
+   "Scorpius": [
+    "Scorpione",
+    "nella costellazione dello Scorpione",
+    "dalla costellazione dello Scorpione"
+   ],
+   "Virgo": [
+    "Vergine",
+    "nella costellazione della Vergine",
+    "dalla costellazione della Vergine"
+   ],
+   "Piscis Austrinus": [
+    "Pesce Australe",
+    "nella costellazione del Pesce Australe",
+    "dalla costellazione del Pesce Australe"
+   ],
+   "Cygnus": [
+    "Cigno",
+    "nella costellazione del Cigno",
+    "dalla costellazione del Cigno"
+   ]
+  },
+  "showers": {
+   "Quadrantids": "Quadrantidi",
+   "Lyrids": "Liridi",
+   "Eta Aquariids": "Eta Aquaridi",
+   "Southern Delta Aquariids": "Delta Aquaridi Australi",
+   "Perseids": "Perseidi",
+   "Draconids": "Draconidi",
+   "Orionids": "Orionidi",
+   "Leonids": "Leonidi",
+   "Geminids": "Geminidi",
+   "Ursids": "Ursidi"
+  },
+  "planets": {
+   "mars": "Marte",
+   "jupiter": "Giove",
+   "saturn": "Saturno",
+   "uranus": "Urano",
+   "neptune": "Nettuno"
+  },
+  "eclipses": {
+   "Annular solar eclipse": "Eclissi solare anulare",
+   "Total solar eclipse": "Eclissi solare totale",
+   "Partial solar eclipse": "Eclissi solare parziale",
+   "Total lunar eclipse": "Eclissi lunare totale",
+   "Partial lunar eclipse": "Eclissi lunare parziale",
+   "Penumbral lunar eclipse": "Eclissi lunare di penombra"
+  },
+  "stars": {
+   "Sirius": "Sirio",
+   "Canopus": "Canopo",
+   "Rigil Kentaurus": "Rigil Kentaurus",
+   "Arcturus": "Arturo",
+   "Vega": "Vega",
+   "Capella": "Capella",
+   "Rigel": "Rigel",
+   "Procyon": "Procione",
+   "Achernar": "Achernar",
+   "Betelgeuse": "Betelgeuse",
+   "Hadar": "Hadar",
+   "Altair": "Altair",
+   "Acrux": "Acrux",
+   "Aldebaran": "Aldebaran",
+   "Antares": "Antares",
+   "Spica": "Spica",
+   "Pollux": "Polluce",
+   "Fomalhaut": "Fomalhaut",
+   "Deneb": "Deneb",
+   "Regulus": "Regolo",
+   "Castor": "Castore",
+   "Polaris": "Stella Polare"
+  },
+  "bodies": {
+   "sun": [
+    "il Sole",
+    "Il Sole",
+    "il Sole"
+   ],
+   "mercury": [
+    "Mercurio",
+    "Mercurio",
+    "Mercurio"
+   ],
+   "venus": [
+    "Venere",
+    "Venere",
+    "Venere"
+   ],
+   "earth": [
+    "la Terra",
+    "La Terra",
+    "la Terra"
+   ],
+   "moon": [
+    "la Luna",
+    "La Luna",
+    "la Luna"
+   ],
+   "mars": [
+    "Marte",
+    "Marte",
+    "Marte"
+   ],
+   "jupiter": [
+    "Giove",
+    "Giove",
+    "Giove"
+   ],
+   "saturn": [
+    "Saturno",
+    "Saturno",
+    "Saturno"
+   ],
+   "uranus": [
+    "Urano",
+    "Urano",
+    "Urano"
+   ],
+   "neptune": [
+    "Nettuno",
+    "Nettuno",
+    "Nettuno"
+   ],
+   "pluto": [
+    "Plutone",
+    "Plutone",
+    "Plutone"
+   ]
+  },
+  "compass": {
+   "N": "N",
+   "S": "S",
+   "E": "E",
+   "W": "O"
+  },
+  "phrases": {
+   "shower_title": "{n}: picco dello sciame meteorico {{0}}, data, ora e come vederlo",
+   "shower_desc": "{n}: picco dello sciame meteorico il {{0}}. Fino a {{1}} stelle cadenti all'ora da un luogo buio, meno vicino alle città. Meglio dopo mezzanotte",
+   "shower_peak_year": "{n}: picco dello sciame meteorico {{0}}",
+   "shower_peak": "{n}: picco dello sciame meteorico",
+   "shower_why": "La Terra attraversa la polvere lasciata {by} {p}. I granelli bruciano in alto nell'aria come stelle cadenti, che sembrano provenire {frm}",
+   "by_comet": "dalla cometa",
+   "by_asteroid": "dall'asteroide",
+   "comet": "cometa",
+   "asteroid": "asteroide",
+   "shower_fan": "{n}: ZHR circa {{0}}, radiante {inc}, corpo progenitore: {pk} {p}. Data del picco approssimativa (±{k} giorno",
+   "opp_title": "{n} in opposizione {{0}}: data, ora e come vederlo",
+   "opp_on": "{n} in opposizione il {{0}}.",
+   "opp": "{n} in opposizione",
+   "opp_bright": "{n} raggiunge la massima luminosità ed è visibile tutta la notte. Cercalo a est al tramonto",
+   "opp_dim": "{n} è il più vicino possibile quest'anno, ma serve comunque un telescopio per vederlo",
+   "opp_why": "La Terra passa tra il Sole e {n}. {n} è opposto al Sole nel nostro cielo, quindi sorge al tramonto, è più alto a mezzanotte ed è più vicino a noi",
+   "of": "di ",
+   "opp_fan": "Opposizione {of}{n} (longitudini eliocentriche uguali), {{0}}-{{1}}-{{2}} {{3}}:{{4}} UTC",
+   "ecl_title": "{n} {{0}}: data, ora e come vederla",
+   "ecl_on": "{n} il {{0}}.",
+   "ecl_lunar_fan": "{n}, massimo alle {{0}}-{{1}}-{{2}} {{3}}:{{4}} UTC. Fase parziale {{5}} min",
+   "totality": ", totalità {6} min",
+   "ecl_solar_fan": "{n}, {{0}}-{{1}}-{{2}} {{3}}:{{4}} UTC. Massimo dell'eclissi a {{5}}° {ns}, {{6}}° {ew}",
+   "star_title": "{n}: distanza, dimensioni e curiosità",
+   "star_desc": "{n}: {kind} {inc}, a {{0}} anni luce.",
+   "star_fan": "Tipo spettrale {spec}, magnitudine apparente {mag}, raggio circa {r} volte quello del Sole, distanza {ly} anni luce ({pc} parsec). {inc}",
+   "where": "Dov'è {the} adesso? Posizione in diretta in {{0}}D",
+   "in_live": "{The} nel Sistema solare in diretta",
+   "see_now": "Guarda dov'è {the} adesso",
+   "see_sun": "Guarda il Sole e i pianeti intorno a lui in un modello {k}D del Sistema solare in diretta, con dati chiave e spiegazioni",
+   "see_body": "Guarda {obj} in un modello {k}D del Sistema solare in diretta, con dati chiave e spiegazioni"
+  },
+  "eclipse_text": {
+   "solar_desc": "La Luna copre il Sole, ma solo lungo una stretta fascia della Terra. Non guardare mai il Sole senza occhiali adatti per le eclissi",
+   "lunar_total": "La Luna diventa rosso rame entrando nell'ombra della Terra. Chiunque veda la Luna in quel momento può osservarla",
+   "lunar_part": "La Luna entra nell'ombra della Terra e una parte si scurisce. Si vede ovunque la Luna sia sopra l'orizzonte",
+   "lunar_why": "La Terra si trova esattamente tra il Sole e la Luna, quindi la sua ombra cade sulla Luna. Un'eclissi totale appare rossa perché l'atmosfera terrestre devia la luce rossa del Sole nell'ombra",
+   "Annular solar eclipse": "La Luna è un po' troppo lontana dalla Terra per coprire tutto il Sole, quindi intorno resta un anello luminoso. Bisogna proteggere gli occhi per tutto il tempo",
+   "Total solar eclipse": "La Luna copre tutto il Sole e per qualche minuto il giorno si fa buio lungo una stretta fascia. Usa gli occhiali per eclissi in tutte le fasi parziali",
+   "Partial solar eclipse": "La Luna copre solo una parte del Sole. Bisogna proteggere gli occhi per tutto il tempo"
+  },
+  "star_kinds": {
+   "white main-sequence star with a white dwarf companion": "stella bianca di sequenza principale con una nana bianca come compagna",
+   "white-yellow bright giant": "gigante brillante bianco-gialla",
+   "pair of Sun-like stars (Alpha Centauri A and B)": "coppia di stelle simili al Sole (Alfa Centauri A e B)",
+   "orange giant": "gigante arancione",
+   "white main-sequence star": "stella bianca di sequenza principale",
+   "pair of yellow giants": "coppia di giganti gialle",
+   "blue supergiant": "supergigante blu",
+   "white-yellow star with a white dwarf companion": "stella bianco-gialla con una nana bianca come compagna",
+   "blue main-sequence star": "stella blu di sequenza principale",
+   "red supergiant": "supergigante rossa",
+   "blue giant (three stars)": "gigante blu (tre stelle)",
+   "blue star system": "sistema di stelle blu",
+   "pair of hot blue stars": "coppia di stelle blu molto calde",
+   "orange giant with a planet": "gigante arancione con un pianeta",
+   "white supergiant": "supergigante bianca",
+   "blue-white star": "stella bianco-azzurra",
+   "system of six stars": "sistema di sei stelle",
+   "yellow supergiant": "supergigante gialla"
+  },
+  "star_about": {
+   "The brightest star in the night sky, low in the south on winter evenings in the north": "La stella più luminosa del cielo notturno, bassa a sud nelle sere d'inverno dell'emisfero nord",
+   "The second-brightest star, best seen from the southern half of the world": "La seconda stella più luminosa, visibile al meglio dalla metà sud del mondo",
+   "The nearest star you can see with your eyes, only visible from the southern hemisphere": "La stella più vicina visibile a occhio nudo, solo dall'emisfero sud",
+   "The brightest star in the northern sky, with a warm orange colour": "La stella più luminosa del cielo settentrionale, di un caldo color arancione",
+   "A brilliant blue-white star high overhead on northern summer nights": "Una splendente stella bianco-azzurra, alta sopra la testa nelle notti d'estate dell'emisfero nord",
+   "A bright yellow star high in northern winter skies": "Una luminosa stella gialla, alta nei cieli invernali dell'emisfero nord",
+   "The bright blue-white star at Orion's foot": "La luminosa stella bianco-azzurra al piede di Orione",
+   "A nearby bright star that rises just before Sirius": "Una luminosa stella vicina che sorge poco prima di Sirio",
+   "A bright blue star at the end of the river Eridanus, seen from the south": "Una luminosa stella blu alla fine del fiume Eridano, visibile da sud",
+   "The red star on Orion's shoulder, one of the biggest stars you can see": "La stella rossa sulla spalla di Orione, una delle stelle più grandi che si possano vedere",
+   "One of the two pointer stars that lead to the Southern Cross": "Una delle due stelle puntatrici che portano alla Croce del Sud",
+   "One corner of the Summer Triangle, with Vega and Deneb": "Un vertice del Triangolo estivo, con Vega e Deneb",
+   "The brightest star of the Southern Cross, shown on several national flags": "La stella più luminosa della Croce del Sud, raffigurata su diverse bandiere nazionali",
+   "The orange eye of Taurus the bull": "L'occhio arancione del Toro",
+   "The red heart of Scorpius, a rival of Mars in colour": "Il cuore rosso dello Scorpione, rivale di Marte nel colore",
+   "The bright blue star of Virgo, found by following the arc from Arcturus": "La luminosa stella blu della Vergine, che si trova seguendo l'arco da Arturo",
+   "The brighter of the Gemini twins, next to Castor": "Il più luminoso dei due Gemelli, accanto a Castore",
+   "A lonely bright star low in the southern autumn sky": "Una solitaria stella luminosa, bassa nel cielo autunnale del sud",
+   "The tail of Cygnus the swan and one corner of the Summer Triangle": "La coda del Cigno e un vertice del Triangolo estivo",
+   "The heart of Leo the lion, sitting almost on the Sun's path": "Il cuore del Leone, quasi sul percorso del Sole",
+   "The second Gemini twin, which is really six stars": "Il secondo dei Gemelli, che in realtà è formato da sei stelle",
+   "The North Star. It stays still while the whole sky turns around it": "La Stella Polare. Resta ferma mentre tutto il cielo le gira intorno"
+  },
+  "body_short": {
+   "sun": "La stella al centro del Sistema solare. Contiene il {0}% di tutta la sua massa",
+   "mercury": "Il pianeta più piccolo e il più vicino al Sole. Un anno lì dura {0} giorni",
+   "venus": "Il pianeta più luminoso del nostro cielo e il più caldo, nascosto sotto dense nubi",
+   "earth": "La nostra casa, l'unico luogo dove sappiamo che c'è vita",
+   "moon": "L'unico satellite naturale della Terra. Ci mostra sempre la stessa faccia",
+   "mars": "Il pianeta rosso, con il vulcano più grande del Sistema solare",
+   "jupiter": "Il pianeta più grande, un'enorme palla di gas con una tempesta più grande della Terra",
+   "saturn": "Il pianeta con gli anelli. I suoi anelli sono fatti di ghiaccio e roccia",
+   "uranus": "Un gigante di ghiaccio che rotola intorno al Sole su un fianco",
+   "neptune": "Il pianeta più lontano, con i venti più veloci del Sistema solare",
+   "pluto": "Un pianeta nano nella fascia di Kuiper, con un ghiacciaio a forma di cuore"
+  }
+ }
+}

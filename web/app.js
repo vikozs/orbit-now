@@ -381,7 +381,7 @@ $("sat-btn").addEventListener("click", () => {
   renderLegend();
 });
 sats.load().then(() => {
-  if (sats.error) { $("sat-btn").title = `Satellites unavailable: ${sats.error}`; $("sat-btn").disabled = true; return; }
+  if (sats.error) { $("sat-btn").title = tf("Satellites unavailable: {0}", sats.error); $("sat-btn").disabled = true; return; }
   for (const [id, nm] of [[25544, "ISS"], [48274, "Tiangong"]]) {
     const s = sats.find(id);
     if (s) addLabel(`sat:${id}`, nm, () => satPos(s), () => 0.05, "sat", 12);

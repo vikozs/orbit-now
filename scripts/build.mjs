@@ -198,7 +198,7 @@ const SOURCES = [
   ["Positions of the Sun, Moon, planets and Pluto", "Astronomy Engine by Don Cross", "https://github.com/cosinekitty/astronomy", "MIT licence", "Computed in your browser for the current moment (accuracy about 1 arcminute)"],
   ["Physical data (size, orbit, day length, moons)", "NASA Planetary Fact Sheet", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/", "Public domain (U.S. Government work)", "Recorded at build time"],
   ["Descriptions", "Orbit Now, written for this site", "/about/", "Original text", "Written by hand"],
-  ["Translations (Slovenian)", "Orbit Now, translated for this site", "/about/", "Original text", "Written by hand; the browser's own voice reads pages aloud in the page's language"],
+  ["Translations (Slovenian, German, French, Spanish, Italian)", "Orbit Now, translated for this site", "/about/", "Original text", "Written by hand; the browser's own voice reads pages aloud in the page's language"],
   ["Satellites (orbital elements of all active satellites)", "CelesTrak GP data", "https://celestrak.org/", "Free to use; credit CelesTrak", "Live: read by our server at most every 2 hours, positions computed in your browser"],
   ["Satellite positions and station passes", "satellite.js (SGP4)", "https://github.com/shashwatak/satellite-js", "MIT licence", "Computed in your browser"],
   ["Your approximate location (for passes)", "Cloudflare, from your connection", "https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties", "Not stored", "Live, city level; or your device's location if you allow it"],

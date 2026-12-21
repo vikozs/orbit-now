@@ -208,3 +208,12 @@ section[id] { scroll-margin-top: 70px; }
 .top nav.langs { order: 3; margin-left: auto; gap: 4px; flex-wrap: nowrap; }
 .top nav.langs a { font-size: 13px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 6px; }
 .top nav.langs a[aria-current] { color: var(--ink); border-color: var(--accent); }
+
+/* 0.11: on phones the top bar has two rows: name + languages, then the menu as one scrolling line */
+@media (max-width: 640px) {
+  .top { flex-wrap: wrap; row-gap: 6px; }
+  .top nav:not(.langs) { order: 4; width: 100%; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-bottom: 2px; }
+  .top nav:not(.langs)::-webkit-scrollbar { display: none; }
+  .top nav.langs { gap: 3px; }
+  .top nav.langs a { font-size: 12px; padding: 1px 5px; }
+}

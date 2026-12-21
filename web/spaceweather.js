@@ -87,7 +87,7 @@ export function createSpaceWeather({ scene, earth, earthSize }) {
       const nowX = rows.findIndex((e) => utc(e.time_tag) > new Date());
       h += `<svg class="kpchart" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="Kp index for the last days and the forecast">` +
         [5, 7].map((g) => `<line x1="0" x2="${W}" y1="${H - (g / 9) * H}" y2="${H - (g / 9) * H}" stroke="#2a3550" stroke-dasharray="3 3"/><text x="${W - 2}" y="${H - (g / 9) * H - 3}" fill="#9aa4ba" font-size="10" text-anchor="end">G${g - 4}</text>`).join("") +
-        rows.map((e, i) => `<rect x="${i * bw + 0.5}" y="${H - (e.kp / 9) * H}" width="${bw - 1}" height="${(e.kp / 9) * H}" fill="${kpColor(e.kp)}" opacity="${e.observed === "predicted" ? 0.45 : 0.9}"><title>${utc(e.time_tag).toLocaleString(LOCALE)} Kp ${e.kp} (${e.observed})</title></rect>`).join("") +
+        rows.map((e, i) => `<rect x="${i * bw + 0.5}" y="${H - (e.kp / 9) * H}" width="${bw - 1}" height="${(e.kp / 9) * H}" fill="${kpColor(e.kp)}" opacity="${e.observed === "predicted" ? 0.45 : 0.9}"><title>${utc(e.time_tag).toLocaleString(LOCALE)} Kp ${e.kp} (${tx(e.observed)})</title></rect>`).join("") +
         (nowX > 0 ? `<line x1="${nowX * bw}" x2="${nowX * bw}" y1="0" y2="${H}" stroke="#e8ecf5"/><text x="${nowX * bw + 3}" y="10" fill="#e8ecf5" font-size="10">now</text>` : "") +
         `<text x="0" y="${H + 14}" fill="#9aa4ba" font-size="10">${utc(rows[0].time_tag).toLocaleDateString(LOCALE)}</text><text x="${W}" y="${H + 14}" fill="#9aa4ba" font-size="10" text-anchor="end">forecast (faded)</text></svg>`;
     }

@@ -2,6 +2,7 @@
 // Run: npm run build && node scripts/check.mjs   (also runs in GitHub Actions on every push)
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative as rel0, sep } from "node:path";
+import { LANGS } from "../web/i18n.js";
 const relative = (a, b) => rel0(a, b).split(sep).join("/");
 const OUT = "dist";
 const errors = [];
@@ -15,6 +16,7 @@ async function walk(dir) {
   return out;
 }
 const files = await walk(OUT);
+const langOf = (p) => (LANGS.find((l) => l.code !== "en" && p.startsWith(`/${l.code}/`)) || { code: "en" }).code;
 if (files.length >= 20000) err(`too many files: ${files.length} (Cloudflare allows < 20,000)`);
 for (const f of files) if ((await stat(f)).size >= 25 * 1024 * 1024) err(`file too large: ${f}`);
 const html = files.filter((f) => f.endsWith(".html") && !f.endsWith("404.html"));
@@ -23,7 +25,7 @@ const paths = new Set(html.map((f) => "/" + relative(OUT, f).replace(/index\.htm
 for (const f of html) {
   const t = await readFile(f, "utf8"), r = relative(OUT, f), p = "/" + r.replace(/index\.html$/, "");
   for (const [re, what] of [
-    [p.startsWith("/sl/") ? /<html lang="sl">/ : /<html lang="en">/, "html lang"],
+    [new RegExp(`<html lang="${langOf(p)}">`), "html lang"],
     [/hreflang="x-default"/, "hreflang alternates"], [/<title>[^<]{5,}<\/title>/, "title"],
     [/<meta name="description" content="[^"]{40,}"/, "description (40+ chars)"],
     [/<link rel="canonical" href="https:\/\/[^"]+"/, "canonical"],
@@ -36,9 +38,10 @@ for (const f of html) {
     if (!paths.has(h)) err(`${r}: broken link ${h}`);
   }
   // a page in another language links to pages in its own language (or to the language switch)
-  if (p.startsWith("/sl/")) for (const m of t.matchAll(/<a [^>]*href="(\/[^"?#]*)"[^>]*>/g)) {
-    if (/\.[a-z]{2,12}$/.test(m[1]) || /hreflang="en"/.test(m[0])) continue;
-    if (!m[1].startsWith("/sl/")) err(`${r}: link to English page ${m[1]}`);
+  const lp = langOf(p);
+  if (lp !== "en") for (const m of t.matchAll(/<a [^>]*href="(\/[^"?#]*)"[^>]*>/g)) {
+    if (/\.[a-z]{2,12}$/.test(m[1]) || /hreflang="[a-z]{2}"/.test(m[0])) continue;
+    if (!m[1].startsWith(`/${lp}/`)) err(`${r}: link to a page in another language ${m[1]}`);
   }
   const ld = t.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   if (ld) { try { JSON.parse(ld[1]); } catch { err(`${r}: invalid JSON-LD`); } }

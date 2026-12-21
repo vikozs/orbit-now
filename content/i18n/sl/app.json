@@ -403,5 +403,6 @@
  "Reddit": "Reddit",
  "WhatsApp": "WhatsApp",
  "X": "X",
- "Choose mode": "Izberi način"
+ "Choose mode": "Izberi način",
+ "Satellites unavailable: {0}": "Sateliti niso na voljo: {0}"
 }
