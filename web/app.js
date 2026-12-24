@@ -148,7 +148,9 @@ function addLabel(key, text, pos, size, cls = "", maxDist = Infinity, vis = null
   el.textContent = text;
   el.addEventListener("click", () => select(key));
   labelLayer.appendChild(el);
-  labelList.push({ key, el, pos, size, maxDist, vis });
+  // priority when labels collide: planets first, then moons, spacecraft and comets, satellites last
+  const prio = /\bsat\b/.test(cls) ? 4 : /probe|comet/.test(cls) ? 3 : /small/.test(cls) ? 2 : 0;
+  labelList.push({ key, el, pos, size, maxDist, vis, text, cls, prio, w: 0 });
 }
 // the Moon's label only shows near Earth; in the overview it sits on top of Earth's
 for (const b of bodies) addLabel(b.slug, b.name, () => meshes[b.slug].position, () => sizeOf(b), "", b.slug === "moon" ? 30 : Infinity);
@@ -177,6 +179,7 @@ ui.innerHTML = `
   <div class="speed" id="t-speed"></div>
 </div>
 <div class="scalebar">
+  <button type="button" id="find-btn" aria-haspopup="true" title="Find">🔍 Find</button>
   <button type="button" id="sat-btn" aria-pressed="true">Satellites</button>
   <button type="button" id="pass-btn">Spot the ISS</button>
   <button type="button" id="sw-btn">Space weather</button>
@@ -187,6 +190,10 @@ ui.innerHTML = `
   <button type="button" id="scale">Distances: compressed</button>
   <button type="button" id="share-btn">Share</button>
   <button type="button" id="mode-btn"></button>
+</div>
+<div class="findbox" id="findbox" hidden role="dialog" aria-label="Find">
+  <input type="search" id="find-q" placeholder="Planet, moon, spacecraft, comet …" autocomplete="off" aria-label="Find a planet, moon, spacecraft or comet">
+  <ul id="find-res" role="listbox"></ul>
 </div>
 <aside class="panel" id="panel" hidden aria-live="polite"></aside>
 <div class="legend" id="legend" hidden></div>
@@ -334,6 +341,47 @@ function renderPanel() {
   p.querySelector(".x").addEventListener("click", closePanel);
 }
 function closePanel() { $("panel").hidden = true; selected = null; follow = false; }
+
+// ---- Find: jump to any planet, moon, spacecraft, comet or labelled satellite ----
+const KIND = (L) => (/\bsat\b/.test(L.cls) ? "Satellite" : /probe/.test(L.cls) ? "Space probe" : /comet/.test(L.cls) ? "Comet" : /small/.test(L.cls) ? "Moon" : L.key === "sun" ? "Star" : L.key === "moon" ? "Moon" : "Planet");
+const fold = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function findResults(q) {
+  const f = fold(q.trim()), seen = new Set(), out = [];
+  for (const L of labelList) {
+    if (seen.has(L.key)) continue;
+    const names = [L.el.textContent, L.text].map(fold);
+    const at = f ? Math.min(...names.map((n) => { const i = n.indexOf(f); return i < 0 ? 99 : i === 0 ? 0 : 1; })) : L.prio;
+    if (at === 99) continue;
+    seen.add(L.key); out.push([at, L.prio, L]);
+  }
+  return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 8).map((x) => x[2]);
+}
+function renderFind() {
+  const res = findResults($("find-q").value);
+  $("find-res").innerHTML = res.length ? res.map((L, i) => `<li><button type="button" data-k="${L.key}"${i === 0 ? ' class="first"' : ""}>${L.el.textContent}<span>${tx(KIND(L))}</span></button></li>`).join("") : `<li class="none">${tx("Nothing found")}</li>`;
+}
+function openFind() { $("findbox").hidden = false; $("find-q").value = ""; renderFind(); $("find-q").focus(); }
+function closeFind() { $("findbox").hidden = true; }
+$("find-btn").addEventListener("click", () => ($("findbox").hidden ? openFind() : closeFind()));
+$("find-q").addEventListener("input", renderFind);
+$("find-q").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { const b = $("find-res").querySelector("button"); if (b) { select(b.dataset.k); closeFind(); } }
+  if (e.key === "Escape") closeFind();
+});
+$("find-res").addEventListener("click", (e) => { const b = e.target.closest("button[data-k]"); if (b) { select(b.dataset.k); closeFind(); } });
+
+// ---- Keyboard: / find, space pause, , and . slower and faster, N now, S share, Esc close ----
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  const k = e.key;
+  if (k === "/" || k === "f") { e.preventDefault(); openFind(); }
+  else if (k === " ") { e.preventDefault(); $("t-pause").click(); }
+  else if (k === "," || k === "<") $("t-slower").click();
+  else if (k === "." || k === ">") $("t-faster").click();
+  else if (k === "n") $("t-now").click();
+  else if (k === "s") $("share-btn").click();
+  else if (k === "Escape") { if (!$("findbox").hidden) closeFind(); else closePanel(); }
+});
 
 // ---- Satellites ----
 const sats = createSatellites({ scene, earth: meshes.earth, earthSize: sizeOf(bySlug.earth) });
@@ -666,8 +714,8 @@ function resize() {
 addEventListener("resize", resize);
 
 const v = new THREE.Vector3();
-function placeLabels() {
-  const w = stage.clientWidth, h = stage.clientHeight;
+function placeLabels(now = performance.now()) {
+  const w = stage.clientWidth, h = stage.clientHeight, shown = [];
   for (const L of labelList) {
     const P = L.pos();
     v.copy(P).project(camera);
@@ -679,10 +727,28 @@ function placeLabels() {
     // keep the label just right of the body's disc, however close the camera is
     const dist = camera.position.distanceTo(P);
     const px = (L.size() / (dist * Math.tan((camera.fov * Math.PI) / 360))) * (h / 2);
-    el.style.transform = `translate(${((v.x + 1) / 2) * w + Math.min(px, w / 3)}px, ${((1 - v.y) / 2) * h}px)`;
+    L.x = ((v.x + 1) / 2) * w + Math.min(px, w / 3); L.y = ((1 - v.y) / 2) * h;
+    el.style.transform = `translate(${L.x}px, ${L.y}px)`;
     el.classList.toggle("sel", L.key === selected);
+    shown.push(L);
+  }
+  // labels that would overlap one with a higher priority are hidden (the selected one always wins)
+  if (now - lastMeasure > 2000) { lastMeasure = now; for (const L of shown) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; } }
+  shown.sort((a, b) => (b.key === selected) - (a.key === selected) || a.prio - b.prio || RANK(a.key) - RANK(b.key));
+  const kept = [];
+  for (const L of shown) {
+    if (!L.w) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; }
+    // try the spot itself, then one line below or above; only if all three are taken, hide the label
+    const free = (y) => !kept.some((K) => L.x < K.x + K.w && K.x < L.x + L.w && Math.abs(y - K.y) < (L.h + K.h) / 2);
+    const y = [L.y, L.y + L.h, L.y - L.h].find(free);
+    if (y == null) { L.el.style.display = "none"; continue; }
+    if (y !== L.y) { L.y = y; L.el.style.transform = `translate(${L.x}px, ${y}px)`; }
+    kept.push(L);
   }
 }
+let lastMeasure = 0;
+const ORDER = ["sun", "earth", "jupiter", "saturn", "mars", "venus", "mercury", "uranus", "neptune", "pluto", "moon"];
+const RANK = (k) => { const i = ORDER.indexOf(k); return i < 0 ? 99 : i; };
 
 let prev = performance.now(), lastPanel = 0, lastOrbit = simTime.getTime(), lastSat = simTime.getTime();
 function frame(now) {

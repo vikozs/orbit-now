@@ -405,5 +405,12 @@
  "X": "X",
  "Choose mode": "Izberi način",
  "Satellites unavailable: {0}": "Sateliti niso na voljo: {0}",
- "🔇 Your browser could not read aloud. Try another browser, or add a voice for this language in your system settings": "🔇 Tvoj brskalnik ni mogel brati na glas. Poskusi drug brskalnik ali v nastavitvah sistema dodaj glas za ta jezik"
+ "🔇 Your browser could not read aloud. Try another browser, or add a voice for this language in your system settings": "🔇 Tvoj brskalnik ni mogel brati na glas. Poskusi drug brskalnik ali v nastavitvah sistema dodaj glas za ta jezik",
+ "🔍 Find": "🔍 Najdi",
+ "Find": "Najdi",
+ "Planet, moon, spacecraft, comet": "Planet, luna, sonda, komet",
+ "Find a planet, moon, spacecraft or comet": "Najdi planet, luno, sondo ali komet",
+ "Satellite": "Satelit",
+ "Space probe": "Sonda",
+ "Nothing found": "Ni zadetkov"
 }

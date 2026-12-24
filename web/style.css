@@ -217,3 +217,15 @@ section[id] { scroll-margin-top: 70px; }
   .top nav.langs { gap: 3px; }
   .top nav.langs a { font-size: 12px; padding: 1px 5px; }
 }
+
+/* 0.12: Find box in the model */
+.findbox { position: absolute; right: 12px; top: 56px; z-index: 6; width: min(340px, calc(100% - 24px)); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+.findbox[hidden] { display: none; }
+.findbox input { width: 100%; font: inherit; color: var(--ink); background: #0b1120; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.findbox input:focus { outline: none; border-color: var(--accent); }
+.findbox ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.findbox li button { width: 100%; display: flex; justify-content: space-between; gap: 10px; text-align: left; background: none; border: 0; border-radius: 6px; padding: 7px 8px; cursor: pointer; }
+.findbox li button:hover, .findbox li button:focus, .findbox li button.first { background: rgba(127,178,255,.12); }
+.findbox li button span { color: var(--quiet); font-size: 13px; }
+.findbox li.none { color: var(--quiet); padding: 7px 8px; font-size: 14px; }
+@media (max-width: 640px) { .findbox { top: 8px; left: 8px; right: 8px; width: auto; } }

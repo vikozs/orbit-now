@@ -405,5 +405,12 @@
  "X": "X",
  "Choose mode": "Scegli la modalità",
  "Satellites unavailable: {0}": "Satelliti non disponibili: {0}",
- "🔇 Your browser could not read aloud. Try another browser, or add a voice for this language in your system settings": "🔇 Il tuo browser non è riuscito a leggere ad alta voce. Prova un altro browser o aggiungi una voce per questa lingua nelle impostazioni di sistema"
+ "🔇 Your browser could not read aloud. Try another browser, or add a voice for this language in your system settings": "🔇 Il tuo browser non è riuscito a leggere ad alta voce. Prova un altro browser o aggiungi una voce per questa lingua nelle impostazioni di sistema",
+ "🔍 Find": "🔍 Cerca",
+ "Find": "Cerca",
+ "Planet, moon, spacecraft, comet": "Pianeta, luna, sonda, cometa",
+ "Find a planet, moon, spacecraft or comet": "Trova un pianeta, una luna, una sonda o una cometa",
+ "Satellite": "Satellite",
+ "Space probe": "Sonda spaziale",
+ "Nothing found": "Nessun risultato"
 }
