@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Orbit Now: a live 3D model of the Solar System, computed for this moment",
+  "license": "MIT",
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "npm run build && wrangler dev",
