@@ -33,7 +33,7 @@ export function makeReader(lang, log) {
     // English can use the default voice before the list of voices has arrived
     available: function () { return !!S && (S.getVoices().some(function (v) { return re.test(v.lang); }) || (lang === "en" && !S.getVoices().length)); },
     stop: function () { run++; if (S) S.cancel(); },
-    speak: function (texts, done, failed) {
+    speak: function (texts, done, failed, progress) {
       var my = ++run, parts = chunks([].concat(texts)), i = 0;
       if (!S) { if (failed) failed(); return; }
       log(navigator.userAgent + " | voices for " + lang + ": " + S.getVoices().filter(function (v) { return re.test(v.lang); }).length + " of " + S.getVoices().length);
@@ -43,6 +43,7 @@ export function makeReader(lang, log) {
         if (i >= parts.length) { if (done) done(); return; }
         var vs = voices();
         if (!vs.length) { run++; if (failed) failed(); return; }
+        if (progress) progress(i, parts.length);
         var vo = vs[0];
         var u = new SpeechSynthesisUtterance(parts[i]), started = false, over = false, t0 = Date.now();
         keep = u; // a reference, so the browser does not drop the utterance and its events

@@ -18,10 +18,21 @@ export function createTours({ select, setTime, setSpeed, mode, onEnd }) {
   let tour = null, i = 0, voiceOn = false, auto = false, timer = null;
   // voice: read each stop aloud; auto: go on to the next stop by itself (after the voice, or after a pause)
   function next() { if (!tour) return; if (i < tour.steps.length - 1) { i++; show(); } else end(); }
+  // the bar under the text shows how far the voice (or the pause before the next stop) has got
+  function bar(frac, ms = 0) {
+    const b = card.querySelector(".tbar i");
+    if (!b) return;
+    b.style.transition = "none"; b.style.width = `${frac * 100}%`;
+    if (ms) { void b.offsetWidth; b.style.transition = `width ${ms}ms linear`; b.style.width = "100%"; }
+  }
   function schedule(text) {
     clearTimeout(timer);
-    if (voiceOn) speak(`${i === 0 ? t(tour.title) + ". " : ""}${t(text)}`, () => { if (auto) timer = setTimeout(next, 1500); });
-    else if (auto) timer = setTimeout(next, Math.max(5000, text.length * 70));
+    const quiet = () => { const ms = Math.max(5000, text.length * 70); bar(0, auto ? ms : 0); if (auto) timer = setTimeout(next, ms); };
+    if (voiceOn) speak(`${i === 0 ? t(tour.title) + ". " : ""}${t(text)}`,
+      () => { bar(1); if (auto) timer = setTimeout(next, 1500); },
+      () => { voiceOn = false; const n = card.querySelector(".vnote"); if (n) n.hidden = false; card.querySelector(".vo")?.setAttribute("aria-pressed", "false"); quiet(); },
+      (k, n) => bar(k / n));
+    else quiet();
   }
 
   function show() {
@@ -29,7 +40,7 @@ export function createTours({ select, setTime, setSpeed, mode, onEnd }) {
     if (s.t) setTime(new Date(s.t));
     if (s.speed !== undefined) setSpeed(s.speed);
     select(s.focus);
-    card.innerHTML = `<p class="tt"></p><p class="tx"></p>
+    card.innerHTML = `<p class="tt"></p><p class="tx"></p><div class="tbar" aria-hidden="true"><i></i></div><p class="vnote small" hidden>This device could not read aloud, so the text moves on by itself.</p>
 <div class="tn"><button type="button" class="pv">◀ Back</button><span>${i + 1} / ${tour.steps.length}</span><button type="button" class="nx"></button><button type="button" class="ex" aria-label="End tour">×</button></div>
 <div class="tn tv">${canSpeak() ? `<button type="button" class="vo" aria-pressed="${voiceOn}">🔊 Read aloud</button>` : ""}<button type="button" class="au" aria-pressed="${auto}">▶ Play by itself</button></div>`;
     card.querySelector(".tt").textContent = tour.title;

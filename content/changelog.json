@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.12.3",
+   "date": "2026-12-24",
+   "text": "Guided tours show a thin bar under the text with how far the voice, or the pause before the next stop, has got. If the device cannot read aloud, the tour says so and moves on by itself at reading pace."
+  },
+  {
    "version": "0.12.2",
    "date": "2026-12-24",
    "text": "Sky tonight has a Night vision button that turns the whole screen dim red, so your eyes stay used to the dark while you look up. Every eclipse, meteor shower and opposition page now has an Add to calendar button."

@@ -426,5 +426,6 @@
  "🔴 Night vision": "🔴 Vision nocturne",
  "Turns the screen dim red, so your eyes stay used to the dark": "Passe l'écran en rouge sombre pour que vos yeux restent habitués à l'obscurité",
  "We could not tell where you are. Use your exact location": "Nous n'avons pas pu déterminer où vous êtes. Utilisez votre position exacte",
- "We could not tell where you are. Use your exact location to see your sky": "Nous n'avons pas pu déterminer où vous êtes. Utilisez votre position exacte pour voir votre ciel"
+ "We could not tell where you are. Use your exact location to see your sky": "Nous n'avons pas pu déterminer où vous êtes. Utilisez votre position exacte pour voir votre ciel",
+ "This device could not read aloud, so the text moves on by itself": "Cet appareil n'a pas pu lire à voix haute, le texte avance donc tout seul"
 }

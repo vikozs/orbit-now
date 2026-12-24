@@ -250,3 +250,6 @@ section[id] { scroll-margin-top: 70px; }
 html.redlight, html.redlight dialog[open] { filter: grayscale(1) sepia(1) saturate(8) hue-rotate(-45deg) brightness(0.55); }
 html.redlight { background: #000; }
 .redbtn[aria-pressed="true"] { border-color: #ff3b30 !important; }
+.tbar { height: 3px; background: rgba(127,178,255,.15); border-radius: 2px; overflow: hidden; margin: 4px 0 8px; }
+.tbar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.tourcard .vnote { color: var(--quiet); margin: 0 0 8px; }
