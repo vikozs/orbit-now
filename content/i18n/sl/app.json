@@ -446,5 +446,8 @@
  "Orbit from the JPL Small-Body Database, position computed": "Tirnica iz JPL Small-Body Database, lega izračunana",
  "Position computed with Astronomy Engine": "Lega izračunana z Astronomy Engine",
  "Position computed with Astronomy Engine (accurate to about an arcminute": "Lega izračunana z Astronomy Engine (natančna na približno ločno minuto",
- "All sources": "Vsi viri"
+ "All sources": "Vsi viri",
+ "Positions of the planets around the Sun right now, seen from above": "Lege planetov okoli Sonca v tem trenutku, gledano od zgoraj",
+ "Your browser cannot show the {0}D model, so this is a flat view from above. Distances are compressed": "Tvoj brskalnik ne more prikazati {0}D modela, zato je to ploski pogled od zgoraj. Razdalje so stisnjene",
+ "Live {0}D model of the Solar System. Choose a world with its label or with Find": "Živi {0}D model Osončja. Svet izbereš z njegovim napisom ali z Najdi"
 }

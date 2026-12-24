@@ -9,6 +9,7 @@ import { createSatellites, CATS, passes } from "./sats.js";
 import { createSpaceWeather } from "./spaceweather.js";
 import { createToday } from "./today.js";
 import { createSky } from "./sky.js";
+import { orrery2d, hasWebGL } from "./orrery2d.js";
 import { createBeyond } from "./beyond.js";
 import { createTours, TOUR_TEXT } from "./tours.js";
 import { worldTexture, moonTexture, ringTexture, SPIN_H, LOCAL_TO_ECEF } from "./worlds.js";
@@ -33,6 +34,7 @@ const store = { get: (k) => { try { return localStorage.getItem(k); } catch { re
 let mode = MODES[store.get("on-mode")] ? store.get("on-mode") : null;
 // ?embed=1: the model alone, for an <iframe> on another site (no menus; a link opens the full site)
 const EMBED = new URLSearchParams(location.search).get("embed") === "1";
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (EMBED) { document.documentElement.classList.add("embed"); if (!mode) mode = "curious"; }
 
 // ---- Scale: distances and sizes are compressed so that everything is visible ----
@@ -51,7 +53,11 @@ function toScene(v) {
 
 // ---- Scene ----
 const stage = document.getElementById("stage");
+// without WebGL: a flat view from above instead of the 3D model; the rest of the model does not start
+if (!hasWebGL()) { orrery2d(stage); throw new Error("WebGL is not available: showing the flat view"); }
 const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.domElement.setAttribute("role", "img");
+renderer.domElement.setAttribute("aria-label", tx("Live 3D model of the Solar System. Choose a world with its label or with Find"));
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
@@ -799,9 +805,15 @@ const ORDER = ["sun", "earth", "jupiter", "saturn", "mars", "venus", "mercury", 
 const RANK = (k) => { const i = ORDER.indexOf(k); return i < 0 ? 99 : i; };
 
 let prev = performance.now(), lastPanel = 0, lastOrbit = simTime.getTime(), lastSat = simTime.getTime();
+let lowRes = false, slowT = 0, slowN = 0;
 function frame(now) {
   const dt = Math.min(0.25, (now - prev) / 1000);
   prev = now;
+  // slow device: after a few seconds below about 24 frames per second, draw fewer pixels
+  if (!lowRes && document.visibilityState === "visible") {
+    slowT += dt; slowN++;
+    if (slowT > 4) { if (slowN / slowT < 24 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); resize(); lowRes = true; } slowT = 0; slowN = 0; }
+  }
   if (live) simTime = new Date();
   else simTime = new Date(simTime.getTime() + SPEEDS[speedIdx] * dt * 1000);
   // Orbits drift slowly (Pluto, precession); refresh them after a long jump in time
@@ -817,7 +829,7 @@ function frame(now) {
     const ex = extras[selected];
     const target = so ? satPos(so) : ex ? ex.pos() : meshes[selected].position;
     const delta = target.clone().sub(controls.target);
-    controls.target.add(delta.multiplyScalar(0.12));
+    controls.target.add(delta.multiplyScalar(REDUCED ? 1 : 0.12));
     camera.position.add(delta);
     const want = (so ? 3.5 : ex ? ex.near : Math.max(6, sizeOf(bySlug[selected]) * 16)) * (stage.clientWidth < 640 ? 1.6 : 1);
     const off = camera.position.clone().sub(controls.target);

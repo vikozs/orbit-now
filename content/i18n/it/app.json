@@ -446,5 +446,8 @@
  "Orbit from the JPL Small-Body Database, position computed": "Orbita dal JPL Small-Body Database, posizione calcolata",
  "Position computed with Astronomy Engine": "Posizione calcolata con Astronomy Engine",
  "Position computed with Astronomy Engine (accurate to about an arcminute": "Posizione calcolata con Astronomy Engine (precisa a circa un primo d'arco",
- "All sources": "Tutte le fonti"
+ "All sources": "Tutte le fonti",
+ "Positions of the planets around the Sun right now, seen from above": "Posizioni dei pianeti attorno al Sole in questo momento, viste dall'alto",
+ "Your browser cannot show the {0}D model, so this is a flat view from above. Distances are compressed": "Il tuo browser non può mostrare il modello {0}D, quindi questa è una vista piatta dall'alto. Le distanze sono compresse",
+ "Live {0}D model of the Solar System. Choose a world with its label or with Find": "Modello {0}D in diretta del sistema solare. Scegli un mondo con la sua etichetta o con Cerca"
 }
