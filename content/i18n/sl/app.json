@@ -427,5 +427,14 @@
  "Turns the screen dim red, so your eyes stay used to the dark": "Zaslon obarva temno rdeče, da se oči ne odvadijo teme",
  "We could not tell where you are. Use your exact location": "Nismo mogli ugotoviti, kje si. Uporabi svojo natančno lokacijo",
  "We could not tell where you are. Use your exact location to see your sky": "Nismo mogli ugotoviti, kje si. Uporabi svojo natančno lokacijo, da vidiš svoje nebo",
- "This device could not read aloud, so the text moves on by itself": "Ta naprava ne zna brati na glas, zato se besedilo premika samo"
+ "This device could not read aloud, so the text moves on by itself": "Ta naprava ne zna brati na glas, zato se besedilo premika samo",
+ "Whole Solar System": "Celotno Osončje",
+ "Top-down view": "Pogled od zgoraj",
+ "Inner planets": "Notranji planeti",
+ "View": "Pogled",
+ "Embed on your website": "Vdelaj na svojo spletno stran",
+ "Copy this code into your page. The model runs live inside it, without the menus": "To kodo prilepi na svojo stran. Model v njej teče v živo, brez menijev",
+ "Embed code": "Koda za vdelavo",
+ "Copy code": "Kopiraj kodo",
+ "Code copied": "Koda kopirana"
 }

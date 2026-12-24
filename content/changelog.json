@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.12.4",
+   "date": "2026-12-24",
+   "text": "Put the live model on any website: Share now has Embed on your website with a ready code to copy, and the embedded model shows without menus, with a link to the full site. Find offers ready-made views: the whole Solar System, top-down and the inner planets (also as ?view= in links)."
+  },
+  {
    "version": "0.12.3",
    "date": "2026-12-24",
    "text": "Guided tours show a thin bar under the text with how far the voice, or the pause before the next stop, has got. If the device cannot read aloud, the tour says so and moves on by itself at reading pace."

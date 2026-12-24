@@ -253,3 +253,10 @@ html.redlight { background: #000; }
 .tbar { height: 3px; background: rgba(127,178,255,.15); border-radius: 2px; overflow: hidden; margin: 4px 0 8px; }
 .tbar i { display: block; height: 100%; width: 0; background: var(--accent); }
 .tourcard .vnote { color: var(--quiet); margin: 0 0 8px; }
+
+/* 0.12.4: embedded model (?embed=1) */
+html.embed .top, html.embed .scalebar, html.embed .foot, html.embed .scalenote { display: none !important; }
+html.embed #stage { height: 100vh; height: 100dvh; }
+.embed-link { position: absolute; right: 10px; top: 10px; z-index: 6; font-size: 13px; padding: 4px 10px; border-radius: 999px; background: rgba(5,7,13,.75); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.sh-embed textarea { width: 100%; font: 12px/1.4 ui-monospace, monospace; color: var(--ink); background: #0b1120; border: 1px solid var(--line); border-radius: 8px; padding: 6px; margin: 6px 0; }
+html.embed .tstep, html.embed .jump { display: none; }

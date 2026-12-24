@@ -427,5 +427,14 @@
  "Turns the screen dim red, so your eyes stay used to the dark": "Pone la pantalla en rojo tenue para que tus ojos sigan acostumbrados a la oscuridad",
  "We could not tell where you are. Use your exact location": "No hemos podido saber dónde estás. Usa tu ubicación exacta",
  "We could not tell where you are. Use your exact location to see your sky": "No hemos podido saber dónde estás. Usa tu ubicación exacta para ver tu cielo",
- "This device could not read aloud, so the text moves on by itself": "Este dispositivo no ha podido leer en voz alta, así que el texto avanza solo"
+ "This device could not read aloud, so the text moves on by itself": "Este dispositivo no ha podido leer en voz alta, así que el texto avanza solo",
+ "Whole Solar System": "Todo el sistema solar",
+ "Top-down view": "Vista desde arriba",
+ "Inner planets": "Planetas interiores",
+ "View": "Vista",
+ "Embed on your website": "Insértalo en tu web",
+ "Copy this code into your page. The model runs live inside it, without the menus": "Copia este código en tu página. El modelo funciona en directo dentro, sin los menús",
+ "Embed code": "Código para insertar",
+ "Copy code": "Copiar código",
+ "Code copied": "Código copiado"
 }

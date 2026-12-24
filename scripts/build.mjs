@@ -617,6 +617,7 @@ document.getElementById("sun").onchange=function(){var s=Number(this.value),k=s/
 <p>Send pupils to the <a href="/sky-tonight/">sky tonight</a> page: it shows what is above their own home this evening, whether it will be cloudy and where to find the planets. Ask them to find one planet and one named star.</p>
 <h2>Good to know</h2>
 <ul><li>Every view can be shared: use the Share button to send pupils a link that opens the model at the same object and time.</li>
+<li>To put the live model on your class or school website, open Share and choose <b>Embed on your website</b>.</li>
 <li>All data sources and licences are listed on the <a href="/sources/">sources page</a>; positions are computed, never made up.</li>
 <li>The model shows sizes and distances enlarged so everything is visible. Talk about this with the <a href="/scale/">scale model</a>.</li></ul></main>`,
   }));

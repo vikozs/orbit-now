@@ -31,6 +31,9 @@ const MODES = {
 };
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 let mode = MODES[store.get("on-mode")] ? store.get("on-mode") : null;
+// ?embed=1: the model alone, for an <iframe> on another site (no menus; a link opens the full site)
+const EMBED = new URLSearchParams(location.search).get("embed") === "1";
+if (EMBED) { document.documentElement.classList.add("embed"); if (!mode) mode = "curious"; }
 
 // ---- Scale: distances and sizes are compressed so that everything is visible ----
 let linear = false;
@@ -364,6 +367,16 @@ function closePanel() { $("panel").hidden = true; selected = null; follow = fals
 // ---- Find: jump to any planet, moon, spacecraft, comet or labelled satellite ----
 const KIND = (L) => (/\bsat\b/.test(L.cls) ? "Satellite" : /probe/.test(L.cls) ? "Space probe" : /comet/.test(L.cls) ? "Comet" : /small/.test(L.cls) ? "Moon" : L.key === "sun" ? "Star" : L.key === "moon" ? "Moon" : "Planet");
 const fold = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// ready-made views; ?view=top|inner|whole
+const VIEWS = [["whole", "Whole Solar System"], ["top", "Top-down view"], ["inner", "Inner planets"]];
+function setView(v) {
+  const R = v === "inner" ? meshes.mars.position.length() * 1.5 : meshes.neptune.position.length() * 1.45;
+  closePanel();
+  controls.target.set(0, 0, 0);
+  if (v === "top") camera.position.set(0, R * 1.6, 0.01);
+  else camera.position.set(0, R * 0.55, R);
+  controls.update();
+}
 function findResults(q) {
   const f = fold(q.trim()), seen = new Set(), out = [];
   for (const L of labelList) {
@@ -376,18 +389,22 @@ function findResults(q) {
   return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 8).map((x) => x[2]);
 }
 function renderFind() {
-  const res = findResults($("find-q").value);
-  $("find-res").innerHTML = res.length ? res.map((L, i) => `<li><button type="button" data-k="${L.key}"${i === 0 ? ' class="first"' : ""}>${L.el.textContent}<span>${tx(KIND(L))}</span></button></li>`).join("") : `<li class="none">${tx("Nothing found")}</li>`;
+  const q = $("find-q").value.trim(), res = findResults(q);
+  const views = q ? "" : VIEWS.map(([v, n]) => `<li><button type="button" data-v="${v}">${tx(n)}<span>${tx("View")}</span></button></li>`).join("");
+  $("find-res").innerHTML = views + (res.length ? res.map((L, i) => `<li><button type="button" data-k="${L.key}"${i === 0 ? ' class="first"' : ""}>${L.el.textContent}<span>${tx(KIND(L))}</span></button></li>`).join("") : `<li class="none">${tx("Nothing found")}</li>`);
 }
 function openFind() { $("findbox").hidden = false; $("find-q").value = ""; renderFind(); $("find-q").focus(); }
 function closeFind() { $("findbox").hidden = true; }
 $("find-btn").addEventListener("click", () => ($("findbox").hidden ? openFind() : closeFind()));
 $("find-q").addEventListener("input", renderFind);
 $("find-q").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") { const b = $("find-res").querySelector("button"); if (b) { select(b.dataset.k); closeFind(); } }
+  if (e.key === "Enter") { const b = $("find-res").querySelector("button"); if (b) { b.click(); } }
   if (e.key === "Escape") closeFind();
 });
-$("find-res").addEventListener("click", (e) => { const b = e.target.closest("button[data-k]"); if (b) { select(b.dataset.k); closeFind(); } });
+$("find-res").addEventListener("click", (e) => {
+  const v = e.target.closest("button[data-v]"); if (v) { setView(v.dataset.v); closeFind(); return; }
+  const b = e.target.closest("button[data-k]"); if (b) { select(b.dataset.k); closeFind(); }
+});
 
 // ---- Keyboard: / find, space pause, , and . slower and faster, N now, S share, Esc close ----
 addEventListener("keydown", (e) => {
@@ -651,9 +668,14 @@ $("share-btn").addEventListener("click", () => {
 <p><input class="shurl" readonly aria-label="Link to this view"></p>
 <div class="share">${links.map(([n, h]) => `<a href="${h}">${n}</a>`).join("")}<button type="button" class="sh-copy">Copy link</button>${navigator.share ? '<button type="button" class="sh-native">More…</button>' : ""}</div>
 <p><button type="button" class="sh-png">Save a picture of this moment</button></p>
+<details class="sh-embed"><summary>Embed on your website</summary><p class="small">Copy this code into your page. The model runs live inside it, without the menus.</p><textarea class="emb" readonly rows="3" aria-label="Embed code"></textarea><button type="button" class="sh-embcopy">Copy code</button></details>
 <p><button value="x">Close</button></p></form>`;
   shareDlg.querySelector(".pt").textContent = selected || !live ? "The link opens the model at this object" + (live ? "." : " and at the moment shown.") : "The link opens the live model.";
   shareDlg.querySelector(".shurl").value = url;
+  const eu = new URL(url); eu.searchParams.set("embed", "1");
+  const code = `<iframe src="${eu}" width="800" height="500" style="border:0;max-width:100%" title="Orbit Now: the Solar System right now" loading="lazy" allowfullscreen></iframe>`;
+  shareDlg.querySelector(".emb").value = code;
+  shareDlg.querySelector(".sh-embcopy").addEventListener("click", (ev) => { navigator.clipboard?.writeText(code).then(() => { ev.target.textContent = "Code copied"; }).catch(() => shareDlg.querySelector(".emb").select()); });
   shareDlg.querySelector(".sh-copy").addEventListener("click", (ev) => {
     navigator.clipboard?.writeText(url).then(() => { ev.target.textContent = "Link copied"; }).catch(() => { shareDlg.querySelector(".shurl").select(); });
   });
@@ -828,3 +850,12 @@ updateTimeUi();
 if (params.get("focus") && bySlug[params.get("focus")]) select(params.get("focus"));
 if (!mode) dlg.showModal();
 requestAnimationFrame(frame);
+
+// after the first frames, so the planets are in place and the opening camera does not override the view
+if (params.get("view") && VIEWS.some(([v]) => v === params.get("view"))) setTimeout(() => setView(params.get("view")), 400);
+if (EMBED) {
+  const a = document.createElement("a");
+  const full = new URL(location.href); full.searchParams.delete("embed");
+  a.className = "embed-link"; a.href = full.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Orbit Now ↗";
+  stage.appendChild(a);
+}
