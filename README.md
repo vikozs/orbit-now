@@ -60,3 +60,7 @@ The NASA key is a Worker secret `NASA_API_KEY`, never in the repository. Credits
 [orbitnow.space/sources](https://orbitnow.space/sources/).
 
 Orbit Now is not affiliated with NASA, ESA or any data provider.
+
+## Licence
+[MIT](LICENSE) for the code and texts in this repository. Libraries, data and images from other sources keep their own
+licences, listed on [orbitnow.space/sources](https://orbitnow.space/sources/).
