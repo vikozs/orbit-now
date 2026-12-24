@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.12.7",
+   "date": "2026-12-24",
+   "text": "Automatic accuracy check: every release now compares the planet positions with NASA JPL Horizons and stops if they differ by more than one arcminute."
+  },
+  {
    "version": "0.12.6",
    "date": "2026-12-24",
    "text": "Orbit Now works on more devices: without 3D graphics (WebGL) it shows a flat live view of the planets from above, and on slow devices it draws fewer pixels to stay smooth. With reduced motion switched on in your system, the camera jumps instead of gliding and animations stop. Clearer keyboard focus and a description of the model for screen readers."

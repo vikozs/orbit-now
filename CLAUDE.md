@@ -22,3 +22,5 @@
 - NASA ključ: Worker secret NASA_API_KEY (Vid ga vpiše sam), nikoli v repozitorij.
 - Ob vsaki objavi zvišaj verzijo v package.json in dodaj vnos v content/changelog.json.
 - Različica 1.0 (in višje) samo z Vidovim izrecnim OK; do takrat objavljaj 0.x.
+- `npm run check` najprej zažene scripts/validate.mjs: lege planetov (astronomy-engine) proti NASA JPL Horizons (scripts/jpl-reference.json, prenos 24. 12. 2026); meja 1 ločna minuta.
+- Ključi v slovarjih: norm() vsako številko zamenja z {0}, {1} ("3D" -> "{0}D"); v besedilih spremenov se izogibaj številkam ali ključ zapiši s {0}.

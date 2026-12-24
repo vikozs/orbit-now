@@ -1,6 +1,6 @@
 {
   "name": "orbit-now",
-  "version": "0.12.6",
+  "version": "0.12.7",
   "private": true,
   "type": "module",
   "description": "Orbit Now: a live 3D model of the Solar System, computed for this moment",
@@ -9,7 +9,7 @@
     "build": "node scripts/build.mjs",
     "dev": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/validate.mjs && node scripts/check.mjs"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",

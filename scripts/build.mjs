@@ -265,6 +265,7 @@ await emit("/about/", page({
 <p>It is made for three kinds of visitors, and you choose on your first visit: <b>curious</b> people who want a quick look, <b>learners</b> and classrooms who want things explained simply, and <b>astronomy fans</b> who want numbers such as distances, magnitudes and coordinates. You can switch at any time with the button at the top right of the model.</p>
 <h2>How it works</h2>
 <p>Positions are not downloaded: your browser calculates them with Astronomy Engine, so the model works for any date and keeps running offline once loaded. Distances and sizes are not to scale, or the planets would be invisible dots; the model uses a compressed scale and says so.</p>
+<p>Every release compares these calculations with reference positions from NASA JPL Horizons for several dates and stops if any planet is off by more than one arcminute.</p>
 <h2>Independent and free</h2>
 <p>Orbit Now has no ads, no subscriptions and no tracking cookies. Visits are counted with Cloudflare Web Analytics, which uses no cookies and stores no personal data. It is not affiliated with NASA, ESA or any data provider. See <a href="/sources/">Data sources</a> for credits and licences.</p>
 <h2>Who made it</h2>
