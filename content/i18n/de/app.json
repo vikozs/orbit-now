@@ -436,5 +436,15 @@
  "Copy this code into your page. The model runs live inside it, without the menus": "Kopiere diesen Code in deine Seite. Das Modell läuft darin live, ohne Menüs",
  "Embed code": "Einbettungscode",
  "Copy code": "Code kopieren",
- "Code copied": "Code kopiert"
+ "Code copied": "Code kopiert",
+ "Orbit data age": "Alter der Bahndaten",
+ "{0} hours": "{0} Std",
+ "{0} days": "{0} Tage",
+ "position may be off by tens of km": "die Position kann um Dutzende km abweichen",
+ "Orbital elements from CelesTrak, position computed with satellite.js": "Bahnelemente von CelesTrak, Position mit satellite.js berechnet",
+ "Trajectory from NASA JPL Horizons": "Bahn aus NASA JPL Horizons",
+ "Orbit from the JPL Small-Body Database, position computed": "Bahn aus der JPL Small-Body Database, Position berechnet",
+ "Position computed with Astronomy Engine": "Position mit Astronomy Engine berechnet",
+ "Position computed with Astronomy Engine (accurate to about an arcminute": "Position mit Astronomy Engine berechnet (genau auf etwa eine Bogenminute",
+ "All sources": "Alle Quellen"
 }

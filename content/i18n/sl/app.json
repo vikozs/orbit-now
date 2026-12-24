@@ -436,5 +436,15 @@
  "Copy this code into your page. The model runs live inside it, without the menus": "To kodo prilepi na svojo stran. Model v njej teče v živo, brez menijev",
  "Embed code": "Koda za vdelavo",
  "Copy code": "Kopiraj kodo",
- "Code copied": "Koda kopirana"
+ "Code copied": "Koda kopirana",
+ "Orbit data age": "Starost podatkov o tirnici",
+ "{0} hours": "{0} h",
+ "{0} days": "{0} dni",
+ "position may be off by tens of km": "lega je lahko napačna za več deset km",
+ "Orbital elements from CelesTrak, position computed with satellite.js": "Tirnični elementi iz CelesTraka, lega izračunana s satellite.js",
+ "Trajectory from NASA JPL Horizons": "Pot iz NASA JPL Horizons",
+ "Orbit from the JPL Small-Body Database, position computed": "Tirnica iz JPL Small-Body Database, lega izračunana",
+ "Position computed with Astronomy Engine": "Lega izračunana z Astronomy Engine",
+ "Position computed with Astronomy Engine (accurate to about an arcminute": "Lega izračunana z Astronomy Engine (natančna na približno ločno minuto",
+ "All sources": "Vsi viri"
 }

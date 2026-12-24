@@ -436,5 +436,15 @@
  "Copy this code into your page. The model runs live inside it, without the menus": "Copia questo codice nella tua pagina. Il modello funziona in diretta al suo interno, senza i menu",
  "Embed code": "Codice da incorporare",
  "Copy code": "Copia codice",
- "Code copied": "Codice copiato"
+ "Code copied": "Codice copiato",
+ "Orbit data age": "Età dei dati orbitali",
+ "{0} hours": "{0} ore",
+ "{0} days": "{0} giorni",
+ "position may be off by tens of km": "la posizione può essere sbagliata di decine di km",
+ "Orbital elements from CelesTrak, position computed with satellite.js": "Elementi orbitali da CelesTrak, posizione calcolata con satellite.js",
+ "Trajectory from NASA JPL Horizons": "Traiettoria da NASA JPL Horizons",
+ "Orbit from the JPL Small-Body Database, position computed": "Orbita dal JPL Small-Body Database, posizione calcolata",
+ "Position computed with Astronomy Engine": "Posizione calcolata con Astronomy Engine",
+ "Position computed with Astronomy Engine (accurate to about an arcminute": "Posizione calcolata con Astronomy Engine (precisa a circa un primo d'arco",
+ "All sources": "Tutte le fonti"
 }

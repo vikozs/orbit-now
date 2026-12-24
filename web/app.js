@@ -1,6 +1,6 @@
 // Orbit Now: live 3D model of the Solar System. Positions are computed in the browser with
 // Astronomy Engine (MIT) for the displayed moment; nothing is fetched from external sources.
-import { LOCALE, t as tx, tf, tw, translateDom } from "./i18n.js";
+import { LANG, LOCALE, t as tx, tf, tw, translateDom } from "./i18n.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as A from "astronomy-engine";
@@ -346,7 +346,8 @@ function renderPanel() {
   if (satOf(selected)) return renderSatPanel(satOf(selected));
   if (extras[selected]) {
     const p = $("panel");
-    p.innerHTML = `<button type="button" class="x" aria-label="Close">×</button>${extras[selected].html(mode || "curious", simTime)}`;
+    const src = selected.startsWith("craft:") ? "Trajectory from NASA JPL Horizons" : selected.startsWith("comet:") ? "Orbit from the JPL Small-Body Database, position computed" : "Position computed with Astronomy Engine";
+    p.innerHTML = `<button type="button" class="x" aria-label="Close">×</button>${extras[selected].html(mode || "curious", simTime)}${srcLine(src)}`;
     p.querySelector(".x").addEventListener("click", closePanel);
     return;
   }
@@ -359,10 +360,11 @@ function renderPanel() {
 <p class="kind">${b.kind}</p>
 <p>${text}</p>
 <dl>${liveFacts(b).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
-<a href="/solar-system/${b.slug}/">More about ${b.name} →</a>`;
+<a href="/solar-system/${b.slug}/">More about ${b.name} →</a>${srcLine("Position computed with Astronomy Engine (accurate to about an arcminute)")}`;
   p.querySelector(".x").addEventListener("click", closePanel);
 }
 function closePanel() { $("panel").hidden = true; selected = null; follow = false; }
+function srcLine(what) { return `<p class="src">${tx(what)} · <a href="${LANG === "en" ? "" : "/" + LANG}/sources/">${tx("All sources")}</a></p>`; }
 
 // ---- Find: jump to any planet, moon, spacecraft, comet or labelled satellite ----
 const KIND = (L) => (/\bsat\b/.test(L.cls) ? "Satellite" : /probe/.test(L.cls) ? "Space probe" : /comet/.test(L.cls) ? "Comet" : /small/.test(L.cls) ? "Moon" : L.key === "sun" ? "Star" : L.key === "moon" ? "Moon" : "Planet");
@@ -435,6 +437,9 @@ function satFacts(s) {
   if (mode === "fan") {
     f.push(["NORAD ID", String(s.id)], ["Inclination", `${n0(d.inc, 2)}°`], ["Eccentricity", d.ecc.toFixed(5)], ["Elements from", d.epoch.replace("T", " ").slice(0, 16) + " UTC"]);
   }
+  // how old the orbit data (TLE) is: the older, the less exact the position
+  const ageH = (Date.now() - Date.parse(d.epoch.endsWith("Z") ? d.epoch : d.epoch + "Z")) / 3600e3;
+  if (isFinite(ageH)) f.push(["Orbit data age", (ageH < 48 ? tf("{0} hours", n0(Math.max(0, ageH))) : tf("{0} days", n0(ageH / 24, 1))) + (ageH > 72 ? " · " + tx("position may be off by tens of km") : "")]);
   return f;
 }
 function renderSatPanel(s) {
@@ -443,7 +448,7 @@ function renderSatPanel(s) {
   p.innerHTML = `<button type="button" class="x" aria-label="Close">×</button>
 <h2><span class="dot" style="background:${c.color}"></span></h2>
 <p class="kind"></p><p></p><dl>${satFacts(s).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
-${s.cat === "station" ? '<button type="button" class="linkbtn" id="pp-pass">When can I see it?</button>' : ""}`;
+${s.cat === "station" ? '<button type="button" class="linkbtn" id="pp-pass">When can I see it?</button>' : ""}${srcLine("Orbital elements from CelesTrak, position computed with satellite.js")}`;
   // names come from an external catalogue: set as text, never as HTML
   p.querySelector("h2").append(name);
   p.querySelector(".kind").textContent = c.label;
