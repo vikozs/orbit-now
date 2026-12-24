@@ -245,3 +245,8 @@ section[id] { scroll-margin-top: 70px; }
 .tstep { margin-top: 6px; }
 .tstep select { font: inherit; font-size: 14px; color: var(--ink); background: #121a2c; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; min-height: 34px; }
 .tstep button { min-width: 38px; font-weight: 600; }
+
+/* 0.12.2: night vision (Sky tonight): everything dim red */
+html.redlight, html.redlight dialog[open] { filter: grayscale(1) sepia(1) saturate(8) hue-rotate(-45deg) brightness(0.55); }
+html.redlight { background: #000; }
+.redbtn[aria-pressed="true"] { border-color: #ff3b30 !important; }

@@ -671,6 +671,17 @@ await emit("/sky-tonight/", page({
       : /solar eclipse/i.test(e.title) ? "<p><b>Never look at the Sun without certified eclipse glasses</b> (ISO 12312-2), not even when most of it is covered. Ordinary sunglasses are not safe. Only during the few minutes of totality, if you are on the path, is it safe to look without them.</p>"
       : /lunar eclipse/i.test(e.title) ? "<p>A lunar eclipse is completely safe to watch with your eyes, binoculars or a telescope. You can see it from anywhere the Moon is above the horizon at the time.</p>"
       : "<p>Look towards the east at sunset and follow the planet as it climbs higher during the night. Binoculars or a small telescope show more detail.</p>";
+    // calendar file: meteor showers as an all-day entry on the peak night, the rest at their moment (two hours)
+    const icsTxt = (t) => String(t).replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
+    const icsAt = (d) => d.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const day = (d) => d.toISOString().slice(0, 10).replace(/-/g, "");
+    const when2 = e.kind === "meteors"
+      ? [`DTSTART;VALUE=DATE:${day(e.at)}`, `DTEND;VALUE=DATE:${day(new Date(+e.at + 864e5))}`]
+      : [`DTSTART:${icsAt(e.at)}`, `DTEND:${icsAt(new Date(+e.at + 2 * 3600e3))}`];
+    await mkdir(join(OUT, evPath(e).slice(1)), { recursive: true });
+    await writeFile(join(OUT, evPath(e).slice(1), "event.ics"), ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Orbit Now//Sky events//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+      `UID:${evSlug(e)}@orbitnow.space`, `DTSTAMP:${icsAt(from)}`, ...when2, `SUMMARY:${icsTxt(e.title + " " + y)}`,
+      `DESCRIPTION:${icsTxt(e.text.curious + "\n\n" + SITE + evPath(e))}`, `URL:${SITE}${evPath(e)}`, "END:VEVENT", "END:VCALENDAR", ""].join("\r\n"));
     await emit(evPath(e), page({
       path: evPath(e), priority: 0.6,
       title: `${e.title} ${y}: date, time and how to see it | Orbit Now`,
@@ -684,7 +695,7 @@ await emit("/sky-tonight/", page({
 <h2>What is happening</h2><p>${esc(e.text.learn)}</p>
 <h2>How to watch</h2>${tips}
 <p class="muted">${esc(e.text.fan)}</p>
-<p><a class="btn" href="/?t=${e.at.toISOString().slice(0, 16)}Z&amp;focus=${focus}">See it in the live model</a> <a class="btn ghost" href="/?sky=1">My sky tonight</a></p>
+<p><a class="btn" href="/?t=${e.at.toISOString().slice(0, 16)}Z&amp;focus=${focus}">See it in the live model</a> <a class="btn ghost" href="/?sky=1">My sky tonight</a> <a class="btn ghost" href="${evPath(e)}event.ics" download>📅 Add to calendar</a></p>
 <script>(function(){var el=document.getElementById("cd"),t=Date.parse(el.dataset.at);function f(){var d=t-Date.now();if(d<-864e5){el.textContent="This has already happened.";return}if(d<0){el.textContent="Happening now!";return}var dd=Math.floor(d/864e5),h=Math.floor(d/36e5)%24,m=Math.floor(d/6e4)%60;el.textContent="In "+dd+" days, "+h+" hours and "+m+" minutes. Your local time: "+new Date(t).toLocaleString()+"."}f();setInterval(f,30000)})()</script></main>`,
     }));
   }

@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.12.2",
+   "date": "2026-12-24",
+   "text": "Sky tonight has a Night vision button that turns the whole screen dim red, so your eyes stay used to the dark while you look up. Every eclipse, meteor shower and opposition page now has an Add to calendar button."
+  },
+  {
    "version": "0.12.1",
    "date": "2026-12-24",
    "text": "On phones the menu now folds into a Menu button, so the top bar is a single short row and the model gets more room. Jump through time in steps of an hour, a day, a week, a month or a year with the new − and + buttons (or the [ and ] keys)."

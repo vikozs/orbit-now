@@ -34,7 +34,7 @@ for (const f of html) {
   if (!sitemap.includes(`${p}</loc>`)) err(`${r}: not in sitemap`);
   for (const m of t.matchAll(/href="(\/[^"?#]*)/g)) {
     const h = m[1];
-    if (/\.(css|svg|js|xml|txt|png|ico|webmanifest|json)$/.test(h)) { if (!files.includes(join(OUT, h))) err(`${r}: missing file ${h}`); continue; }
+    if (/\.(css|svg|js|xml|txt|png|ico|webmanifest|json|ics)$/.test(h)) { if (!files.includes(join(OUT, h))) err(`${r}: missing file ${h}`); continue; }
     if (!paths.has(h)) err(`${r}: broken link ${h}`);
   }
   // a page in another language links to pages in its own language (or to the language switch)

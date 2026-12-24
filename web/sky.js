@@ -291,7 +291,7 @@ export function createSky() {
     const mode = () => ctx.mode() || "curious";
     dlg.innerHTML = `<form method="dialog"><h2 tabindex="-1" autofocus>Sky tonight</h2><p class="pt"></p>
 <p class="loc"></p>
-<div class="seg skyt"><button type="button" data-h="-1">−1 h</button><button type="button" data-h="now">Now</button><button type="button" data-h="+1">+1 h</button><button type="button" data-h="tonight">Tonight 22:00</button></div>
+<div class="seg skyt"><button type="button" data-h="-1">−1 h</button><button type="button" data-h="now">Now</button><button type="button" data-h="+1">+1 h</button><button type="button" data-h="tonight">Tonight 22:00</button><button type="button" class="redbtn" aria-pressed="false" title="Turns the screen dim red, so your eyes stay used to the dark">🔴 Night vision</button></div>
 <p class="skytime"></p>
 <div class="skywrap"><canvas class="skymap" role="img" aria-label="Map of the sky above you"></canvas></div>
 <p class="skypick" aria-live="polite"></p>
@@ -301,6 +301,11 @@ export function createSky() {
 <h3>Coming up in the sky</h3><div class="skyevents"></div>
 <p class="small muted">${esc(data.credit)}</p>
 <p><button type="button" class="geo">Use my exact location</button> <button value="x">Close</button></p></form>`;
+    // red light: dims the whole page to red, which keeps night vision when you are outside
+    const red = dlg.querySelector(".redbtn"), setRed = (on) => { document.documentElement.classList.toggle("redlight", on); red.setAttribute("aria-pressed", String(on)); try { localStorage.setItem("redlight", on ? "1" : ""); } catch {} };
+    setRed(localStorage.getItem("redlight") === "1");
+    red.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); setRed(!document.documentElement.classList.contains("redlight")); });
+    dlg.addEventListener("close", () => document.documentElement.classList.remove("redlight"), { once: true });
     if (!dlg.open) dlg.showModal();
     const q = (s) => dlg.querySelector(s);
     q(".pt").textContent = SKY_TEXT[mode()];
@@ -321,7 +326,7 @@ export function createSky() {
       q(".skyevents").innerHTML = eventsHtml(date, mode());
       clouds(loc).then((cl) => { q(".skyclouds").innerHTML = cloudHtml(cl, date, mode()); });
     }
-    dlg.querySelectorAll(".skyt button").forEach((b) => b.addEventListener("click", () => {
+    dlg.querySelectorAll(".skyt button[data-h]").forEach((b) => b.addEventListener("click", () => {
       const h = b.dataset.h;
       if (h === "now") date = new Date();
       else if (h === "tonight") { const d = new Date(); if (d.getHours() >= 4 && d.getHours() < 22) d.setHours(22, 0, 0, 0); date = d; }

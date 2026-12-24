@@ -422,5 +422,9 @@
  "{0} day": "{0} jour",
  "{0} week": "{0} semaine",
  "{0} month": "{0} mois",
- "{0} year": "{0} an"
+ "{0} year": "{0} an",
+ "🔴 Night vision": "🔴 Vision nocturne",
+ "Turns the screen dim red, so your eyes stay used to the dark": "Passe l'écran en rouge sombre pour que vos yeux restent habitués à l'obscurité",
+ "We could not tell where you are. Use your exact location": "Nous n'avons pas pu déterminer où vous êtes. Utilisez votre position exacte",
+ "We could not tell where you are. Use your exact location to see your sky": "Nous n'avons pas pu déterminer où vous êtes. Utilisez votre position exacte pour voir votre ciel"
 }

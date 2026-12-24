@@ -422,5 +422,9 @@
  "{0} day": "{0} dan",
  "{0} week": "{0} teden",
  "{0} month": "{0} mesec",
- "{0} year": "{0} leto"
+ "{0} year": "{0} leto",
+ "🔴 Night vision": "🔴 Nočni vid",
+ "Turns the screen dim red, so your eyes stay used to the dark": "Zaslon obarva temno rdeče, da se oči ne odvadijo teme",
+ "We could not tell where you are. Use your exact location": "Nismo mogli ugotoviti, kje si. Uporabi svojo natančno lokacijo",
+ "We could not tell where you are. Use your exact location to see your sky": "Nismo mogli ugotoviti, kje si. Uporabi svojo natančno lokacijo, da vidiš svoje nebo"
 }
