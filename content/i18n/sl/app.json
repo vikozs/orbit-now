@@ -412,5 +412,15 @@
  "Find a planet, moon, spacecraft or comet": "Najdi planet, luno, sondo ali komet",
  "Satellite": "Satelit",
  "Space probe": "Sonda",
- "Nothing found": "Ni zadetkov"
+ "Nothing found": "Ni zadetkov",
+ "☰ Menu": "☰ Meni",
+ "Jump in time": "Skok v času",
+ "Jump back": "Skoči nazaj",
+ "Jump forward": "Skoči naprej",
+ "Jump size": "Velikost skoka",
+ "{0} hour": "{0} ura",
+ "{0} day": "{0} dan",
+ "{0} week": "{0} teden",
+ "{0} month": "{0} mesec",
+ "{0} year": "{0} leto"
 }

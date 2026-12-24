@@ -87,7 +87,8 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6,
 <header class="top">
   <a class="brand" href="/" translate="no">Orbit <b>Now</b></a>
   <!--langs-->
-  <nav>
+  <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" onclick="var o=this.parentNode.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰ Menu</button>
+  <nav id="mainnav">
     <a href="/">Live model</a>
     <a href="/solar-system/">Solar System</a>
     <a href="/satellites/">Satellites</a>

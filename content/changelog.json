@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.12.1",
+   "date": "2026-12-24",
+   "text": "On phones the menu now folds into a Menu button, so the top bar is a single short row and the model gets more room. Jump through time in steps of an hour, a day, a week, a month or a year with the new − and + buttons (or the [ and ] keys)."
+  },
+  {
    "version": "0.12.0",
    "date": "2026-12-24",
    "text": "Find anything in the live model: press Find (or the / key), type a few letters of a planet, moon, spacecraft or comet and the camera flies there. Keyboard shortcuts: space pauses, comma and full stop change the speed, N goes back to now, S shares, Esc closes. Labels no longer pile on top of each other: they move aside or step back for more important ones."

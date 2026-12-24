@@ -3,7 +3,7 @@
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 a { color: var(--accent); }
 button { font: inherit; color: inherit; }
-.top { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: rgba(5, 7, 13, 0.85); border-bottom: 1px solid var(--line); position: relative; z-index: 5; }
+.top { isolation: isolate; display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: rgba(5, 7, 13, 0.85); border-bottom: 1px solid var(--line); position: relative; z-index: 5; }
 .brand { white-space: nowrap; color: var(--ink); text-decoration: none; font-size: 18px; letter-spacing: 0.02em; }
 .brand b { color: var(--accent); }
 .top nav { display: flex; gap: 14px; flex-wrap: wrap; }
@@ -229,3 +229,19 @@ section[id] { scroll-margin-top: 70px; }
 .findbox li button span { color: var(--quiet); font-size: 13px; }
 .findbox li.none { color: var(--quiet); padding: 7px 8px; font-size: 14px; }
 @media (max-width: 640px) { .findbox { top: 8px; left: 8px; right: 8px; width: auto; } }
+
+/* 0.12.1: on phones the menu folds into a drawer, so the top bar is one short row */
+.menu-btn { display: none; }
+@media (max-width: 640px) {
+  .menu-btn { display: inline-block; order: 4; margin-left: 0; white-space: nowrap; font-size: 13px; padding: 2px 8px; background: transparent; color: var(--quiet); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  .top.open .menu-btn { color: var(--ink); border-color: var(--accent); }
+  .top nav:not(.langs) { display: none; }
+  .top.open nav:not(.langs) { display: flex; flex-direction: column; flex-wrap: nowrap; overflow: visible; position: absolute; top: 100%; left: 0; right: 0; z-index: 20; background: #05070d; box-shadow: 0 12px 30px rgba(0,0,0,.6); border-bottom: 1px solid var(--line); padding: 6px 16px 12px; gap: 0; white-space: normal; }
+  .top.open nav:not(.langs) a { padding: 10px 0; font-size: 16px; border-bottom: 1px solid rgba(38,48,74,.5); }
+  .top.open nav:not(.langs) a:last-child { border-bottom: 0; }
+  .top { flex-wrap: nowrap; }
+  #stage { height: calc(100vh - 46px); height: calc(100dvh - 46px); }
+}
+.tstep { margin-top: 6px; }
+.tstep select { font: inherit; font-size: 14px; color: var(--ink); background: #121a2c; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; min-height: 34px; }
+.tstep button { min-width: 38px; font-weight: 600; }

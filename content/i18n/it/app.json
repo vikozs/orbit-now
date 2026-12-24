@@ -412,5 +412,15 @@
  "Find a planet, moon, spacecraft or comet": "Trova un pianeta, una luna, una sonda o una cometa",
  "Satellite": "Satellite",
  "Space probe": "Sonda spaziale",
- "Nothing found": "Nessun risultato"
+ "Nothing found": "Nessun risultato",
+ "☰ Menu": "☰ Menu",
+ "Jump in time": "Salto nel tempo",
+ "Jump back": "Salta indietro",
+ "Jump forward": "Salta avanti",
+ "Jump size": "Ampiezza del salto",
+ "{0} hour": "{0} ora",
+ "{0} day": "{0} giorno",
+ "{0} week": "{0} settimana",
+ "{0} month": "{0} mese",
+ "{0} year": "{0} anno"
 }

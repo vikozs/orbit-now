@@ -176,6 +176,11 @@ ui.innerHTML = `
     <button type="button" id="t-now" class="now">Now</button>
     <label class="jump">Date <input type="date" id="t-date" min="1700-01-01" max="2200-12-31"></label>
   </div>
+  <div class="tbtns tstep" role="group" aria-label="Jump in time">
+    <button type="button" id="t-back" aria-label="Jump back">−</button>
+    <select id="t-unit" aria-label="Jump size"><option value="h">1 hour</option><option value="d" selected>1 day</option><option value="w">1 week</option><option value="m">1 month</option><option value="y">1 year</option></select>
+    <button type="button" id="t-fwd" aria-label="Jump forward">+</button>
+  </div>
   <div class="speed" id="t-speed"></div>
 </div>
 <div class="scalebar">
@@ -223,6 +228,20 @@ $("t-pause").addEventListener("click", () => {
   live = false; updateTimeUi();
 });
 $("t-now").addEventListener("click", () => { simTime = new Date(); live = true; speedIdx = 5; buildOrbits(simTime); updateTimeUi(); });
+// jump by a calendar step: months and years keep the day and time of day
+function jump(dir) {
+  const d = new Date(simTime), u = $("t-unit").value;
+  if (u === "h") d.setTime(d.getTime() + dir * 3600e3);
+  else if (u === "d") d.setDate(d.getDate() + dir);
+  else if (u === "w") d.setDate(d.getDate() + 7 * dir);
+  else if (u === "m") d.setMonth(d.getMonth() + dir);
+  else d.setFullYear(d.getFullYear() + dir);
+  if (d.getFullYear() < 1700 || d.getFullYear() > 2200) return;
+  simTime = d; live = false; if (SPEEDS[speedIdx] !== 0) { lastSpeed = speedIdx; speedIdx = 4; }
+  buildOrbits(simTime); updateTimeUi();
+}
+$("t-back").addEventListener("click", () => jump(-1));
+$("t-fwd").addEventListener("click", () => jump(1));
 $("t-date").addEventListener("change", (e) => {
   const v = e.target.value;
   if (!v) return;
@@ -379,6 +398,8 @@ addEventListener("keydown", (e) => {
   else if (k === "," || k === "<") $("t-slower").click();
   else if (k === "." || k === ">") $("t-faster").click();
   else if (k === "n") $("t-now").click();
+  else if (k === "[" || k === "-") jump(-1);
+  else if (k === "]" || k === "+" || k === "=") jump(1);
   else if (k === "s") $("share-btn").click();
   else if (k === "Escape") { if (!$("findbox").hidden) closeFind(); else closePanel(); }
 });
