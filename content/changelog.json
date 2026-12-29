@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.14.0",
+   "date": "2026-12-30",
+   "text": "If a page breaks, your browser now tells us which error it was, without cookies and without storing your IP address, so we can fix it sooner."
+  },
+  {
    "version": "0.13.0",
    "date": "2026-12-29",
    "text": "New Cookies button at the bottom of the text pages. Microsoft Clarity records clicks and scrolling only after you allow it, and never in the quiz, on the page for teachers or if you chose Learning. What shows your location is always hidden."

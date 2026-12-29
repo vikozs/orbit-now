@@ -102,6 +102,7 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6,
 </header>
 ${body}
 ${!app && share ? `<div class="doc-share">${shareRow(url, title.split(" | ")[0])}</div><script>${SHARE_JS}</script><script>${LISTEN_JS}</script>` : ""}
+<script src="/err.js?v=${V}" defer></script>
 ${app ? `<script type="module" src="/app.js?v=${V}"></script>` : `<footer class="foot">Orbit Now ${V} · <a href="/tours/">Tours</a> · <a href="/quiz/">Quiz</a> · <a href="/scale/">Solar System to scale</a> · <a href="/teachers/">For teachers</a> · <a href="/events/">Sky events</a> · <a href="/changelog/">Changelog</a> · <a href="/sources/">Data sources</a> · Positions are computed for the moment you open the page.<br><button type="button" data-cookies translate="no">Cookies</button></footer>`}
 <script src="/consent.js?v=${V}" defer></script>
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})</script>
@@ -273,6 +274,7 @@ await emit("/about/", page({
 <p>If you choose Allow in the notice about cookies, Microsoft Clarity records clicks, scrolling and movements on this site. They show us where a page is unclear. Clarity sets the cookies _clck (a year) and _clsk (a day), receives your IP address and data about your browser, and Microsoft may process them in the USA too. What you type is hidden. The legal basis is your consent. Without it, Clarity does not load at all. You can change your choice at any time under Cookies at the bottom of every page. It never runs in the quiz and on the page for teachers, or if you chose Learning on your first visit.</p>
 <p><a href="https://privacy.microsoft.com/privacystatement">Microsoft’s privacy statement</a></p>
 <p><button type="button" class="about-cookies" data-cookies translate="no">Cookies</button></p>
+<p>If something on a page breaks, your browser sends us the error, the file and line, the path of the page and the kind of browser and device. This works without cookies, we do not store your IP address, and we delete the records after three months.</p>
 <h2>Who made it</h2>
 <section class="author">
 <div class="author-head"><span class="avatar" aria-hidden="true">VK</span><div><p class="author-name">Vid Košir</p><p class="muted">Senior OpenShift and Kubernetes platform engineer, Slovenia</p></div></div>
