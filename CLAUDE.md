@@ -25,3 +25,4 @@
 - `npm run check` najprej zažene scripts/validate.mjs: lege planetov (astronomy-engine) proti NASA JPL Horizons (scripts/jpl-reference.json, prenos 24. 12. 2026); meja 1 ločna minuta.
 - Ključi v slovarjih: norm() vsako številko zamenja z {0}, {1} ("3D" -> "{0}D"); v besedilih spremenov se izogibaj številkam ali ključ zapiši s {0}.
 - Microsoft Clarity (Vid, 29. 12. 2026) šele po privolitvi, nikoli v vdelanem modelu, v kvizu, na /teachers/ ali pri izbiri Learning (web/static/consent.js). Ob novem jeziku dodaj besedila tudi tja. Okna z lokacijo obiskovalca imajo data-clarity-mask.
+- Zbiranje napak (Vid, 30. 12. 2026): web/static/err.js ob napaki v skripti pošlje na napake.kosir.info vrsto in besedilo napake, datoteko z vrstico in pot strani, brez piškotkov in naslova IP. Zapis se izbriše 90 dni po zadnji pojavitvi. Ne odstrani skripte in stavka o zasebnosti; nov jezik potrebuje prevod tega stavka. Koda zbiralnika ni v tem repozitoriju.
