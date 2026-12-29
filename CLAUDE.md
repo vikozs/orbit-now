@@ -24,3 +24,4 @@
 - Različica 1.0 (in višje) samo z Vidovim izrecnim OK; do takrat objavljaj 0.x.
 - `npm run check` najprej zažene scripts/validate.mjs: lege planetov (astronomy-engine) proti NASA JPL Horizons (scripts/jpl-reference.json, prenos 24. 12. 2026); meja 1 ločna minuta.
 - Ključi v slovarjih: norm() vsako številko zamenja z {0}, {1} ("3D" -> "{0}D"); v besedilih spremenov se izogibaj številkam ali ključ zapiši s {0}.
+- Microsoft Clarity (Vid, 29. 12. 2026) šele po privolitvi, nikoli v vdelanem modelu, v kvizu, na /teachers/ ali pri izbiri Learning (web/static/consent.js). Ob novem jeziku dodaj besedila tudi tja. Okna z lokacijo obiskovalca imajo data-clarity-mask.

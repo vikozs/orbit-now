@@ -102,7 +102,8 @@ function page({ path, title, description, body, ld, app = false, priority = 0.6,
 </header>
 ${body}
 ${!app && share ? `<div class="doc-share">${shareRow(url, title.split(" | ")[0])}</div><script>${SHARE_JS}</script><script>${LISTEN_JS}</script>` : ""}
-${app ? `<script type="module" src="/app.js?v=${V}"></script>` : `<footer class="foot">Orbit Now ${V} · <a href="/tours/">Tours</a> · <a href="/quiz/">Quiz</a> · <a href="/scale/">Solar System to scale</a> · <a href="/teachers/">For teachers</a> · <a href="/events/">Sky events</a> · <a href="/changelog/">Changelog</a> · <a href="/sources/">Data sources</a> · Positions are computed for the moment you open the page.</footer>`}
+${app ? `<script type="module" src="/app.js?v=${V}"></script>` : `<footer class="foot">Orbit Now ${V} · <a href="/tours/">Tours</a> · <a href="/quiz/">Quiz</a> · <a href="/scale/">Solar System to scale</a> · <a href="/teachers/">For teachers</a> · <a href="/events/">Sky events</a> · <a href="/changelog/">Changelog</a> · <a href="/sources/">Data sources</a> · Positions are computed for the moment you open the page.<br><button type="button" data-cookies translate="no">Cookies</button></footer>`}
+<script src="/consent.js?v=${V}" defer></script>
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})</script>
 </body>
 </html>
@@ -267,7 +268,11 @@ await emit("/about/", page({
 <p>Positions are not downloaded: your browser calculates them with Astronomy Engine, so the model works for any date and keeps running offline once loaded. Distances and sizes are not to scale, or the planets would be invisible dots; the model uses a compressed scale and says so.</p>
 <p>Every release compares these calculations with reference positions from NASA JPL Horizons for several dates and stops if any planet is off by more than one arcminute.</p>
 <h2>Independent and free</h2>
-<p>Orbit Now has no ads, no subscriptions and no tracking cookies. Visits are counted with Cloudflare Web Analytics, which uses no cookies and stores no personal data. It is not affiliated with NASA, ESA or any data provider. See <a href="/sources/">Data sources</a> for credits and licences.</p>
+<p>Orbit Now has no ads and no subscriptions. Visits are counted with Cloudflare Web Analytics, which uses no cookies and stores no personal data. It is not affiliated with NASA, ESA or any data provider. See <a href="/sources/">Data sources</a> for credits and licences.</p>
+<h2 id="cookies">Recordings of visits, only if you allow them</h2>
+<p>If you choose Allow in the notice about cookies, Microsoft Clarity records clicks, scrolling and movements on this site. They show us where a page is unclear. Clarity sets the cookies _clck (a year) and _clsk (a day), receives your IP address and data about your browser, and Microsoft may process them in the USA too. What you type is hidden. The legal basis is your consent. Without it, Clarity does not load at all. You can change your choice at any time under Cookies at the bottom of every page. It never runs in the quiz and on the page for teachers, or if you chose Learning on your first visit.</p>
+<p><a href="https://privacy.microsoft.com/privacystatement">Microsoft’s privacy statement</a></p>
+<p><button type="button" class="about-cookies" data-cookies translate="no">Cookies</button></p>
 <h2>Who made it</h2>
 <section class="author">
 <div class="author-head"><span class="avatar" aria-hidden="true">VK</span><div><p class="author-name">Vid Košir</p><p class="muted">Senior OpenShift and Kubernetes platform engineer, Slovenia</p></div></div>
