@@ -267,3 +267,14 @@ html.embed .tstep, html.embed .jump { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 #stage.flat canvas { display: block; }
 .flatnote { position: absolute; left: 12px; right: 12px; top: 12px; margin: 0; font-size: 14px; color: var(--quiet); }
+
+/* question about cookies (web/static/consent.js) */
+.cookies { position: fixed; z-index: 55; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(860px, calc(100vw - 24px)); display: flex; align-items: center; gap: 18px; padding: 12px 14px 12px 20px;
+  background: #0e1320; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 36px rgba(0,0,0,.6); font-size: .92rem; line-height: 1.45; }
+.cookies p { margin: 0; flex: 1; }
+.cookies div { display: flex; gap: 8px; flex: none; }
+.cookies button { font: inherit; font-weight: 600; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; white-space: nowrap; }
+.cookies button:hover { background: var(--accent); color: #05070d; }
+.foot button[data-cookies], .about-cookies { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
+@media (max-width: 700px) { .cookies { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px; } .cookies div button { flex: 1; } }
+@media print { .cookies { display: none; } }

@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.13.0",
+   "date": "2026-12-29",
+   "text": "New Cookies button at the bottom of the text pages. Microsoft Clarity records clicks and scrolling only after you allow it, and never in the quiz, on the page for teachers or if you chose Learning. What shows your location is always hidden."
+  },
+  {
    "version": "0.12.7",
    "date": "2026-12-24",
    "text": "Automatic accuracy check: every release now compares the planet positions with NASA JPL Horizons and stops if they differ by more than one arcminute."

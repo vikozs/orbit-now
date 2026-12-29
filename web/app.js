@@ -491,6 +491,7 @@ sats.load().then(() => {
 // ---- Visible passes of the space stations ----
 const passDlg = document.createElement("dialog");
 passDlg.className = "modes passes";
+passDlg.dataset.clarityMask = "true"; // shows where the visitor is
 document.body.appendChild(passDlg);
 let where = null;
 async function locate() {
@@ -707,6 +708,7 @@ document.addEventListener("click", (e) => {
 }, true);
 const skyDlg = document.createElement("dialog");
 skyDlg.className = "modes swdlg skydlg";
+skyDlg.dataset.clarityMask = "true"; // shows where the visitor is
 document.body.appendChild(skyDlg);
 function openSky() {
   sky.open(skyDlg, { mode: () => mode, locate, setLoc: (l) => { where = l; }, date: live ? null : simTime })
