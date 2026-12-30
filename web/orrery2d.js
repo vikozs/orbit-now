@@ -16,6 +16,10 @@ export function orrery2d(stage) {
   const note = document.createElement("p");
   note.className = "flatnote";
   note.textContent = tx("Your browser cannot show the 3D model, so this is a flat view from above. Distances are compressed.");
+  // a phone that is only short of graphics memory can often show the 3D model on the next try
+  const again = document.createElement("button");
+  again.type = "button"; again.textContent = tx("Load again"); again.onclick = () => location.reload();
+  note.append(" ", again);
   stage.appendChild(note);
   function draw() {
     const w = stage.clientWidth, h = stage.clientHeight, k = Math.min(devicePixelRatio || 1, 2);
@@ -41,8 +45,4 @@ export function orrery2d(stage) {
   draw();
   addEventListener("resize", draw);
   setInterval(draw, 60000);
-}
-
-export function hasWebGL() {
-  try { const c = document.createElement("canvas"); return !!c.getContext("webgl2") /* three.js needs version 2 */; } catch { return false; }
 }

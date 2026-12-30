@@ -3,7 +3,7 @@
 (() => {
   const seen = new Set(), send = (m, s) => {
     m = String(m || "").slice(0, 300); s = String(s || "").replace(/[?#].*?(?=(?::\d+){1,2}$|$)/, "");
-    if (!m || /^Script error\.?$/.test(m) || /(?:extension|webkit-masked-url):/.test(s) || seen.size > 2 || seen.has(m + s)) return;
+    if (!m || /^Script error\.?$|WebGL is not available/.test(m) || /(?:extension|webkit-masked-url):/.test(s) || seen.size > 2 || seen.has(m + s)) return;
     seen.add(m + s);
     try { navigator.sendBeacon("https://napake.kosir.info/", JSON.stringify({ m, s: s.slice(0, 300), p: location.pathname })); } catch {}
   };

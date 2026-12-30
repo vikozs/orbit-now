@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.15.1",
+   "date": "2026-12-30",
+   "text": "If a device cannot show the 3D model, the flat view from above now has a button to try loading the model again."
+  },
+  {
    "version": "0.15.0",
    "date": "2026-12-30",
    "text": "Eclipse pages: for annular and partial solar eclipses the advice now says that eye protection is needed the whole time. Space today lists the coming asteroids again. The moons of Mars and Neptune circle the right way, storm levels follow NOAA's scale, old aurora forecasts are no longer shown, and links you share keep your language. The Cookies button is on the live model too, and choosing Learning stops the recording at once."
