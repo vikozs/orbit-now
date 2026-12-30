@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.14.1",
+   "date": "2026-12-30",
+   "text": "If a phone takes the graphics memory away from the 3D view, the page no longer breaks: the view comes back by itself, or a button offers to load it again."
+  },
+  {
    "version": "0.14.0",
    "date": "2026-12-30",
    "text": "If a page breaks, your browser now tells us which error it was, without cookies and without storing your IP address, so we can fix it sooner."

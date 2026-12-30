@@ -449,5 +449,7 @@
  "All sources": "Alle Quellen",
  "Positions of the planets around the Sun right now, seen from above": "Positionen der Planeten um die Sonne gerade jetzt, von oben gesehen",
  "Your browser cannot show the {0}D model, so this is a flat view from above. Distances are compressed": "Dein Browser kann das {0}D-Modell nicht zeigen, deshalb ist dies eine flache Ansicht von oben. Die Abstände sind gestaucht",
- "Live {0}D model of the Solar System. Choose a world with its label or with Find": "Live-{0}D-Modell des Sonnensystems. Wähle eine Welt über ihre Beschriftung oder mit Suchen"
+ "Live {0}D model of the Solar System. Choose a world with its label or with Find": "Live-{0}D-Modell des Sonnensystems. Wähle eine Welt über ihre Beschriftung oder mit Suchen",
+ "The {0}D view stopped because your device took back its graphics memory": "Die {0}D-Ansicht wurde angehalten, weil dein Gerät ihr den Grafikspeicher entzogen hat",
+ "Load again": "Neu laden"
 }

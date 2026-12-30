@@ -449,5 +449,7 @@
  "All sources": "Vsi viri",
  "Positions of the planets around the Sun right now, seen from above": "Lege planetov okoli Sonca v tem trenutku, gledano od zgoraj",
  "Your browser cannot show the {0}D model, so this is a flat view from above. Distances are compressed": "Tvoj brskalnik ne more prikazati {0}D modela, zato je to ploski pogled od zgoraj. Razdalje so stisnjene",
- "Live {0}D model of the Solar System. Choose a world with its label or with Find": "Živi {0}D model Osončja. Svet izbereš z njegovim napisom ali z Najdi"
+ "Live {0}D model of the Solar System. Choose a world with its label or with Find": "Živi {0}D model Osončja. Svet izbereš z njegovim napisom ali z Najdi",
+ "The {0}D view stopped because your device took back its graphics memory": "{0}D prikaz se je ustavil, ker mu je naprava vzela grafični pomnilnik",
+ "Load again": "Naloži znova"
 }
