@@ -6,6 +6,8 @@ import { t as tx, LOCALE } from "./i18n.js";
 const PLANETS = [["mercury", "Mercury", "#b5a999"], ["venus", "Venus", "#e8c27a"], ["earth", "Earth", "#4f8bdc"], ["mars", "Mars", "#d0613c"],
   ["jupiter", "Jupiter", "#d8b48a"], ["saturn", "Saturn", "#e3cf98"], ["uranus", "Uranus", "#9bd7de"], ["neptune", "Neptune", "#4d6fdc"]];
 
+const ECL = A.Rotation_EQJ_ECL();
+
 export function orrery2d(stage) {
   stage.classList.add("flat");
   const c = document.createElement("canvas");
@@ -26,9 +28,9 @@ export function orrery2d(stage) {
     g.font = "13px system-ui, sans-serif"; g.textBaseline = "middle";
     const names = [];
     for (const [slug, name, col] of PLANETS) {
-      const v = A.HelioVector(A.Body[name], now), au = Math.hypot(v.x, v.y, v.z), r = sc(au);
+      const v = A.RotateVector(ECL, A.HelioVector(A.Body[name], now)), au = Math.hypot(v.x, v.y, v.z), r = sc(au);
       g.strokeStyle = "rgba(127,178,255,.18)"; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
-      const x = cx + (v.x / au) * r, y = cy - (v.y / au) * r;
+      const th = Math.atan2(v.y, v.x), x = cx + Math.cos(th) * r, y = cy - Math.sin(th) * r;
       g.fillStyle = col; g.beginPath(); g.arc(x, y, slug === "jupiter" || slug === "saturn" ? 6 : 4, 0, 7); g.fill();
       g.fillStyle = "#c9d2e4"; g.fillText(tx(name), x + 9, y);
       names.push(tx(name));
@@ -42,5 +44,5 @@ export function orrery2d(stage) {
 }
 
 export function hasWebGL() {
-  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; }
+  try { const c = document.createElement("canvas"); return !!c.getContext("webgl2") /* three.js needs version 2 */; } catch { return false; }
 }

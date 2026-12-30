@@ -18,5 +18,9 @@ jobs:
         run: npm run build
       - name: Check pages (SEO, sitemap, links, Cloudflare limits)
         run: node scripts/check.mjs
+      - name: Compare planet positions with JPL Horizons
+        run: node scripts/validate.mjs
+      - name: Unit tests
+        run: npm test
       - name: Check Worker (syntax and imports)
         run: npx esbuild worker/index.js --bundle --format=esm --platform=neutral --outfile=/tmp/worker.js --log-level=warning

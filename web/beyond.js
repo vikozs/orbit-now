@@ -106,7 +106,7 @@ export function createBeyond({ scene, addLabel, extras, toSceneEcl, meshes, size
       else {
         const th = (2 * Math.PI * (jd - 2451545)) / m.period_days + o.phase;
         const c = Math.cos(th), s = Math.sin(th);
-        dir = m.planet === "saturn" ? new THREE.Vector3(c, 0.453 * s, -0.892 * s) : m.planet === "uranus" ? new THREE.Vector3(c, s, 0) : new THREE.Vector3(c, 0, s);
+        dir = m.planet === "saturn" ? new THREE.Vector3(c, 0.453 * s, -0.892 * s) : m.planet === "uranus" ? new THREE.Vector3(c, s, 0) : new THREE.Vector3(c, 0, -s);
       }
       o.mesh.position.copy(pm.position).addScaledVector(dir, r);
     }
@@ -232,7 +232,7 @@ export function createBeyond({ scene, addLabel, extras, toSceneEcl, meshes, size
       }
     }
   }
-  api.rebuildOrbits = () => { for (const o of comets) { cometGroup.remove(o.line); o.line = orbitLine(o.c); cometGroup.add(o.line); } };
+  api.rebuildOrbits = () => { for (const o of comets) { cometGroup.remove(o.line); o.line.geometry.dispose(); o.line.material.dispose(); o.line = orbitLine(o.c); cometGroup.add(o.line); } };
 
   // ---- real stars behind everything ----
   api.setStars = (sky, dust) => {
