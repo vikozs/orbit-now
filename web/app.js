@@ -9,7 +9,7 @@ import { createSatellites, CATS, passes } from "./sats.js";
 import { createSpaceWeather, kpLevel } from "./spaceweather.js";
 import { createToday } from "./today.js";
 import { createSky } from "./sky.js";
-import { orrery2d, hasWebGL } from "./orrery2d.js";
+import { orrery2d } from "./orrery2d.js";
 import { watchContext } from "./gl-lost.js";
 import { createBeyond } from "./beyond.js";
 import { createTours, TOUR_TEXT } from "./tours.js";
@@ -55,8 +55,9 @@ function toScene(v) {
 // ---- Scene ----
 const stage = document.getElementById("stage");
 // without WebGL: a flat view from above instead of the 3D model; the rest of the model does not start
-if (!hasWebGL()) { orrery2d(stage); throw new Error("WebGL is not available: showing the flat view"); }
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+// (err.js does not report this message, because the visitor gets the flat view and a button to try again)
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (cause) { orrery2d(stage); throw new Error("WebGL is not available: showing the flat view", { cause }); }
 renderer.domElement.setAttribute("role", "img");
 renderer.domElement.setAttribute("aria-label", tx("Live 3D model of the Solar System. Choose a world with its label or with Find"));
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
