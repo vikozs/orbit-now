@@ -21,6 +21,7 @@ if (files.length >= 20000) err(`too many files: ${files.length} (Cloudflare allo
 for (const f of files) if ((await stat(f)).size >= 25 * 1024 * 1024) err(`file too large: ${f}`);
 const html = files.filter((f) => f.endsWith(".html") && !f.endsWith("404.html"));
 const sitemap = await readFile(join(OUT, "sitemap.xml"), "utf8");
+const listed = new Set([...sitemap.matchAll(/<loc>https:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1]));
 const paths = new Set(html.map((f) => "/" + relative(OUT, f).replace(/index\.html$/, "")));
 for (const f of html) {
   const t = await readFile(f, "utf8"), r = relative(OUT, f), p = "/" + r.replace(/index\.html$/, "");
@@ -31,7 +32,7 @@ for (const f of html) {
     [/<link rel="canonical" href="https:\/\/[^"]+"/, "canonical"],
     [/application\/ld\+json/, "schema.org JSON-LD"], [/<h1>/, "h1"],
   ]) if (!re.test(t)) err(`${r}: missing ${what}`);
-  if (!sitemap.includes(`${p}</loc>`)) err(`${r}: not in sitemap`);
+  if (!listed.has(p)) err(`${r}: not in sitemap`);
   for (const m of t.matchAll(/href="(\/[^"?#]*)/g)) {
     const h = m[1];
     if (/\.(css|svg|js|xml|txt|png|ico|webmanifest|json|ics)$/.test(h)) { if (!files.includes(join(OUT, h))) err(`${r}: missing file ${h}`); continue; }

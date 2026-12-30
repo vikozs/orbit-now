@@ -7,6 +7,13 @@ import { earthFrame } from "./sats.js";
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))));
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const safeUrl = (u) => (typeof u === "string" && /^https:\/\//.test(u) ? esc(u) : null);
+// "2026-Dec-20 12:34" (JPL) as a Date in UTC; NaN date when it is anything else. Not left to Date(): what it
+// accepts besides ISO differs between browsers, and Chrome refuses this form.
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function cadDate(s) {
+  const m = /^(\d{4})-([A-Z][a-z]{2})-(\d{2}) (\d{2}):(\d{2})/.exec(s || ""), i = m ? MON.indexOf(m[2]) : -1;
+  return new Date(i < 0 ? NaN : Date.UTC(+m[1], i, +m[3], +m[4], +m[5]));
+}
 const LD_KM = 384400, AU_KM = 149597870.7;
 const n0 = (x, d = 0) => Number(x).toLocaleString(LOCALE, { maximumFractionDigits: d, minimumFractionDigits: d });
 const when = (d) => new Date(d).toLocaleString(LOCALE, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -70,7 +77,7 @@ export function createToday({ scene, earth, earthSize }) {
     if (!c?.fields || !c.data) return [];
     const i = Object.fromEntries(c.fields.map((k, n) => [k, n]));
     return c.data.map((r) => ({
-      name: (r[i.fullname] || r[i.des]).trim(), des: r[i.des], date: r[i.cd], distKm: Number(r[i.dist]) * AU_KM,
+      name: (r[i.fullname] || r[i.des]).trim(), des: r[i.des], date: cadDate(r[i.cd]), distKm: Number(r[i.dist]) * AU_KM,
       v: Number(r[i.v_rel]), h: Number(r[i.h]), diam: r[i.diameter] ? Number(r[i.diameter]) * 1000 : null,
     }));
   };
@@ -94,7 +101,7 @@ export function createToday({ scene, earth, earthSize }) {
       }[mode];
       const rest = ls.filter((l) => l !== next).slice(0, mode === "curious" ? 4 : 10);
       if (rest.length) h += `<table class="facts"><thead><tr><th>When</th><th>Rocket and mission</th>${mode === "fan" ? "<th>Orbit</th>" : ""}</tr></thead><tbody>${rest.map((l) => `<tr><td>${when(l.net)}</td><td>${esc(l.name)}<br><small>${esc(l.pad?.location?.name || "")}</small></td>${mode === "fan" ? `<td>${esc(l.mission?.orbit?.abbrev || "")}</td>` : ""}</tr>`).join("")}</tbody></table>`;
-      h += `<p class="src">Yellow dots on the globe are the launch pads.</p>`;
+      if (ls.some((l) => l.pad?.latitude != null)) h += `<p class="src">Yellow dots on the globe are the launch pads.</p>`;
     }
     // people in space
     const ppl = t.astronauts?.results || [];
@@ -106,20 +113,20 @@ export function createToday({ scene, earth, earthSize }) {
     // close approaches
     const cad = t.cadRows();
     const now = Date.now();
-    const soon = cad.filter((c) => new Date(c.date.replace(" ", "T") + "Z") > now - 864e5);
+    const soon = cad.filter((c) => c.date > now - 864e5);
     h += `<h3>Asteroids passing close to Earth</h3>`;
     if (!cad.length) h += `<p>Asteroid data is not available right now.</p>`;
     else {
       h += {
         curious: `<p>${soon.length} known asteroids pass closer than 20 times the Moon's distance in the next 60 days. These are close passes, not impacts.</p>`,
         learn: `<p>Asteroids are rocks left over from when the planets formed. Astronomers track every one that comes near. A lunar distance (LD) is the distance to the Moon, about 384,400 km.</p>`,
-        fan: `<p>Approaches within 0.05 au, from 7 days ago to 60 days ahead (JPL SBDB). Size from H for albedo 0.05 to 0.25 unless measured.</p>`,
+        fan: `<p>Approaches within 0.05 au, from now to 60 days ahead (JPL SBDB). Size from H for albedo 0.05 to 0.25 unless measured.</p>`,
       }[mode];
-      const rows = (mode === "fan" ? cad : soon).slice(0, mode === "curious" ? 5 : 12);
+      const rows = soon.slice(0, { curious: 5, learn: 12, fan: 40 }[mode]);
       h += `<table class="facts"><thead><tr><th>When</th><th>Name</th><th>Closest</th><th>Size</th></tr></thead><tbody>${rows.map((c) => {
         const [a, b] = sizeFromH(c.h);
         const size = c.diam ? metres(c.diam) : `${metres(a)} to ${metres(b)}`;
-        return `<tr><td>${when(c.date.replace(" ", "T") + "Z")}</td><td>${esc(c.name)}</td><td>${n0(c.distKm / LD_KM, 1)} LD<br><small>${n0(c.distKm / 1e6, 2)} million km</small></td><td>${size}${mode !== "fan" ? `<br><small>like ${sizeWords(c.diam || (a + b) / 2)}</small>` : ""}${mode === "fan" ? `<br><small>H ${c.h}, ${n0(c.v, 1)} km/s</small>` : ""}</td></tr>`;
+        return `<tr><td>${when(c.date)}</td><td>${esc(c.name)}</td><td>${n0(c.distKm / LD_KM, 1)} LD<br><small>${n0(c.distKm / 1e6, 2)} million km</small></td><td>${size}${mode !== "fan" ? `<br><small>like ${sizeWords(c.diam || (a + b) / 2)}</small>` : ""}${mode === "fan" ? `<br><small>H ${c.h}, ${n0(c.v, 1)} km/s</small>` : ""}</td></tr>`;
       }).join("")}</tbody></table>`;
     }
     // fireballs

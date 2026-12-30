@@ -49,8 +49,8 @@ export function createSky() {
   async function clouds(loc) {
     const k = `${(Math.round(loc.lat * 2) / 2).toFixed(1)},${(Math.round(loc.lon * 2) / 2).toFixed(1)}`;
     if (!cloudCache.has(k)) {
-      cloudCache.set(k, fetch(`/api/clouds?lat=${loc.lat.toFixed(2)}&lon=${loc.lon.toFixed(2)}`)
-        .then((r) => (r.ok ? r.json() : null)).catch(() => null));
+      cloudCache.set(k, fetch(`/api/clouds?lat=${k.replace(",", "&lon=")}`) // the 0.5° cell is all the forecast needs
+        .then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { if (!j) cloudCache.delete(k); return j; }));
     }
     return cloudCache.get(k);
   }
@@ -201,7 +201,8 @@ export function createSky() {
       return `${t.name}: mag ${t.mag.toFixed(1)}, alt ${t.alt.toFixed(1)}°, az ${t.az.toFixed(1)}°.`;
     }
     const obs = new A.Observer(loc.lat, loc.lon, 0);
-    const con = A.Constellation(t.ra, t.dec).name;
+    const j2000 = A.Equator(t.name, A.MakeTime(date), obs, false, true); // the constellation borders are in J2000
+    const con = A.Constellation(j2000.ra, j2000.dec).name;
     const set = A.SearchRiseSet(t.name, obs, -1, A.MakeTime(date), 1);
     const setTxt = set ? `, sets at ${dayHm(set.date, date)}` : "";
     if (mode === "curious") return `${t.name}, ${where}${setTxt}.${t.name === "Sun" ? " Never look straight at the Sun." : ""}`;
@@ -211,8 +212,9 @@ export function createSky() {
 
   // rise, set and darkness for the night that contains (or follows) the given moment
   function night(loc, date) {
-    const obs = new A.Observer(loc.lat, loc.lon, 0), t = A.MakeTime(new Date(+date - 12 * 3600e3));
-    const sunset = A.SearchRiseSet("Sun", obs, -1, t, 2);
+    const obs = new A.Observer(loc.lat, loc.lon, 0), t = A.MakeTime(date);
+    const eq = A.Equator("Sun", t, obs, true, true), up = A.Horizon(t, obs, eq.ra, eq.dec, "normal").altitude > -0.3;
+    const sunset = A.SearchRiseSet("Sun", obs, -1, t, up ? 2 : -2);
     const from = sunset ? sunset : t;
     const sunrise = A.SearchRiseSet("Sun", obs, +1, from, 2);
     const dark = A.SearchAltitude("Sun", obs, -1, from, 2, -18);
@@ -235,7 +237,7 @@ export function createSky() {
     if (!cl?.hourly?.time) return "<p class=\"muted\">The cloud forecast is not available right now.</p>";
     const h = cl.hourly, now = +date / 1000;
     let i = h.time.findIndex((x) => x >= now - 1800);
-    if (i < 0) return "<p class=\"muted\">The cloud forecast does not reach this date.</p>";
+    if (i < 0 || now < h.time[0] - 1800) return "<p class=\"muted\">The cloud forecast does not reach this date.</p>";
     const cc = h.cloud_cover[i];
     const head = mode === "curious"
       ? (cc < 30 ? `Clear sky expected (${cc}% cloud). A good time to look up!` : cc < 70 ? `Some clouds expected (${cc}%). You may see the brightest stars and planets.` : `Cloudy (${cc}%). Probably not a night for stargazing.`)
@@ -303,7 +305,8 @@ export function createSky() {
 <p><button type="button" class="geo">Use my exact location</button> <button value="x">Close</button></p></form>`;
     // red light: dims the whole page to red, which keeps night vision when you are outside
     const red = dlg.querySelector(".redbtn"), setRed = (on) => { document.documentElement.classList.toggle("redlight", on); red.setAttribute("aria-pressed", String(on)); try { localStorage.setItem("redlight", on ? "1" : ""); } catch {} };
-    setRed(localStorage.getItem("redlight") === "1");
+    let wasRed = false; try { wasRed = localStorage.getItem("redlight") === "1"; } catch {}
+    setRed(wasRed);
     red.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); setRed(!document.documentElement.classList.contains("redlight")); });
     dlg.addEventListener("close", () => document.documentElement.classList.remove("redlight"), { once: true });
     if (!dlg.open) dlg.showModal();
@@ -347,7 +350,7 @@ export function createSky() {
       pick.textContent = typeof d === "string" ? d : d.text;
       if (typeof d === "object") { const a = document.createElement("a"); a.href = d.link; a.textContent = " More about this star →"; pick.appendChild(a); }
     });
-    const ro = new ResizeObserver(() => { if (loc && dlg.open) draw(canvas, loc, date, mode()); });
+    const ro = new ResizeObserver(() => { if (loc && dlg.open) targets = draw(canvas, loc, date, mode()).targets; });
     ro.observe(canvas);
     dlg.addEventListener("close", () => ro.disconnect(), { once: true });
     render();

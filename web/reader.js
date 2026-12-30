@@ -34,6 +34,7 @@ export function makeReader(lang, log) {
     available: function () { return !!S && (S.getVoices().some(function (v) { return re.test(v.lang); }) || (lang === "en" && !S.getVoices().length)); },
     stop: function () { run++; if (S) S.cancel(); },
     speak: function (texts, done, failed, progress) {
+      if (!voices().length) bad.length = 0; // everything failed before: a new tap may try again
       var my = ++run, parts = chunks([].concat(texts)), i = 0;
       if (!S) { if (failed) failed(); return; }
       log(navigator.userAgent + " | voices for " + lang + ": " + S.getVoices().filter(function (v) { return re.test(v.lang); }).length + " of " + S.getVoices().length);
@@ -73,7 +74,10 @@ export function makeReader(lang, log) {
         };
         u.onerror = function (e) {
           log("error " + e.error + " after " + (Date.now() - t0) + " ms");
-          if (e.error === "interrupted" || e.error === "canceled") return; if (started) ok(); else miss("error " + e.error);
+          if (e.error === "interrupted" || e.error === "canceled") return; if (started) { ok(); return; }
+          // the browser waits for a tap; that says nothing about the voice
+          if (e.error === "not-allowed") { if (over || my !== run) return; over = true; clearTimeout(tm); run++; if (failed) failed(); return; }
+          miss("error " + e.error);
         };
         S.speak(u);
       }

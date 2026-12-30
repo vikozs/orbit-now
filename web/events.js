@@ -49,7 +49,8 @@ export function skyEvents(from = new Date(), days = 60) {
   for (let e = A.SearchLunarEclipse(from); e.peak.date <= end; e = A.NextLunarEclipse(e.peak)) {
     const k = e.kind;
     add(e.peak.date, "eclipse", `${cap(k)} lunar eclipse`,
-      k === "total" ? "The Moon turns a coppery red as it moves into Earth's shadow. Anyone who can see the Moon then can watch it." : "The Moon moves into Earth's shadow and part of it darkens. You can see it wherever the Moon is up.",
+      k === "total" ? "The Moon turns a coppery red as it moves into Earth's shadow. Anyone who can see the Moon then can watch it."
+        : k === "penumbral" ? "The Moon passes through the pale outer part of Earth's shadow and dims so little that you may not notice. You can see it wherever the Moon is up." : "The Moon moves into Earth's shadow and part of it darkens. You can see it wherever the Moon is up.",
       "Earth lies exactly between the Sun and the Moon, so Earth's shadow falls on the Moon. A total eclipse looks red because Earth's atmosphere bends red sunlight into the shadow.",
       `${cap(k)} lunar eclipse, greatest at ${iso(e.peak.date)}. Partial phase ${Math.round(e.sd_partial * 2)} min${e.sd_total ? `, totality ${Math.round(e.sd_total * 2)} min` : ""}.`);
   }
@@ -57,7 +58,8 @@ export function skyEvents(from = new Date(), days = 60) {
     const k = e.kind;
     const where = e.latitude != null ? ` Greatest eclipse at ${lat(e.latitude)}, ${lon(e.longitude)}.` : "";
     add(e.peak.date, "eclipse", `${cap(k)} solar eclipse`,
-      "The Moon covers the Sun, but only along a narrow path on Earth. Never look at the Sun without proper eclipse glasses.",
+      k === "partial" ? "The Moon covers part of the Sun, seen only from some places on Earth. Never look at the Sun without proper eclipse glasses."
+        : "The Moon covers the Sun, but only along a narrow path on Earth. Never look at the Sun without proper eclipse glasses.",
       k === "total" ? "The Moon covers the whole Sun and the day turns dark for a few minutes along a narrow path. Use eclipse glasses for every partial phase." : k === "annular" ? "The Moon is a little too far from Earth to cover the Sun, so a bright ring stays around it. Eye protection is needed the whole time." : "The Moon covers part of the Sun as seen from some places on Earth. Eye protection is needed the whole time.",
       `${cap(k)} solar eclipse, ${iso(e.peak.date)}.${where}`);
   }

@@ -1,12 +1,12 @@
 // Orbit Now: live 3D model of the Solar System. Positions are computed in the browser with
 // Astronomy Engine (MIT) for the displayed moment; nothing is fetched from external sources.
-import { LANG, LOCALE, t as tx, tf, tw, translateDom } from "./i18n.js";
+import { LANG, LOCALE, PREFIX, t as tx, tf, tw, translateDom } from "./i18n.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as A from "astronomy-engine";
 import DATA from "../content/bodies.json";
 import { createSatellites, CATS, passes } from "./sats.js";
-import { createSpaceWeather } from "./spaceweather.js";
+import { createSpaceWeather, kpLevel } from "./spaceweather.js";
 import { createToday } from "./today.js";
 import { createSky } from "./sky.js";
 import { orrery2d, hasWebGL } from "./orrery2d.js";
@@ -133,6 +133,7 @@ for (const b of bodies) {
 const orbitGroup = new THREE.Group();
 scene.add(orbitGroup);
 function buildOrbits(at) {
+  for (const o of orbitGroup.children) { o.geometry.dispose(); o.material.dispose(); }
   orbitGroup.clear();
   for (const b of bodies) {
     if (!b.period_days) continue;
@@ -245,8 +246,12 @@ function jump(dir) {
   if (u === "h") d.setTime(d.getTime() + dir * 3600e3);
   else if (u === "d") d.setDate(d.getDate() + dir);
   else if (u === "w") d.setDate(d.getDate() + 7 * dir);
-  else if (u === "m") d.setMonth(d.getMonth() + dir);
-  else d.setFullYear(d.getFullYear() + dir);
+  else {
+    const day = d.getDate();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + dir * (u === "m" ? 1 : 12));
+    d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); // 31 January + 1 month = 28 February
+  }
   if (d.getFullYear() < 1700 || d.getFullYear() > 2200) return;
   simTime = d; live = false; if (SPEEDS[speedIdx] !== 0) { lastSpeed = speedIdx; speedIdx = 4; }
   buildOrbits(simTime); updateTimeUi();
@@ -278,7 +283,7 @@ const afterMode = [];
 const whenMode = (fn) => (mode && !dlg.open ? fn() : afterMode.push(fn));
 dlg.addEventListener("close", () => {
   setTimeout(() => afterMode.splice(0).forEach((fn) => fn()), 0);
-  if (MODES[dlg.returnValue]) { mode = dlg.returnValue; store.set("on-mode", mode); }
+  if (MODES[dlg.returnValue]) { mode = dlg.returnValue; store.set("on-mode", mode); dispatchEvent(new Event("on-mode")); }
   if (!mode) mode = "curious";
   $("mode-btn").textContent = `${MODES[mode].icon} ${MODES[mode].label}`;
   if (selected) renderPanel();
@@ -332,7 +337,8 @@ function liveFacts(b) {
   }
   if (mode === "fan" && b.slug !== "earth") {
     const eq = A.Equator(BODY[b.slug], t, new A.Observer(0, 0, 0), true, true);
-    const c = A.Constellation(eq.ra, eq.dec);
+    const j2000 = A.Equator(BODY[b.slug], t, new A.Observer(0, 0, 0), false, true); // the constellation borders are in J2000
+    const c = A.Constellation(j2000.ra, j2000.dec);
     const ra = `${Math.floor(eq.ra)}h ${n0((eq.ra % 1) * 60, 1)}m`;
     const dec = `${eq.dec >= 0 ? "+" : "−"}${n0(Math.abs(eq.dec), 2)}°`;
     out.push(["In the constellation", c.name]);
@@ -418,10 +424,12 @@ $("find-res").addEventListener("click", (e) => {
 
 // ---- Keyboard: / find, space pause, , and . slower and faster, N now, S share, Esc close ----
 addEventListener("keydown", (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable || document.querySelector("dialog[open]")) return;
   const k = e.key;
   if (k === "/" || k === "f") { e.preventDefault(); openFind(); }
-  else if (k === " ") { e.preventDefault(); $("t-pause").click(); }
+  else if (k === " ") {
+    if (e.target.closest?.("button, a, summary")) return; // the space bar presses the focused button
+    e.preventDefault(); $("t-pause").click(); }
   else if (k === "," || k === "<") $("t-slower").click();
   else if (k === "." || k === ">") $("t-faster").click();
   else if (k === "n") $("t-now").click();
@@ -487,6 +495,7 @@ sats.load().then(() => {
   }
   renderLegend();
   if (params.get("focus")?.startsWith("sat:")) select(params.get("focus"));
+  if (passDlg.open) openPasses(25544);
   if (params.get("passes")) whenMode(() => openPasses(25544));
 });
 
@@ -583,7 +592,7 @@ function openToday() {
 }
 tdDlg.addEventListener("close", () => clearInterval(tdTimer));
 $("today-btn").addEventListener("click", openToday);
-today.load().then(() => { if (params.get("today")) whenMode(openToday); });
+today.load().then(() => { if (tdDlg.open) openToday(); if (params.get("today")) whenMode(openToday); });
 
 // ---- Sky tonight: star map for the visitor's place, clouds, planets, events ----
 const sky = createSky();
@@ -657,7 +666,7 @@ const shareDlg = document.createElement("dialog");
 shareDlg.className = "modes";
 document.body.appendChild(shareDlg);
 function shareUrl() {
-  const u = new URL(location.origin + "/");
+  const u = new URL(location.origin + PREFIX + "/");
   if (selected) u.searchParams.set("focus", selected);
   if (!live) u.searchParams.set("t", simTime.toISOString().slice(0, 16) + "Z");
   return u.toString();
@@ -719,9 +728,11 @@ function openSky() {
 $("sky-btn").addEventListener("click", openSky);
 if (params.get("sky")) whenMode(openSky);
 
+const kpButton = () => { const k = sw.kpNow(); if (k) $("sw-btn").textContent = `Space weather · Kp ${kpLevel(k.kp)}`; };
+setInterval(() => { if (document.visibilityState === "visible") sw.load().then(kpButton); }, 30 * 60e3); // a page left open
 sw.load().then(() => {
-  const k = sw.kpNow();
-  if (k) $("sw-btn").textContent = `Space weather · Kp ${k.kp.toFixed(0)}`;
+  kpButton();
+  if (swDlg.open) openSpaceWeather();
   if (params.get("sw")) whenMode(openSpaceWeather);
 });
 

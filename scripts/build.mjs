@@ -32,7 +32,7 @@ var b=document.createElement("button");b.type="button";b.className="listen";b.te
 function chk(){if(!on)b.hidden=!R.available()}chk();speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",chk);
 function stop(){R.stop();on=false;b.textContent=LBL}
 b.onclick=function(){if(on){stop();return}
-var parts=[].slice.call(m.querySelectorAll("h1,h2,h3,p,li,td")).filter(function(e){return!e.closest(".share,.crumbs,noscript,script")&&e!==b&&e.offsetParent!==null}).map(function(e){return e.textContent.trim()}).filter(Boolean);
+var parts=[].slice.call(m.querySelectorAll("h1,h2,h3,p,li,th,td")).filter(function(e){return!e.closest(".share,.crumbs,noscript,script")&&e!==b&&e.offsetParent!==null}).map(function(e){return e.textContent.trim()}).filter(Boolean);
 on=true;b.textContent="■ Stop reading";
 R.speak(parts,stop,function(){on=false;b.textContent="🔇 Your browser could not read aloud. Try another browser, or add a voice for this language in your system settings."})};
 addEventListener("pagehide",function(){R.stop()})})()`;
@@ -161,6 +161,7 @@ await emit("/", page({
   <h2>Worlds in the model</h2>
   <ul>${bodyLinks}</ul>
   <noscript><p>The 3D model needs JavaScript. The pages about each world above work without it.</p></noscript>
+  <p><button type="button" data-cookies translate="no">Cookies</button></p>
 </section>`,
 }));
 
@@ -204,7 +205,7 @@ await emit("/solar-system/", page({
   description: "Every world in the Orbit Now live model: the Sun, the eight planets, the dwarf planet Pluto and the Moon, with key facts, simple explanations and notes for sky watchers.",
   ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Solar System", url: `${SITE}/solar-system/`, publisher: ORG }],
   body: `<main class="doc-main"><h1>Solar System</h1>
-<p class="lead">Ten worlds are in the live model today. Each page has key facts, an explanation in simple words and notes for sky watchers.</p>
+<p class="lead">Eleven worlds are in the live model today. Each page has key facts, an explanation in simple words and notes for sky watchers.</p>
 <ul class="cards">${bodies.map((b) => `<li><a href="/solar-system/${b.slug}/"><span class="dot" style="background:${b.color}"></span><b>${esc(b.name)}</b><span>${esc(b.short)}</span></a></li>`).join("")}</ul></main>`,
 }));
 
@@ -222,7 +223,7 @@ const SOURCES = [
   ["Solar flares", "NOAA SWPC, GOES X-ray sensors", "https://www.swpc.noaa.gov/products/goes-x-ray-flux", "Public domain (U.S. Government work)", "Live: read every hour"],
   ["Space weather notices", "NASA DONKI", "https://kauai.ccmc.gsfc.nasa.gov/DONKI/", "Public domain (NASA)", "Live: read every 3 hours"],
   ["Latest image of the Sun", "NASA Solar Dynamics Observatory (AIA 193 Å)", "https://sdo.gsfc.nasa.gov/", "Public domain (NASA)", "Live: refreshed every 30 minutes"],
-  ["Upcoming launches and people in space", "The Space Devs, Launch Library 2", "https://thespacedevs.com/llapi", "Free API; credit The Space Devs", "Live: launches every 20 minutes, people in space every 6 hours"],
+  ["Upcoming launches and people in space", "The Space Devs, Launch Library 2", "https://thespacedevs.com/llapi", "Free API; credit The Space Devs", "Live: launches every 15 minutes, people in space every 6 hours"],
   ["Upcoming launches (backup)", "RocketLaunch.Live free API, next 5 launches", "https://www.rocketlaunch.live/", "Free API; credit RocketLaunch.Live", "Live: used when Launch Library 2 is busy"],
   ["People in space (backup)", "Open Notify", "http://open-notify.org/", "Free API", "Live: used when Launch Library 2 is busy; updated by hand, may lag"],
   ["Close approaches of asteroids and comets", "NASA JPL Small-Body Database", "https://ssd-api.jpl.nasa.gov/doc/cad.html", "Public domain (NASA/JPL)", "Live: read every 6 hours"],
@@ -373,7 +374,7 @@ await emit("/launches/", page({
 <h2>In simple words</h2>
 <p>To stay in orbit, a rocket has to reach about 28,000 km/h sideways, not just go up. Launch times are a plan, not a promise: weather, technical checks or a boat in the danger zone can delay a launch by minutes or days.</p>
 <h2>For sky watchers</h2>
-<p>Times are the NET (no earlier than) from Launch Library 2 by The Space Devs, refreshed every 20 minutes, with the provider, launch site, target orbit and status. Webcast links appear when the provider publishes one.</p>
+<p>Times are the NET (no earlier than) from Launch Library 2 by The Space Devs, refreshed every 15 minutes, with the provider, launch site, target orbit and status. Webcast links appear when the provider publishes one.</p>
 <h2>People in space</h2>
 <p>The same source lists everyone who is in space right now, usually on the International Space Station and China's Tiangong station.</p>
 <p class="src">Data: <a href="https://thespacedevs.com/" rel="nofollow noopener" target="_blank">The Space Devs</a>.</p></main>`,
@@ -677,6 +678,7 @@ await emit("/sky-tonight/", page({
     const focus = e.kind === "eclipse" ? (/lunar/.test(e.title) ? "moon" : "earth") : e.kind === "planet" ? e.title.split(" ")[0].toLowerCase() : "earth";
     const tips = e.kind === "meteors"
       ? "<p>Go somewhere dark after midnight, let your eyes adjust for 20 minutes and look about halfway up the sky in any direction. No telescope needed; a reclining chair helps. A bright Moon will hide the fainter meteors.</p>"
+      : /solar eclipse/i.test(e.title) && !/^total/i.test(e.title) ? "<p><b>Never look at the Sun without certified eclipse glasses</b> (ISO 12312-2) at any moment of this eclipse. The Sun is never fully covered, so there is no safe moment to look without them. Ordinary sunglasses are not safe.</p>"
       : /solar eclipse/i.test(e.title) ? "<p><b>Never look at the Sun without certified eclipse glasses</b> (ISO 12312-2), not even when most of it is covered. Ordinary sunglasses are not safe. Only during the few minutes of totality, if you are on the path, is it safe to look without them.</p>"
       : /lunar eclipse/i.test(e.title) ? "<p>A lunar eclipse is completely safe to watch with your eyes, binoculars or a telescope. You can see it from anywhere the Moon is above the horizon at the time.</p>"
       : "<p>Look towards the east at sunset and follow the planet as it climbs higher during the night. Binoculars or a small telescope show more detail.</p>";
@@ -747,14 +749,18 @@ await writeFile(join(OUT, "manifest.webmanifest"), JSON.stringify({
 }, null, 1));
 await writeFile(join(OUT, "sw.js"), `// Orbit Now ${V}: pages network-first, files stale-while-revalidate, live data network-first with the last copy offline.
 const C = "on-${V}";
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(["/", "/style.css?v=${V}", "/app.js?v=${V}", "/data/sky.json", "/data/land.json"])).then(() => self.skipWaiting())); });
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(["/", "/style.css?v=${V}", "/app.js?v=${V}", "/data/sky.json", "/data/land.json"]).then(() => own(c))).then(() => self.skipWaiting())); });
+// the first visit does not pass through this worker: keep the model in the visitor's language too
+const home = (u) => { const m = /^\\/([a-z]{2})\\//.exec(new URL(u).pathname); return m ? "/" + m[1] + "/" : "/"; };
+const own = (c) => self.clients.matchAll({ includeUncontrolled: true, type: "window" }).then((ws) => Promise.all([...new Set(ws.map((w) => home(w.url)))].filter((h) => h !== "/")
+  .map((h) => c.addAll([h, "/i18n" + h.slice(0, -1) + ".json?v=${V}"]).catch(() => {}))));
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   const r = e.request, u = new URL(r.url);
-  if (r.method !== "GET" || u.origin !== location.origin || u.pathname === "/api/where") return;
+  if (r.method !== "GET" || u.origin !== location.origin || u.pathname === "/api/where" || u.pathname === "/api/clouds") return; // the last two say where the visitor is
   const net = () => fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put(r, cp)); } return res; });
   if (r.mode === "navigate" || u.pathname.startsWith("/api/")) {
-    e.respondWith(net().catch(() => caches.match(r).then((m) => m || (r.mode === "navigate" ? caches.match("/") : Response.error()))));
+    e.respondWith(net().catch(() => caches.match(r).then((m) => m || (r.mode === "navigate" ? caches.match(home(r.url)).then((h) => h || caches.match("/")) : Response.error()))));
     return;
   }
   e.respondWith(caches.match(r).then((m) => { const f = net().catch(() => m); return m || f; }));
@@ -762,5 +768,5 @@ self.addEventListener("fetch", (e) => {
 `);
 await writeFile(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 await writeFile(join(OUT, "llms.txt"), `# Orbit Now\n\n> A free live 3D model of the Solar System. Positions of the Sun, planets, Pluto and the Moon are computed in the browser for the current moment.\n\n## Pages\n${pages.map((p) => `- ${SITE}${p.path}`).join("\n")}\n`);
-const total = await translateSite({ OUT, SITE, V, shareRow });
+const total = await translateSite({ OUT, SITE, V, shareRow: (u, t) => extLinks(shareRow(u, t)) });
 console.log(`built ${pages.length} pages in English, ${total} in all languages, version ${V}`);

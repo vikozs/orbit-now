@@ -53,6 +53,8 @@
   function saved() { var p = (ls(KEY) || "").split(" "); return Date.now() - p[1] < YEAR ? p[0] : ""; }
   function record() {
     if (window.clarity || off || child()) return;
+    // on the live model the visitor may still choose Learning: wait for the choice
+    if (document.getElementById("stage") && !ls("on-mode")) return void setTimeout(record, 1000);
     window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
     window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "granted" });
     var s = document.createElement("script");
@@ -60,16 +62,20 @@
     document.head.appendChild(s);
   }
   function choose(v) {
-    var running = !!window.clarity;
     try { localStorage.setItem(KEY, v + " " + Date.now()); } catch (e) { v = "no"; }
     bar.remove(); bar = null;
     if (v === "yes") return record();
+    stop();
+  }
+  function stop() {
+    var running = !!window.clarity;
     if (running) window.clarity("consent", false);
     ["_clck", "_clsk"].forEach(function (n) {
       ["", "; domain=" + location.hostname, "; domain=." + location.hostname].forEach(function (d) { document.cookie = n + "=; path=/; max-age=0" + d; });
     });
     if (running) location.reload(); // the recording script leaves the page only this way
   }
+  addEventListener("on-mode", function () { if (child() && window.clarity) stop(); }); // sent by the live model
   function ask(focus) {
     if (!bar) {
       bar = document.createElement("section");

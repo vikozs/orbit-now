@@ -45,8 +45,8 @@ export const JOBS = {
     name: "Fireballs reported by U.S. Government sensors", source: "NASA JPL CNEOS Fireball API", sourceUrl: "https://cneos.jpl.nasa.gov/fireballs/",
   },
   launches: {
-    // Launch Library 2 allows 15 requests an hour without a key: 3 an hour here plus 1 every 6 h for astronauts
-    build: launches, every: 20 * MIN, type: "application/json", ttl: 600,
+    // Launch Library 2 allows 15 requests an hour without a key: 4 an hour here plus 1 every 6 h for astronauts
+    build: launches, every: 15 * MIN, type: "application/json", ttl: 600,
     name: "Upcoming launches", source: "The Space Devs, Launch Library 2 (RocketLaunch.Live when it is busy)", sourceUrl: "https://thespacedevs.com/llapi",
   },
   astronauts: {
@@ -101,14 +101,19 @@ async function astronauts() {
 }
 
 // Spacecraft: heliocentric ecliptic J2000 positions every 2 days from 60 days ago to 60 days ahead (AU).
-// One small Horizons request per craft, once a day; a craft whose request fails is left out.
+// One small Horizons request per craft, once a day; a craft whose request fails keeps its last positions.
 export const PROBES = [
   ["-31", "Voyager 1"], ["-32", "Voyager 2"], ["-98", "New Horizons"], ["-23", "Pioneer 10"], ["-24", "Pioneer 11"],
   ["-96", "Parker Solar Probe"], ["-144", "Solar Orbiter"], ["-121", "BepiColombo"], ["-61", "Juno"], ["-28", "JUICE"],
   ["-159", "Europa Clipper"], ["-49", "Lucy"], ["-255", "Psyche"],
 ];
+// entries whose request failed today stay as they were in the last snapshot (it covers 60 days)
+async function keepOld(env, key, out, id) {
+  const old = await env.SNAP.get(key, { type: "json" }).catch(() => null);
+  for (const o of old?.[key] || []) if (!out.some((x) => x[id] === o[id])) out.push(o);
+}
 const isoDay = (t) => new Date(t).toISOString().slice(0, 10);
-async function probes() {
+async function probes(env) {
   const start = isoDay(Date.now() - 60 * 864e5), stop = isoDay(Date.now() + 60 * 864e5), out = [];
   for (const [id, name] of PROBES) {
     const q = new URLSearchParams({ format: "json", COMMAND: `'${id}'`, OBJ_DATA: "'NO'", MAKE_EPHEM: "'YES'", EPHEM_TYPE: "'VECTORS'",
@@ -131,13 +136,14 @@ async function probes() {
       if (pts.length > 2) out.push({ id, name, jd0, step: 2, pts });
     } catch { /* leave this craft out */ }
   }
+  if (out.length && out.length < PROBES.length) await keepOld(env, "probes", out, "id");
   if (!out.length) return new Response("no spacecraft", { status: 502 });
   return new Response(JSON.stringify({ at: new Date().toISOString(), frame: "heliocentric ecliptic J2000, AU", probes: out }));
 }
 
 // Comets: osculating orbital elements (ecliptic J2000) from the Small-Body Database, once a day.
 export const COMETS = ["1P", "2P", "12P", "67P", "109P", "55P", "21P", "3I"];
-async function comets() {
+async function comets(env) {
   const out = [];
   for (const des of COMETS) {
     try {
@@ -149,6 +155,7 @@ async function comets() {
       out.push({ des, name: j.object?.fullname || des, e: el.e, q: el.q, i: el.i, om: el.om, w: el.w, tp: el.tp, epoch: Number(j.orbit?.epoch) || null });
     } catch { /* skip */ }
   }
+  if (out.length && out.length < COMETS.length) await keepOld(env, "comets", out, "des");
   if (!out.length) return new Response("no comets", { status: 502 });
   return new Response(JSON.stringify({ at: new Date().toISOString(), frame: "heliocentric ecliptic J2000; tp in JD TDB", comets: out }));
 }
@@ -174,7 +181,9 @@ async function runJob(env, key, job, force = false) {
   // at every cron tick, which used up the free plan's 1,000 KV writes a day)
   const last = Math.min(age, meta?.failAt ? Date.now() - Date.parse(meta.failAt) : Infinity);
   if (!force && last < job.every - 2 * MIN) return { key, skipped: true };
-  const r = job.build ? await job.build(env) : await fetch(typeof job.url === "function" ? job.url(env) : job.url, { headers: UA });
+  // a source that cannot be reached at all counts as a failed answer, so the wait after an error applies to it too
+  const r = await (async () => job.build ? await job.build(env) : await fetch(typeof job.url === "function" ? job.url(env) : job.url, { headers: UA }))()
+    .catch((e) => { console.log("job", key, String(e)); return new Response(null, { status: 599 }); });
   if (!r.ok || !r.body) {
     // keep the old snapshot; remember the failure in its metadata (one write) so we do not retry early
     // (with no snapshot yet we store an empty value that only carries the failure, so /status/ can show it)
@@ -256,8 +265,13 @@ export default {
     }
     const p = url.pathname;
     if (p === "/api/health") {
-      return Response.json({ ok: true, version: PKG.version, at: new Date().toISOString(), sources: await health(env) },
+      // cached: one answer costs a KV read for every source
+      const cache = caches.default, ck = new Request(url.origin + p), hit = await cache.match(ck);
+      if (hit) return hit;
+      const res = Response.json({ ok: true, version: PKG.version, at: new Date().toISOString(), sources: await health(env) },
         { headers: { "cache-control": "public, max-age=60" } });
+      ctx.waitUntil(cache.put(ck, res.clone()));
+      return res;
     }
     if (p === "/api/where") {
       // approximate visitor location from Cloudflare (city level); the page may ask for a precise one instead
@@ -267,8 +281,8 @@ export default {
     }
     if (p === "/api/clouds") return clouds(url, ctx);
     const key = p.slice(5);
-    if (JOBS[key]) return serveSnapshot(env, ctx, request, key);
-    if (IMAGES[key]) {
+    if (Object.hasOwn(JOBS, key)) return serveSnapshot(env, ctx, request, key);
+    if (Object.hasOwn(IMAGES, key)) {
       const cache = caches.default, ck = new Request(url.origin + p);
       const hit = await cache.match(ck);
       if (hit) return hit;

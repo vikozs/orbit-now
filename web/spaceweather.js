@@ -9,7 +9,9 @@ const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").
 const utc = (t) => new Date(/Z$/.test(t) ? t : t + "Z");
 
 export const G_TEXT = ["Quiet", "Quiet", "Quiet", "Unsettled", "Active", "Minor storm (G1)", "Moderate storm (G2)", "Strong storm (G3)", "Severe storm (G4)", "Extreme storm (G5)"];
-const kpColor = (k) => (k >= 5 ? "#ff6b6b" : k >= 4 ? "#ffd34d" : "#6fe3a1");
+// NOAA counts Kp in thirds: 4.67 is "5 minus", which is already level 5 (G1)
+export const kpLevel = (k) => Math.min(9, Math.floor(k + 0.34));
+const kpColor = (k) => (kpLevel(k) >= 5 ? "#ff6b6b" : kpLevel(k) >= 4 ? "#ffd34d" : "#6fe3a1");
 
 // geomagnetic latitude from a centred dipole (north geomagnetic pole near 80.8° N, 72.8° W in 2025)
 export function magLat(lat, lon) {
@@ -31,6 +33,7 @@ export function createSpaceWeather({ scene, earth, earthSize }) {
       ["kp", "/api/kp"], ["flares", "/api/flares"], ["donki", "/api/donki"], ["aurora", "/api/aurora"],
     ];
     await Promise.all(jobs.map(([k, u]) => get(u).then((j) => { sw[k] = j; }).catch((e) => { sw.errors[k] = String(e.message || e); })));
+    if (points) { group.remove(points); points.geometry.dispose(); points.material.dispose(); points = null; }
     if (sw.aurora?.coordinates) {
       const pos = [], col = [], c = new THREE.Color();
       for (const [lon, lat, v] of sw.aurora.coordinates) {
@@ -51,7 +54,9 @@ export function createSpaceWeather({ scene, earth, earthSize }) {
   };
   // the oval is a forecast for now: shown only when the model shows (about) the present
   sw.update = (date) => {
-    const now = Math.abs(date - Date.now()) < 3 * 3600e3;
+    // (an old one, from the offline copy or a page left open, is not shown)
+    const at = Date.parse(sw.aurora?.["Forecast Time"] || "");
+    const now = Math.abs(date - Date.now()) < 3 * 3600e3 && !(Date.now() - at > 3 * 3600e3);
     group.visible = now && !!points;
     if (group.visible) earthFrame(date, earth.position, earthSize, group.matrix);
   };
@@ -74,8 +79,8 @@ export function createSpaceWeather({ scene, earth, earthSize }) {
     let h = "";
     if (k == null) h += `<p>Space weather data is not available right now.</p>`;
     else {
-      h += `<p class="swhead"><span class="kpbig" style="color:${kpColor(k)}">Kp ${k.toFixed(1)}</span> <b>${G_TEXT[Math.min(9, Math.floor(k))]}</b></p>`;
-      if (next && next.kp >= 5 && next !== now) h += `<p class="warn">${esc(tf("A geomagnetic storm ({0}) is forecast around {1}", next.noaa_scale || "G" + Math.min(5, Math.floor(next.kp) - 4), utc(next.time_tag).toLocaleString(LOCALE, { weekday: "short", hour: "2-digit", minute: "2-digit" })))}.</p>`;
+      h += `<p class="swhead"><span class="kpbig" style="color:${kpColor(k)}">Kp ${k.toFixed(1)}</span> <b>${G_TEXT[kpLevel(k)]}</b></p>`;
+      if (next && kpLevel(next.kp) >= 5 && next !== now) h += `<p class="warn">${esc(tf("A geomagnetic storm ({0}) is forecast around {1}", next.noaa_scale || "G" + (kpLevel(next.kp) - 4), utc(next.time_tag).toLocaleString(LOCALE, { weekday: "short", hour: "2-digit", minute: "2-digit" })))}.</p>`;
       h += {
         curious: `<p>Kp measures how much the Sun is shaking Earth's magnetic field, from 0 (calm) to 9 (extreme). The higher it is, the farther from the poles you can see the northern and southern lights.</p>`,
         learn: `<p>The Sun blows a wind of charged particles. When a gust hits Earth's magnetic field, the particles slide down towards the poles and make the air glow: that is the aurora. Kp goes from 0 to 9 and tells how strong the shaking is. The green glow on the globe is where the aurora is expected in the next half hour.</p>`,
