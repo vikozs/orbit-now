@@ -14,6 +14,8 @@
   // Domain orbitnow.space (Vid registered it on Cloudflare 20. 12. 2026)
   "routes": [{ "pattern": "orbitnow.space", "custom_domain": true }, { "pattern": "www.orbitnow.space", "custom_domain": true }],
   "kv_namespaces": [{ "binding": "SNAP", "id": "c82c1121c6dc42a6b9e211242fdad42c" }],
+  // Branch previews (wrangler preview): deliberately without the SNAP store and secrets, so /api/ has no data there
+  "previews": {},
   "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true }
 }
