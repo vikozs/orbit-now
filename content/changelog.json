@@ -1,6 +1,11 @@
 {
  "entries": [
   {
+   "version": "0.15.2",
+   "date": "2026-12-31",
+   "text": "The 3D model no longer stops when a phone briefly takes back its graphics memory."
+  },
+  {
    "version": "0.15.1",
    "date": "2026-12-30",
    "text": "If a device cannot show the 3D model, the flat view from above now has a button to try loading the model again."
